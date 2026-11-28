@@ -60,6 +60,9 @@
       ],
       "profiles": [
         "./dist/profiles/index.d.ts"
+      ],
+      "arbitraries": [
+        "./dist/arbitraries/index.d.ts"
       ]
     }
   },
@@ -112,6 +115,16 @@
       "require": {
         "types": "./dist/profiles/index.d.cts",
         "default": "./dist/profiles/index.cjs"
+      }
+    },
+    "./arbitraries": {
+      "import": {
+        "types": "./dist/arbitraries/index.d.ts",
+        "default": "./dist/arbitraries/index.mjs"
+      },
+      "require": {
+        "types": "./dist/arbitraries/index.d.cts",
+        "default": "./dist/arbitraries/index.cjs"
       }
     },
     "./package.json": "./package.json"
@@ -176,6 +189,14 @@
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm phi-scan --staged"
+  },
+  "peerDependencies": {
+    "fast-check": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "fast-check": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",

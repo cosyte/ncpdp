@@ -8,7 +8,8 @@
       "@cosyte/ncpdp/telecom": ["./src/telecom/index.ts"],
       "@cosyte/ncpdp/script": ["./src/script/index.ts"],
       "@cosyte/ncpdp/common": ["./src/common/index.ts"],
-      "@cosyte/ncpdp/profiles": ["./src/profiles/index.ts"]
+      "@cosyte/ncpdp/profiles": ["./src/profiles/index.ts"],
+      "@cosyte/ncpdp/arbitraries": ["./src/arbitraries/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "examples/**/*.ts", "*.config.ts"],

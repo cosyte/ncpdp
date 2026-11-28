@@ -2,7 +2,8 @@
 /**
  * Derive the package's public export surface from a built `.d.ts` and compare it against the
  * committed inventory: `release/public-api.json` for the main entry point, `@cosyte/ncpdp`, and
- * `release/public-api-<entry>.json` for each subpath (`script`, `telecom`, `common`, `profiles`).
+ * `release/public-api-<entry>.json` for each subpath (`script`, `telecom`, `common`, `profiles`,
+ * `arbitraries`).
  * A further entry point gets its own inventory and a row in `ENTRIES`.
  *
  * WHY THIS EXISTS. `dist/index.d.ts` is what every consumer's editor and compiler reads, and it
@@ -60,7 +61,7 @@
  *     tsx scripts/api-surface.ts [--entry <name>] [--declarations <path>] [--inventory <path>] [--write]
  *
  *   --entry         the entry point: `index` (the default, `@cosyte/ncpdp`), or `script`,
- *                   `telecom`, `common` or `profiles` (`@cosyte/ncpdp/<entry>`). It sets the two
+ *                   `telecom`, `common`, `profiles` or `arbitraries` (`@cosyte/ncpdp/<entry>`). It sets the two
  *                   defaults below.
  *   --declarations  the built `.d.ts` to read (default `dist/index.d.ts` for `index`,
  *                   `dist/<entry>/index.d.ts` otherwise, relative to cwd)
@@ -130,6 +131,12 @@ const ENTRIES = {
     inventory: "release/public-api-profiles.json",
     specifier: "@cosyte/ncpdp/profiles",
     regenerate: "tsx scripts/api-surface.ts --entry profiles --write",
+  },
+  arbitraries: {
+    declarations: "dist/arbitraries/index.d.ts",
+    inventory: "release/public-api-arbitraries.json",
+    specifier: "@cosyte/ncpdp/arbitraries",
+    regenerate: "tsx scripts/api-surface.ts --entry arbitraries --write",
   },
 } as const;
 

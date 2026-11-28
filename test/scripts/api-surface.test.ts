@@ -31,6 +31,11 @@ const ENTRIES = [
   { entry: "telecom", declarations: "telecom/index.d.ts", record: "public-api-telecom.json" },
   { entry: "common", declarations: "common/index.d.ts", record: "public-api-common.json" },
   { entry: "profiles", declarations: "profiles/index.d.ts", record: "public-api-profiles.json" },
+  {
+    entry: "arbitraries",
+    declarations: "arbitraries/index.d.ts",
+    record: "public-api-arbitraries.json",
+  },
 ].map((e) => ({ ...e, record: join(REPO_ROOT, "release", e.record) }));
 
 /**

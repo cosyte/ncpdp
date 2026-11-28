@@ -57,13 +57,14 @@ const FLOOR = readCoverageFloor();
  * shape is invisible to it. Narrowing this glob is caught either way.
  */
 export default cosyteVitest({
-  coverageDirs: ["common", "script", "telecom", "profiles"],
+  coverageDirs: ["common", "script", "telecom", "profiles", "arbitraries"],
   coverageThresholds: {
     ...FLOOR,
     "src/common/**": FLOOR,
     "src/script/**": FLOOR,
     "src/telecom/**": FLOOR,
     "src/profiles/**": FLOOR,
+    "src/arbitraries/**": FLOOR,
   },
   test: {
     globals: false,

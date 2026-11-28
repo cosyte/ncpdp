@@ -185,15 +185,16 @@ and [build and serialize messages](https://github.com/cosyte/ncpdp/blob/main/doc
 
 ## API
 
-Five code entry points, plus `@cosyte/ncpdp/package.json` for tooling that reads the manifest:
+Six code entry points, plus `@cosyte/ncpdp/package.json` for tooling that reads the manifest:
 
-| import                   | what it carries                                                                                                                                                                                                                                 |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@cosyte/ncpdp`          | `VERSION` and every export of `script`, `telecom`, `common`, and `profiles`                                                                                                                                                                     |
-| `@cosyte/ncpdp/script`   | SCRIPT: `parseScript`, `newRx`, the response spine (`status` / `error` / `verify`), the lifecycle readers (`rxRenewalResponse` / `rxChangeResponse` / `cancelRxResponse`, `approvalOf`), `serializeScript`, `buildNewRx`, `buildScriptResponse` |
-| `@cosyte/ncpdp/telecom`  | Telecom: `parseTelecom`, `claim`, `adjudication`, `compound`, `cobOtherPayments`, `responseCob`, `requestDur`, `priorAuthorization`, `serializeTelecom`, `buildTelecomRequest`                                                                  |
-| `@cosyte/ncpdp/common`   | shared vocabulary: `ndcValue`, `decimalValue`, position helpers, and the warning and fatal code constants both formats share                                                                                                                    |
-| `@cosyte/ncpdp/profiles` | `defineProfile`, `partitionWarnings`, and the built-in `profiles.surescripts` and `profiles.pbm`                                                                                                                                                |
+| import                      | what it carries                                                                                                                                                                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@cosyte/ncpdp`             | `VERSION` and every export of `script`, `telecom`, `common`, and `profiles`                                                                                                                                                                     |
+| `@cosyte/ncpdp/script`      | SCRIPT: `parseScript`, `newRx`, the response spine (`status` / `error` / `verify`), the lifecycle readers (`rxRenewalResponse` / `rxChangeResponse` / `cancelRxResponse`, `approvalOf`), `serializeScript`, `buildNewRx`, `buildScriptResponse` |
+| `@cosyte/ncpdp/telecom`     | Telecom: `parseTelecom`, `claim`, `adjudication`, `compound`, `cobOtherPayments`, `responseCob`, `requestDur`, `priorAuthorization`, `serializeTelecom`, `buildTelecomRequest`                                                                  |
+| `@cosyte/ncpdp/common`      | shared vocabulary: `ndcValue`, `decimalValue`, position helpers, and the warning and fatal code constants both formats share                                                                                                                    |
+| `@cosyte/ncpdp/profiles`    | `defineProfile`, `partitionWarnings`, and the built-in `profiles.surescripts` and `profiles.pbm`                                                                                                                                                |
+| `@cosyte/ncpdp/arbitraries` | `fast-check` generators for property tests: `scriptMessage`, `scriptHostileInput`, `telecomTransmission`, `telecomHostileInput`. It needs `fast-check`, an optional peer dependency, and the root does not load it                              |
 
 Signatures, return types, and per-field notes are on every public export as JSDoc, so an editor
 shows them inline. The caveats that bite, and that no signature can show you, are these:

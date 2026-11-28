@@ -760,9 +760,16 @@ describe("the pre-existing surface is untouched", () => {
     const manifest: unknown = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
     expect(manifest).toMatchObject({ engines: { node: ">=22.0.0" } });
     if (typeof manifest !== "object" || manifest === null) throw new Error("no manifest");
-    // The package reads SCRIPT XML with its own reader and has no runtime dependency at all.
+    // The package reads SCRIPT XML with its own reader and has no runtime dependency at all. Its
+    // one peer, `fast-check`, is optional and loaded only by the `/arbitraries` subpath.
     expect("dependencies" in manifest).toBe(false);
-    expect("peerDependencies" in manifest).toBe(false);
+    expect(manifest).toMatchObject({
+      peerDependencies: { "fast-check": "^4.0.0" },
+      peerDependenciesMeta: { "fast-check": { optional: true } },
+    });
+    expect(Object.keys((manifest as { peerDependencies: object }).peerDependencies)).toEqual([
+      "fast-check",
+    ]);
     expect("optionalDependencies" in manifest).toBe(false);
   });
 });
