@@ -470,10 +470,20 @@ const NAME_NOISE_TOKENS = new Set<string>([
 // Types
 // ---------------------------------------------------------------------------
 
+/**
+ * One finding: the place (`path`, `segment`) and the rule that fired (`reason`).
+ *
+ * IT HAS NO FIELD FOR THE MATCHED TEXT, AND THAT IS THE RULE RATHER THAN AN OMISSION.
+ * The hit report goes to stderr, and in CI that is the log of a public repository, so
+ * a real value this scan caught would be copied somewhere worse than the file it was
+ * found in. A detector therefore keeps the text it matched to itself, and no report can
+ * print what a hit does not carry. `segment` is a Telecom field id, the name of an
+ * element this scanner looks for, or a fixed shape label, and `reason` is a fixed rule
+ * sentence that may repeat the segment: neither is taken from the value under test.
+ */
 interface Hit {
   path: string;
   segment: string; // location tag (e.g. "CA" / "<LastName>" / "(ssn)")
-  value: string;
   reason: string;
 }
 
@@ -1632,7 +1642,6 @@ function checkName(path: string, loc: string, value: string, allow: AllowList, h
       hits.push({
         path,
         segment: loc,
-        value: tok,
         reason: "person-name token not in synthetic allow-list",
       });
     }
@@ -1650,7 +1659,6 @@ function checkDob(path: string, loc: string, value: string, allow: AllowList, hi
       hits.push({
         path,
         segment: loc,
-        value,
         reason:
           "unrecognized date-of-birth shape in a DOB field (normalize to CCYYMMDD if synthetic)",
       });
@@ -1661,7 +1669,6 @@ function checkDob(path: string, loc: string, value: string, allow: AllowList, hi
     hits.push({
       path,
       segment: loc,
-      value: dob,
       reason: "date of birth not in synthetic allow-list",
     });
   }
@@ -1681,7 +1688,6 @@ function checkAddress(
     hits.push({
       path,
       segment: loc,
-      value: street,
       reason: "street address not in synthetic allow-list",
     });
   }
@@ -1695,7 +1701,6 @@ function checkPhone(path: string, loc: string, value: string, hits: Hit[]): void
     hits.push({
       path,
       segment: loc,
-      value,
       reason: "phone number without the 555 fake-exchange convention",
     });
   }
@@ -1717,7 +1722,7 @@ function checkId(
   // A bare all-digit id of realistic length is a real-looking SSN / member id.
   // Synthetic fixtures use prefixed shapes (SYNTH…, FAKE…, TEST…), which pass.
   if (/^\d{6,15}$/.test(v) || (v.length === digits.length && digits.length >= 6)) {
-    hits.push({ path, segment: loc, value: v, reason });
+    hits.push({ path, segment: loc, reason });
   }
 }
 
@@ -1726,15 +1731,16 @@ function checkId(
 // ---------------------------------------------------------------------------
 
 function scanCommonShapes(path: string, content: string, allow: AllowList, hits: Hit[]): void {
-  // Dashed SSN anywhere (covers free-text notes and non-NCPDP targets).
-  for (const m of content.matchAll(/\b\d{3}-\d{2}-\d{4}\b/g)) {
-    hits.push({ path, segment: "(ssn)", value: m[0], reason: "dashed SSN pattern" });
+  // Dashed SSN anywhere (covers free-text notes and non-NCPDP targets). One hit per
+  // match, and the match itself is left unread: a hit does not carry it.
+  for (const _match of content.matchAll(/\b\d{3}-\d{2}-\d{4}\b/g)) {
+    hits.push({ path, segment: "(ssn)", reason: "dashed SSN pattern" });
   }
   // Emails whose domain is not an allow-listed reserved / test domain.
   for (const m of content.matchAll(/\b[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g)) {
     const domain = (m[1] ?? "").toLowerCase();
     if (!allow.emailDomains.has(domain)) {
-      hits.push({ path, segment: "(email)", value: m[0], reason: "email with non-test domain" });
+      hits.push({ path, segment: "(email)", reason: "email with non-test domain" });
     }
   }
 }
@@ -2116,6 +2122,11 @@ function reportClean(denom: string): void {
 /**
  * Print the hits, or nothing when there are none.
  *
+ * A HIT LINE NAMES THE PLACE AND THE RULE, NEVER THE MATCHED TEXT. Each line is the
+ * location and the rule, printed under the path of its file, and there is nothing to
+ * redact here because a `Hit` has no field for the value. The place is enough to act
+ * on: open the named file and look at the named location for what the rule describes.
+ *
  * THE FOOTER NO LONGER OFFERS `--allow-fixture` AS A REMEDY, AND THAT IS A
  * DECISION RATHER THAN AN OMISSION. A bypass withdraws a file from the read set,
  * and the completeness rule refuses (exit 2) over a target enumerated and never
@@ -2134,9 +2145,7 @@ function reportHits(hits: Hit[], denom: string): void {
   for (const [path, group] of byPath) {
     process.stderr.write(`[phi-scan] HIT: ${path}\n`);
     for (const h of group) {
-      process.stderr.write(
-        `  location=${h.segment} value=${JSON.stringify(h.value)} (${h.reason})\n`,
-      );
+      process.stderr.write(`  location=${h.segment} (${h.reason})\n`);
     }
   }
   process.stderr.write(
