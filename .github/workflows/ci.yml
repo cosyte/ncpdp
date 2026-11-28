@@ -45,7 +45,7 @@ jobs:
   # A skipped job satisfies a required check, so require each of the others only while its input
   # below stays on. The full reading, the budgets and the profile are in bench-reading.yml.
   ci:
-    uses: cosyte/.github/.github/workflows/ci.yml@993cd5ea41380cb12dbeb463662527ab7ad1effc 
+    uses: cosyte/.github/.github/workflows/ci.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
     with:
       os: '["ubuntu-latest", "windows-latest", "macos-latest"]'
       run-phi-scan: true
