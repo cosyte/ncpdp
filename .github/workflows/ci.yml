@@ -23,9 +23,7 @@ jobs:
   # Repo-specific extra jobs (e.g. an examples smoke, a starter-kit build) are added on top of this
   # caller, never instead of it. ncpdp ships a PHI scanner (SCRIPT + Telecom), so the shared
   # pipeline's optional PHI-scan step is switched on. Every caller of the shared workflows names one
-  # published reference, pinned by its commit, and they move together, with one exception:
-  # release.yml stays on the reference before the release's mutation gate until the first weekly
-  # mutation run on `main` has succeeded, since that gate refuses a release with no such run.
+  # published reference, pinned by its commit, and they move together.
   #
   # actionlint runs on every event, the nightly run included. It used to be skipped on `schedule`,
   # because the shared job ran it through reviewdog, which posts to the event's repository and a
@@ -51,7 +49,7 @@ jobs:
   # A skipped job satisfies a required check, so require each of the others only while its input
   # below stays on. The full reading, the budgets and the profile are in bench-reading.yml.
   ci:
-    uses: cosyte/.github/.github/workflows/ci.yml@398cd4ded647dddd9f2e220ceb042840f59e1426 # workflows-2026-11-10-398cd4ded647
+    uses: cosyte/.github/.github/workflows/ci.yml@993cd5ea41380cb12dbeb463662527ab7ad1effc 
     with:
       os: '["ubuntu-latest", "windows-latest", "macos-latest"]'
       run-phi-scan: true
