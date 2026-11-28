@@ -516,7 +516,8 @@ describe("changelog generation is on", () => {
       // functions the bin uses.
       expect(pkg.scripts?.["format:check"]).toBe("cosyte-process format --check");
       const formatGlobs = applyOverride(BASELINE.format, loadOverrides(REPO_ROOT).format).globs;
-      expect(formatGlobs).toContain("*.{json,md,yml}");
+      // The whole tree (`.`) or the root-file glob both reach `CHANGELOG.md`.
+      expect(formatGlobs.some((glob) => glob === "." || glob === "*.{json,md,yml}")).toBe(true);
     },
   );
 

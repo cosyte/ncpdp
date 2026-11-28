@@ -61,30 +61,18 @@
     "AGENTS.md",
     ".github/workflows"
   ],
-  "accountedTarballFiles": [
-    "CHANGELOG.md",
-    "dist"
-  ],
+  "accountedTarballFiles": ["CHANGELOG.md", "dist"],
   "sourceDocComments": {
     "enabled": true,
-    "paths": [
-      "src/*.ts",
-      "src/**/*.ts"
-    ]
+    "paths": ["src/*.ts", "src/**/*.ts"]
   },
   "sourceStringLiterals": {
     "enabled": true,
-    "paths": [
-      "src/*.ts",
-      "src/**/*.ts"
-    ]
+    "paths": ["src/*.ts", "src/**/*.ts"]
   },
   "extraSamples": {
     "internal-identifier": {
-      "positives": [
-        "Item NCPDP-7 is done, and CCDA-P7 with it",
-        "NCPDP-7 shipped this reader"
-      ],
+      "positives": ["Item NCPDP-7 is done, and CCDA-P7 with it", "NCPDP-7 shipped this reader"],
       "negatives": [
         "NCPDP-SCRIPT and NCPDP-TELECOM, the vD.0 designation NCPDP-D.0 and the vF6 one NCPDP-F6, NCPDP-copyrighted text, NCPDP-derived labels and NCPDP-licensing posture, Reason for Service 439-E4, Segment Identification 111-AM, Reject Code 511-FB, Product/Service ID 407-D7, transaction codes B1 B2 B3 and E1, the example ids SYNTH-MSG-0001 and SYNTH-MSG-0002 and SYNTH-1, ICD-10-CM P00-P96, FHIR-bridge stability, docs-content/ layout, HL7-defined tables, HL7-V2 and HL7-CDA, FHIR-R4, DICOM-SR, X12-837P and X12-005010, 835 remittance",
         "NCPDP-SCRIPT and NCPDP-TELECOM and NCPDP-D.0 and NCPDP-F6, NCPDP-copyrighted prose, Reason for Service 439-E4, Segment Identification 111-AM, Reject Code 511-FB, Product/Service ID 407-D7, Prescription Service Reference Number 402-D2, Date of Service 401-D1, Cardholder ID 302-C2, transaction codes B1 B2 B3 E1, the example ids SYNTH-MSG-0001 and SYNTH-1, ICD-10-CM P00-P96, FHIR-bridge stability, HL7-defined tables, HL7-V2, FHIR-R4, DICOM-SR, X12-837P",
