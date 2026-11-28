@@ -207,21 +207,19 @@ interface XmlLeaf {
   readonly tag: string;
   readonly parent: string;
   readonly text: string;
-  readonly line: number;
 }
 
 /**
- * Every leaf element of an XML text, with its parent and its line, namespace prefixes dropped.
+ * Every leaf element of an XML text, with its parent, namespace prefixes dropped.
  * Comments, processing instructions and declarations are skipped, CDATA is text, and the text
  * before a child element is dropped as mixed content.
  */
 export function walkXmlLeaves(xml: string): XmlLeaf[] {
   const leaves: XmlLeaf[] = [];
-  const stack: { lower: string; line: number }[] = [];
+  const stack: { lower: string }[] = [];
   const n = xml.length;
   let i = 0;
   let text = "";
-  const lineAt = (offset: number): number => xml.slice(0, offset).split("\n").length;
   const localName = (raw: string): string => {
     const name = raw.trim().split(/[\s/]/)[0] ?? "";
     const colon = name.indexOf(":");
@@ -258,14 +256,12 @@ export function walkXmlLeaves(xml: string): XmlLeaf[] {
           tag: top.lower,
           parent: stack[stack.length - 1]?.lower ?? "",
           text: t,
-          line: top.line,
         });
       }
       text = "";
     } else {
       text = "";
-      if (!inner.endsWith("/"))
-        stack.push({ lower: localName(inner).toLowerCase(), line: lineAt(lt) });
+      if (!inner.endsWith("/")) stack.push({ lower: localName(inner).toLowerCase() });
     }
     i = gt + 1;
   }
@@ -285,7 +281,7 @@ const XML_TAG_SHAPE = /<[A-Za-z][\w:.-]*[\s/>]/;
  * literal is not a document and gets the engine's floor only.
  */
 export function detectFormats(text: string, path: string): readonly ("script" | "telecom")[] {
-  const t = text.replace(/^﻿/, "");
+  const t = text.replace(/^\uFEFF/, "");
   const out: ("script" | "telecom")[] = [];
   if (TELECOM_SEPARATORS.test(t)) out.push("telecom");
   const lead = t.trimStart();
@@ -327,7 +323,7 @@ function scanScript(text: string, allow: AllowList, dobs: Set<string>): PhiFindi
     }
     if (place === undefined || category === undefined) continue;
     const rule = check(category, leaf.text, allow, dobs);
-    if (rule !== undefined) out.push({ place: `<${place}>`, rule, line: leaf.line });
+    if (rule !== undefined) out.push({ place: `<${place}>`, rule });
   }
   return out;
 }
@@ -335,16 +331,13 @@ function scanScript(text: string, allow: AllowList, dobs: Set<string>): PhiFindi
 /** The Telecom findings of one transmission. */
 function scanTelecom(text: string, allow: AllowList, dobs: Set<string>): PhiFinding[] {
   const out: PhiFinding[] = [];
-  let offset = 0;
   for (const token of text.split(TELECOM_SEPARATORS)) {
-    const at = offset;
-    offset += token.length + 1;
     if (token.length < 2) continue;
     const id = token.slice(0, 2);
     const category = TELECOM_PHI_FIELDS[id];
     if (category === undefined) continue;
     const rule = check(category, token.slice(2), allow, dobs);
-    if (rule !== undefined) out.push({ place: id, rule, offset: at });
+    if (rule !== undefined) out.push({ place: id, rule });
   }
   return out;
 }
