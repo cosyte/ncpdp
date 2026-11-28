@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.1.9
+
+### Patch Changes
+
+- d4ca66b: A new subpath, `@cosyte/ncpdp/arbitraries`, exports `fast-check` generators of synthetic SCRIPT messages and Telecom transmissions, and of hostile input for each, for property tests of code that reads them.
+
+  `scriptMessage` and `telecomTransmission` produce messages the parsers read with no warning; `scriptHostileInput` and `telecomHostileInput` mix free text, near-misses and framing characters. `fast-check` is an optional peer dependency (`^4.0.0`): install it to use the subpath. The root entry and the other subpaths do not load it.
+
+- c6fd99f: `parseTelecom` now accepts any `Uint8Array` as input, a `Buffer` included, and decodes only the bytes the view covers; `NcpdpProfileError` now carries a stable `code`, `NCPDP_PROFILE_INVALID`, from the new `PROFILE_ERROR_CODES` registry.
+
+  Before, `parseTelecom` was typed `string | Buffer` and decoded bytes with `Buffer`'s own `toString`, so a plain `Uint8Array` was read as a list of numbers. `parseTelecom` and `parseScript` now default their options to `{}`, and the README now names the one piece of module-level state, the default profile `setDefaultProfile` registers.
+
+- 66b56f5: The package description and the README no longer say the package is "spec-clean on emit": the builders write spec-clean messages, and the serializer writes the modeled content back in canonical form, as the README's limitations section already said.
+- ab8452d: Source comments that ship in the built files and their source maps no longer cite internal tracking records, and now say what they refer to in plain words.
+- b7bd3f8: `parseScript` and `parseTelecom` take a new `strict: true` option that throws the first warning a lenient read would collect, as `NcpdpScriptParseError` or `NcpdpTelecomParseError` carrying that warning's code, message and position.
+
+  Without the option, or with `strict: false`, both parsers read as before. The `code` property of both parse errors is now typed as a fatal code or a warning code, since a strict parse throws with a warning's code; a `switch` over it that lists every fatal code needs a default branch.
+
 ## 0.1.8
 
 ### Patch Changes
