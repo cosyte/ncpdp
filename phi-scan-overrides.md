@@ -102,7 +102,7 @@ document has twice claimed a complete inventory of what was left and been wrong.
 ## How the scanner detects PHI
 
 `scripts/phi-scan.ts` runs the shared PHI-scan engine from `@cosyte/script-utils`
-with this package's field detectors in `scripts/phi-detectors.ts`, which cover BOTH
+with this package's field detectors in the same file, which cover BOTH
 NCPDP wire formats and are structure-aware, not a blind text regex. The detectors
 deliberately do NOT reuse the package's own XML reader, because a safety gate must be
 independent of the code it guards (a shared parse bug must not be able to blind
@@ -110,7 +110,7 @@ both).
 
 **Format is detected from the CONTENT FIRST, at every path, and this paragraph
 used to describe a gate that did not exist.** `detectFormats` (now in
-`scripts/phi-detectors.ts`; named `detectFormat`
+`scripts/phi-scan.ts`; named `detectFormat`
 back then, singular, because it could only ever choose one scanner) opened with a
 path predicate (`test/` prefix, or a `.ncpdp` / `.xml` extension) and returned "not an
 NCPDP message" for everything else, so the file NAME decided whether a message was
