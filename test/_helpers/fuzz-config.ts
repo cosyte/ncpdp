@@ -10,11 +10,11 @@
  * - `COSYTE_PROPERTY_RUNS` sets the depth of every property in the run, over any test's own count.
  *   The nightly properties run (`.github/workflows/nightly-properties.yml`) sets it to 10,000.
  * - A failure prints what failed and a line `Replay exactly: COSYTE_PROPERTY_SEED=<seed>
- *   COSYTE_PROPERTY_PATH=<path>`. Set the two and run `pnpm fuzz` to get the same case, already
+ *   COSYTE_PROPERTY_PATH=<path>`. Set the two and run `pnpm test:property` to get the same case, already
  *   shrunk. The nightly job records each such line in its summary.
  *
  * The nightly fuzz run (`.github/workflows/nightly-fuzz.yml`, which calls the shared
- * `nightly-fuzz.yml`) runs `pnpm fuzz` with these set, and the fuzz targets read them, so each night
+ * `nightly-fuzz.yml`) runs `pnpm test:property` with these set, and the fuzz targets read them, so each night
  * explores a different slice of the input space:
  *
  * - `NCPDP_FUZZ_SEED`: the fast-check seed, an integer. The nightly passes its run id, so the run

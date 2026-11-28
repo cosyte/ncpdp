@@ -68,15 +68,15 @@ pnpm install --frozen-lockfile
 pnpm test               # unit tests, fixtures, properties, guarded documents and doc samples
 pnpm test:coverage      # the same suite with the coverage gate
 pnpm quality:check      # coverage against the floor file, after test:coverage
-pnpm fuzz               # the property and fuzz layer on its own
+pnpm test:property      # the property and fuzz layer on its own
 pnpm phi-scan           # the PHI scan over the repository
 
 # The properties at the nightly depth, and a replay of a failure it printed:
-COSYTE_PROPERTY_RUNS=10000 pnpm fuzz
-COSYTE_PROPERTY_SEED=<seed> COSYTE_PROPERTY_PATH=<path> pnpm fuzz
+COSYTE_PROPERTY_RUNS=10000 pnpm test:property
+COSYTE_PROPERTY_SEED=<seed> COSYTE_PROPERTY_PATH=<path> pnpm test:property
 
 # A longer fuzz run, as the nightly job runs it:
-NCPDP_FUZZ_SECONDS=120 pnpm fuzz
+NCPDP_FUZZ_SECONDS=120 pnpm test:property
 
 # Mutation testing: the files a change touched, then the whole package (this takes a while)
 pnpm mutate changed --base origin/main && pnpm quality:mutation --base origin/main
