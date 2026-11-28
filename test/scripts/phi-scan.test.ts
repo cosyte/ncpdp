@@ -68,8 +68,8 @@ const FS = "\x1c";
 const RS = "\x1e";
 
 /** A bare-numeric sentinel built from parts so no literal PHI-shaped digit string
- * lives in this source file (keeps CodeQL from flagging a hardcoded secret and
- * keeps the assertions anchored on the value the scanner reports). */
+ * lives in this source file (keeps CodeQL from flagging a hardcoded secret). The
+ * scanner never prints it back, so a case anchors on the hit line: see `hitLine`. */
 const digits = (...parts: string[]): string => parts.join("");
 
 /** A non-test email built from parts, for the same reason `digits` exists: the
@@ -204,6 +204,22 @@ function scriptMsg(inner: string): string {
 }
 
 /**
+ * One line of a hit report, exactly as the scanner prints it: the place and the rule,
+ * and nothing else. A finding never carries the text it matched, so a case that proves
+ * a detector fired anchors on this line and never on the token it planted.
+ */
+function hitLine(location: string, rule: string): string {
+  return `  location=${location} (${rule})\n`;
+}
+
+/** The rule a name token outside the allow-list is reported under. */
+const NAME_RULE = "person-name token not in synthetic allow-list";
+/** The rule a date of birth outside the allow-list is reported under. */
+const DOB_RULE = "date of birth not in synthetic allow-list";
+/** The rule a street line outside the allow-list is reported under. */
+const ADDRESS_RULE = "street address not in synthetic allow-list";
+
+/**
  * Skipped on Windows, every test in this file: each one starts the scanner through
  * `node_modules/.bin/tsx`, a `.cmd` shim there that a subprocess call without a shell cannot start,
  * and many build POSIX fixtures (symbolic links, a FIFO). The scanner is this repository's own
@@ -287,9 +303,8 @@ describe("phi-scan SCRIPT: names", () => {
       ),
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/LastName/);
-    expect(r.stderr).toMatch(/Anderson/);
-    expect(r.stderr).toMatch(/Michael/);
+    expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
+    expect(r.stderr).toContain(hitLine("<FirstName>", NAME_RULE));
   });
 
   it("catches a real prescriber name (provider names are PHI too)", () => {
@@ -300,7 +315,7 @@ describe("phi-scan SCRIPT: names", () => {
       ),
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/Kowalski/);
+    expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
   });
 
   it("catches a name in a namespace-prefixed, mixed-case tag", () => {
@@ -309,7 +324,8 @@ describe("phi-scan SCRIPT: names", () => {
       scriptMsg(`<Patient><Name><ns:LASTNAME>Okafor</ns:LASTNAME></Name></Patient>`),
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/Okafor/);
+    // The location is the tag as the file spells it, with the prefix stripped.
+    expect(r.stderr).toContain(hitLine("<LASTNAME>", NAME_RULE));
   });
 });
 
@@ -323,8 +339,7 @@ describe("phi-scan SCRIPT: date of birth", () => {
       ),
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/DateOfBirth/);
-    expect(r.stderr).toMatch(/19770707/);
+    expect(r.stderr).toContain(hitLine("<DateOfBirth>", DOB_RULE));
   });
 
   // A DOB-scoped field must fail CLOSED: a real DOB in a non-year-first rendering
@@ -367,8 +382,9 @@ describe("phi-scan SCRIPT: identifiers", () => {
       ),
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/SocialSecurity/);
-    expect(r.stderr).toMatch(new RegExp(ssn));
+    expect(r.stderr).toContain(
+      hitLine("<SocialSecurity>", "identifier (<SocialSecurity>) not in synthetic allow-list"),
+    );
   });
 
   it("catches a bare-numeric member id in <CardholderID>", () => {
@@ -380,8 +396,9 @@ describe("phi-scan SCRIPT: identifiers", () => {
       ),
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/CardholderID/);
-    expect(r.stderr).toMatch(new RegExp(id));
+    expect(r.stderr).toContain(
+      hitLine("<CardholderID>", "identifier (<CardholderID>) not in synthetic allow-list"),
+    );
   });
 });
 
@@ -394,8 +411,7 @@ describe("phi-scan SCRIPT: address + phone", () => {
       ),
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/AddressLine1/);
-    expect(r.stderr).toMatch(/Evergreen/);
+    expect(r.stderr).toContain(hitLine("<AddressLine1>", ADDRESS_RULE));
   });
 
   it("catches a phone without the 555 fake-exchange convention", () => {
@@ -424,16 +440,14 @@ describe("phi-scan Telecom: patient segment", () => {
       `${TELECOM_HEADER}${RS}AM01${FS}CBAnderson${FS}CAMichael${FS}C419850722`,
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/location=CB/);
-    expect(r.stderr).toMatch(/Anderson/);
-    expect(r.stderr).toMatch(/location=CA/);
+    expect(r.stderr).toContain(hitLine("CB", NAME_RULE));
+    expect(r.stderr).toContain(hitLine("CA", NAME_RULE));
   });
 
   it("catches a DOB in C4", () => {
     const r = scan("dob.ncpdp", `${TELECOM_HEADER}${RS}AM01${FS}C419770707`);
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/location=C4/);
-    expect(r.stderr).toMatch(/19770707/);
+    expect(r.stderr).toContain(hitLine("C4", DOB_RULE));
   });
 
   it("catches a non-year-first DOB in C4 (fails closed)", () => {
@@ -446,16 +460,18 @@ describe("phi-scan Telecom: patient segment", () => {
     const id = digits("30000", "1234");
     const r = scan("member.ncpdp", `${TELECOM_HEADER}${RS}AM04${FS}C2${id}`);
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/location=C2/);
-    expect(r.stderr).toMatch(new RegExp(id));
+    expect(r.stderr).toContain(
+      hitLine("C2", "cardholder / member id (C2) not in synthetic allow-list"),
+    );
   });
 
   it("catches an SSN-shaped patient id in CY", () => {
     const ssn = digits("900", "55", "0002");
     const r = scan("patid.ncpdp", `${TELECOM_HEADER}${RS}AM01${FS}CY${ssn}`);
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/location=CY/);
-    expect(r.stderr).toMatch(new RegExp(ssn));
+    expect(r.stderr).toContain(
+      hitLine("CY", "patient identifier (CY) not in synthetic allow-list"),
+    );
   });
 
   it("catches a street address in CM and a non-555 phone in CQ", () => {
@@ -465,8 +481,7 @@ describe("phi-scan Telecom: patient segment", () => {
       `${TELECOM_HEADER}${RS}AM01${FS}CM742 Evergreen Terrace${FS}CQ${phone}`,
     );
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/location=CM/);
-    expect(r.stderr).toMatch(/Evergreen/);
+    expect(r.stderr).toContain(hitLine("CM", ADDRESS_RULE));
     expect(r.stderr).toMatch(/location=CQ/);
   });
 
@@ -475,8 +490,7 @@ describe("phi-scan Telecom: patient segment", () => {
     // self-identifying: the DOB must still be caught.
     const r = scan("corrupt-seg.ncpdp", `${TELECOM_HEADER}${RS}AMZZ${FS}C419770707`);
     expect(r.code).toBe(1);
-    expect(r.stderr).toMatch(/location=C4/);
-    expect(r.stderr).toMatch(/19770707/);
+    expect(r.stderr).toContain(hitLine("C4", DOB_RULE));
   });
 
   it("the routing header alone (no patient fields) is clean", () => {
@@ -522,8 +536,7 @@ describe("phi-scan: cross-cutting shape checks", () => {
       scriptMsg(`<Patient><Name><LastName>Anderson</LastName></Name></Patient>`),
     );
     expect(r.code, `stderr: ${r.stderr}`).toBe(1);
-    expect(r.stderr).toMatch(/location=<LastName>/);
-    expect(r.stderr).toMatch(/Anderson/);
+    expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
   });
 
   it("gives byte-identical SCRIPT content the same verdict at EVERY extension", () => {
@@ -957,7 +970,7 @@ describe("phi-scan --staged", () => {
       git("add", "-A");
       const r = runScannerIn(root, ["--staged"]);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
-      expect(r.stderr).toMatch(/Kowalczyk/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -987,7 +1000,7 @@ describe("phi-scan --staged", () => {
 
       const r = runScannerIn(root, ["--staged"]);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
-      expect(r.stderr).toMatch(/Kowalczyk/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
       expect(r.stderr).toMatch(/moved\.xml/);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -1018,7 +1031,7 @@ describe("phi-scan --staged", () => {
 
       const r = runScannerIn(root, ["--staged"]);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
-      expect(r.stderr).toMatch(/Kowalczyk/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -1070,7 +1083,7 @@ describe("phi-scan: scan roots", () => {
       const r = runScanner([]);
       expect(r.code, `stdout: ${r.stdout}`).toBe(1);
       expect(r.stderr).toMatch(/zz-phi-scan-seed-outside/);
-      expect(r.stderr).toMatch(/Anderson/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
     });
   });
 
@@ -1949,7 +1962,7 @@ describe("phi-scan: enumeration TOCTOU", () => {
 
       const r = runScannerShimmed(root, null);
       expect(r.code, `stderr: ${r.stderr}`).toBe(1);
-      expect(r.stderr).toMatch(/Anderson/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
       expect(r.stderr).toMatch(/leak\.xml/);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -1994,7 +2007,10 @@ const LINKED_PAYLOAD =
   `<FirstName>Marguerite</FirstName></Name></HumanPatient></Patient></NewRx></Body>
 </Message>`;
 
-/** The token that must appear in a HIT (read through the link) and never in a REFUSAL. */
+/**
+ * The surname in the payload and in the link target's filename. It must never reach
+ * the output: a hit names the place and the rule, and a refusal names the entry.
+ */
 const PAYLOAD_TOKEN = "Kowalczyk";
 
 /**
@@ -2051,8 +2067,8 @@ describe("phi-scan: a non-regular entry under a scan root refuses the scan", () 
       // side are exactly the bytes this gate exists to catch.
       const named = runScannerIn(root, [link]);
       expect(named.code, `stderr: ${named.stderr}`).toBe(1);
-      expect(named.stderr).toMatch(new RegExp(PAYLOAD_TOKEN));
-      expect(named.stderr).toMatch(/Marguerite/);
+      expect(named.stderr).toContain(hitLine("<LastName>", NAME_RULE));
+      expect(named.stderr).toContain(hitLine("<FirstName>", NAME_RULE));
 
       // ...and the route that enumerates on its own now refuses instead of
       // reporting OK over a file it never opened. Exit 0 here is the base defect.
@@ -2427,7 +2443,7 @@ describe("phi-scan --staged: a non-regular staged entry refuses the scan", () =>
 
       const r = runScannerIn(root, ["--staged"]);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
-      expect(r.stderr).toMatch(new RegExp(PAYLOAD_TOKEN));
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
       expect(scannedCount(r)).toBe(1);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -2653,7 +2669,7 @@ describe("phi-scan: the bytes git carries (the index route)", () => {
         const r = runScannerEnv(REPO_ROOT, [], env);
         expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
         expect(r.stderr).toContain(`${victim} (git index)`);
-        expect(r.stderr).toMatch(/Kowalczyk/);
+        expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
         // The file denominator is UNCHANGED and still right: every tracked path was
         // opened. That is exactly why no count could ever have caught this.
         expect(scannedCount(r)).toBeGreaterThan(0);
@@ -2681,7 +2697,7 @@ describe("phi-scan: the bytes git carries (the index route)", () => {
     return { root, git, rel };
   }
 
-  /** The marker payload, and the surname a hit on it must name. */
+  /** The marker payload: one surname outside the allow-list, in a `<LastName>`. */
   const CARRIED_MARKER = `<Message><Patient><Name><LastName>Kowalczyk</LastName></Name></Patient></Message>\n`;
 
   it("CONTROL: a clean checkout reads ZERO index blobs, so `cat-file` is never invoked", () => {
@@ -2713,7 +2729,7 @@ describe("phi-scan: the bytes git carries (the index route)", () => {
       const r = runScannerIn(root, []);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
       expect(r.stderr).toContain(`${rel} (git index)`);
-      expect(r.stderr).toMatch(/Kowalczyk/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
       expect(carriedCount(r)).toBe(1);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -2841,7 +2857,7 @@ describe("phi-scan: the index route and UNMERGED paths (every stage is read)", (
         const r = runScannerIn(root, []);
         expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
         expect(r.stderr).toContain(`${rel} (git index, stage ${String(stage)})`);
-        expect(r.stderr).toMatch(/Kowalczyk/);
+        expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
         // The other two stages are byte-identical to the walked copy, so content
         // dedup drops them: exactly ONE blob is fetched.
         expect(carriedCount(r)).toBe(1);
@@ -2999,7 +3015,7 @@ describe("phi-scan: the index route's dedup key, and every stage", () => {
       const r = runScannerIn(root, []);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
       expect(r.stderr).toContain(`${rel} (git index)`);
-      expect(r.stderr).toMatch(/Zzqxlarn/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -3030,7 +3046,7 @@ describe("phi-scan: the index route's dedup key, and every stage", () => {
       const r = runScannerIn(root, []);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
       expect(r.stderr).toContain(`${rel} (git index, stage 3)`);
-      expect(r.stderr).toMatch(/Zzqxlarn/);
+      expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -3123,7 +3139,7 @@ describe("phi-scan: the completeness rule", () => {
     const { root, violator, decoy } = scratchProbeCorpus();
     try {
       const r = runScannerIn(root, [violator, decoy, "--allow-fixture", decoy]);
-      expect(r.stderr).toContain(digits("123", "-45-", "6789"));
+      expect(r.stderr).toContain(hitLine("(ssn)", "dashed SSN pattern"));
       expect(r.stderr).toContain(`HIT: ${violator}`);
       // And the OK line is never printed beside a refusal.
       expect(r.stdout).not.toMatch(/OK: no hits/);
@@ -3305,6 +3321,100 @@ describe("phi-scan: the completeness rule", () => {
       const collapsed = run([violator, decoy, "--allow-fixture", violator]);
       expect(collapsed.code, `stdout: ${collapsed.stdout} stderr: ${collapsed.stderr}`).toBe(0);
       expect(collapsed.stdout).toMatch(/OK: no hits/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// A finding names the place and the rule, never the matched text
+//
+// The hit report goes to stderr, and in CI that is the log of a public repository. A
+// real value the scan caught would be copied there, out of the file it was found in.
+// So a finding carries the file, the location inside it and the rule that fired, and
+// no text from the file.
+//
+// The fixtures sit in a throwaway repo and are named by repo-relative path, so every
+// byte the scanner prints is its own wording or one of those two paths.
+// ---------------------------------------------------------------------------
+
+describe("phi-scan: a finding never carries the text it matched", () => {
+  it("names the place and the rule for every detector, and prints none of the planted values", () => {
+    const { root } = makeScratchRepo();
+    try {
+      // One planted value per detector, across both formats. Every one is invented, and
+      // the digit strings and the email are assembled from parts for the reason `digits`
+      // and `email` give.
+      const planted = {
+        surname: "Zzqxlarn",
+        dob: "1977-07-07",
+        ssn: digits("900", "55", "0001"),
+        street: "742 Evergreen Terrace",
+        phone: digits("312", "867", "5309"),
+        dashedSsn: [digits("900"), digits("55"), digits("0003")].join("-"),
+        emailAddress: email("avery", "realpharmacy", "org"),
+        telecomSurname: "Kowalczyk",
+        slashDob: "07/07/1977",
+        patientId: digits("900", "55", "0002"),
+        memberId: digits("30000", "1234"),
+      };
+      const script = "test/fixtures/script/planted.xml";
+      const telecom = "test/fixtures/planted.ncpdp";
+      writeFileSync(
+        join(root, script),
+        scriptMsg(
+          `<Patient><HumanPatient><Name><LastName>${planted.surname}</LastName></Name>` +
+            `<DateOfBirth><Date>${planted.dob}</Date></DateOfBirth>` +
+            `<Identification><SocialSecurity>${planted.ssn}</SocialSecurity></Identification>` +
+            `<Address><AddressLine1>${planted.street}</AddressLine1></Address>` +
+            `<CommunicationNumber><Number>${planted.phone}</Number></CommunicationNumber>` +
+            `</HumanPatient></Patient><MedicationPrescribed>` +
+            `<Note>on file ${planted.dashedSsn}, reach ${planted.emailAddress}</Note>` +
+            `</MedicationPrescribed>`,
+        ),
+      );
+      writeFileSync(
+        join(root, telecom),
+        `${TELECOM_HEADER}${RS}AM01${FS}CB${planted.telecomSurname}${FS}C4${planted.slashDob}` +
+          `${FS}CY${planted.patientId}${RS}AM04${FS}C2${planted.memberId}`,
+      );
+
+      const r = runScannerIn(root, [script, telecom]);
+      const out = `${r.stdout}${r.stderr}`;
+      expect(r.code, out).toBe(1);
+      // PREMISE: eleven planted values, eleven hits. Each value was flagged, so its
+      // absence below is the scanner withholding it and not a detector missing it.
+      expect(r.stderr).toContain("[phi-scan] 11 hit(s) across 2 file(s) (2 file(s) scanned).");
+
+      // THE RULE: no planted value reaches the output, as the file carries it or in the
+      // digits-only form the date-of-birth detector compares.
+      const needles = [...Object.values(planted), planted.dob.replace(/\D/g, "")];
+      for (const needle of needles) {
+        expect(out.toLowerCase()).not.toContain(needle.toLowerCase());
+      }
+
+      // And what IS printed, in full: for each file its path, then one line per finding
+      // holding the location and the rule.
+      expect(r.stderr).toContain(
+        `[phi-scan] HIT: ${script}\n` +
+          hitLine("<LastName>", NAME_RULE) +
+          hitLine("<DateOfBirth>", DOB_RULE) +
+          hitLine("<SocialSecurity>", "identifier (<SocialSecurity>) not in synthetic allow-list") +
+          hitLine("<AddressLine1>", ADDRESS_RULE) +
+          hitLine("<Number>", "phone number without the 555 fake-exchange convention") +
+          hitLine("(ssn)", "dashed SSN pattern") +
+          hitLine("(email)", "email with non-test domain") +
+          `[phi-scan] HIT: ${telecom}\n` +
+          hitLine("CB", NAME_RULE) +
+          hitLine(
+            "C4",
+            "unrecognized date-of-birth shape in a DOB field (normalize to CCYYMMDD if synthetic)",
+          ) +
+          hitLine("CY", "patient identifier (CY) not in synthetic allow-list") +
+          hitLine("C2", "cardholder / member id (C2) not in synthetic allow-list") +
+          `[phi-scan] 11 hit(s) across 2 file(s) (2 file(s) scanned).`,
+      );
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
