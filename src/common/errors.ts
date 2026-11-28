@@ -85,6 +85,7 @@ export class NcpdpScriptParseError extends Error {
     super(SCRIPT_FATAL_MESSAGES[code]);
     this.name = "NcpdpScriptParseError";
     this.code = code;
+    // Stryker disable next-line ConditionalExpression: equivalent, the field is already undefined
     if (options.position !== undefined) this.position = options.position;
   }
 }

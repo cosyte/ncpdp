@@ -96,6 +96,7 @@ export class NcpdpTelecomParseError extends Error {
     super(TELECOM_FATAL_MESSAGES[code]);
     this.name = "NcpdpTelecomParseError";
     this.code = code;
+    // Stryker disable next-line ConditionalExpression: equivalent, the field is already undefined
     if (options.position !== undefined) this.position = options.position;
   }
 }
