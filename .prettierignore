@@ -11,3 +11,9 @@ pnpm-lock.yaml
 # The export-surface records, which scripts/api-surface.ts writes with --write. Formatting them
 # would leave every regenerated record failing the format check.
 release/
+
+# The shared CI, release and mutation workflows check their tooling out inside the workspace for
+# the length of a job. Those checkouts are another repository's files, never formatted here.
+.cosyte-ci-tooling/
+.cosyte-mutation-tooling/
+.cosyte-release-tooling/
