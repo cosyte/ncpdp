@@ -3,7 +3,7 @@ name: Nightly fuzz
 # Continuous never-throw and boundary fuzzing of both standards: the Telecom byte tokenizer
 # (framing and field-id soup, hostile and arbitrary bytes) and the SCRIPT XML XXE and
 # entity-expansion refusal. Every night, and on demand, this calls the shared nightly-fuzz.yml at
-# the published reference the other callers here name, and that workflow runs `pnpm fuzz`: the
+# the published reference the other callers here name, and that workflow runs `pnpm test:property`: the
 # property layer under test/property/. Its fuzz targets generate hostile inputs for a time budget
 # instead of their committed run counts, from a seed that changes with every run, so each night
 # explores a different slice of the input space.
@@ -14,7 +14,7 @@ name: Nightly fuzz
 # A throw outside the sanctioned fatals, an entity declaration that is not refused with
 # `NCPDP_SCRIPT_NOT_XML`, a hang, or a runaway allocation fails the run. The log prints the
 # counterexample, the seed, and the path. The seed is this run's id:
-# `NCPDP_FUZZ_SEED=<run id> pnpm fuzz` replays it, and test/_helpers/fuzz-config.ts says how to
+# `NCPDP_FUZZ_SEED=<run id> pnpm test:property` replays it, and test/_helpers/fuzz-config.ts says how to
 # step straight to the shrunk case. A failure opens or updates one sticky issue, so a regression
 # notifies instead of scrolling past in the Actions log; the next green run closes it.
 #
@@ -41,7 +41,7 @@ jobs:
   fuzz:
     uses: cosyte/.github/.github/workflows/nightly-fuzz.yml@993cd5ea41380cb12dbeb463662527ab7ad1effc 
     with:
-      fuzz-cmd: NCPDP_FUZZ_SEED="$GITHUB_RUN_ID" NCPDP_FUZZ_SECONDS=120 timeout --kill-after=1m 40m pnpm fuzz
+      fuzz-cmd: NCPDP_FUZZ_SEED="$GITHUB_RUN_ID" NCPDP_FUZZ_SECONDS=120 timeout --kill-after=1m 40m pnpm test:property
 
   # Open or refresh a sticky issue on failure; close it on the next green run. Built-in token only.
   notify-failure:
@@ -69,7 +69,7 @@ jobs:
 
           - Failing run: $RUN_URL
           - Reproduce locally: the log prints the fast-check counterexample and the seed; re-run with
-            \`NCPDP_FUZZ_SEED=$GITHUB_RUN_ID pnpm fuzz\`.
+            \`NCPDP_FUZZ_SEED=$GITHUB_RUN_ID pnpm test:property\`.
 
           This issue closes on the next green nightly fuzz run."
           if [ -n "$existing" ]; then
