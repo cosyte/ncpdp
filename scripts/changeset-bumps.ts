@@ -33,12 +33,16 @@
  *      to parse can still be a live changeset with a live bump type in it. Absent frontmatter, an
  *      unterminated block, an empty block and an unparseable line are each reported BY NAME.
  *
- *   3. A BREAK SAYS WHAT A CALLER MUST DO. Because a break ships in a patch, a caret range does not
- *      protect a consumer, and the summary (which becomes the changelog entry) is the only warning
- *      they get. A summary whose first word is `Breaking` or `Narrowing` must therefore carry a
- *      `What to do:` statement with text after it. This reads only the words the author chose: it
- *      cannot tell that an unmarked summary describes a break, so marking one is still the
- *      author's job, and `test/public-surface.json` moving in the same diff is the reviewer's cue.
+ *   3. A CHANGE A CALLER MUST ACT ON SAYS WHAT TO EDIT. Because a break ships in a patch, a caret
+ *      range does not protect a consumer, and the summary (which becomes the changelog entry) is
+ *      the only warning they get. Such a summary carries a paragraph that opens
+ *      `What a caller must change:` and says what to edit. The marker opens its own paragraph, has
+ *      text after it, and that text is never "nothing": a change that needs nothing from callers
+ *      carries no marker at all. The older label `What to do:` is refused and named, so a summary
+ *      written to the old rule is not read as unmarked. A summary whose first word is `Breaking` or
+ *      `Narrowing` must carry the marker. This reads only the words the author chose: it cannot
+ *      tell that an unmarked summary describes a break, so marking one is still the author's job,
+ *      and `test/public-surface.json` moving in the same diff is the reviewer's cue.
  *
  * IT MUST NOT TRIP ON WHAT IS NOT A CHANGESET. `.changeset/` also holds `config.json` and
  * `README.md`, and a gate that reds on those gets deleted within the week. The subject is exactly
@@ -75,15 +79,74 @@ export const ALLOWED_BUMPS: ReadonlySet<string> = new Set(["patch"]);
  */
 export const BREAK_PREFIX = /^[\s*_#>`~+-]*(?:breaking|narrowing)(?![a-z0-9])/i;
 
-/**
- * The statement a marked break must carry: the label, then some text, on its line or the next. The
- * colon may sit inside bold (`**What to do:**`).
- */
-export const WHAT_TO_DO = /\bwhat to do(?::|[*_`]+:)[\s*_`]*[^\s*_`]/i;
-
 /** The summary with every fenced code block removed: a statement inside one is an example. */
 const withoutFences = (text: string): string =>
   text.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\1[`~]*[ \t]*$|(?![\s\S]))/gm, "");
+
+/** The words that open the paragraph a change a caller must act on carries. */
+export const CALLER_MARKER = "What a caller must change:";
+
+/** The marker anywhere in a paragraph. The colon may sit inside bold (`**...change:**`). */
+const MARKER_ANYWHERE = /\bwhat a caller must change(?::|[*_`]+:)/i;
+
+/** The marker at the start of a paragraph, behind any emphasis, quote or list marker. */
+const MARKER_OPENING = /^[\s*_>`+-]*what a caller must change(?::|[*_`]+:)[*_`]*/i;
+
+/** The label this repository used before the marker. A summary that still carries it is named. */
+export const OLD_LABEL = /\bwhat to do(?::|[*_`]+:)/i;
+
+/** An answer after the marker that says no edit is needed, which means the marker is wrong. */
+const NO_EDIT = /^(?:nothing|none|n\/?a|no changes?|nothing to change)[.!]?$/i;
+
+/**
+ * Every problem with the caller marker in one summary, as messages without the file name. The
+ * summary is read with its fenced code blocks removed: a marker inside one is an example.
+ */
+export function checkCallerMarker(summary: string): string[] {
+  const problems: string[] = [];
+  const text = withoutFences(summary);
+  if (OLD_LABEL.test(text)) {
+    problems.push(
+      `uses the label \`What to do:\`. The label is now \`${CALLER_MARKER}\`, opening its own ` +
+        `paragraph, and only on a change a caller must act on.`,
+    );
+  }
+  let marked = false;
+  for (const paragraph of text.split(/\n[ \t]*\n/)) {
+    if (!MARKER_ANYWHERE.test(paragraph)) continue;
+    const opening = MARKER_OPENING.exec(paragraph);
+    if (opening === null) {
+      problems.push(
+        `has \`${CALLER_MARKER}\` inside a paragraph. It opens its own paragraph, so a reader ` +
+          `scanning the changelog finds it.`,
+      );
+      continue;
+    }
+    const rest = paragraph
+      .slice(opening[0].length)
+      .replace(/[\s*_`]+/g, " ")
+      .trim();
+    if (rest === "") {
+      problems.push(`has \`${CALLER_MARKER}\` with nothing after it: say what to edit.`);
+    } else if (NO_EDIT.test(rest)) {
+      problems.push(
+        `has \`${CALLER_MARKER}\` followed by ${JSON.stringify(rest)}. A change that needs ` +
+          `nothing from callers carries no marker at all.`,
+      );
+    } else {
+      marked = true;
+    }
+  }
+  if (BREAK_PREFIX.test(summary) && !marked) {
+    problems.push(
+      `is marked as a break (its summary starts with ` +
+        `${JSON.stringify(summary.split(/\s/, 1)[0] ?? "")}) but has no paragraph that opens ` +
+        `\`${CALLER_MARKER}\` with text after it. A break ships in a patch here, so a caret ` +
+        `range does not protect a consumer and this entry is their only warning.`,
+    );
+  }
+  return problems;
+}
 
 /** Changesets' own subject rule: every `*.md` in the directory except its README. */
 export const isChangesetFile = (name: string): boolean =>
@@ -178,14 +241,7 @@ export function checkChangesetText(file: string, text: string): string[] {
     .slice(closing + 1)
     .join("\n")
     .trim();
-  if (BREAK_PREFIX.test(summary) && !WHAT_TO_DO.test(withoutFences(summary))) {
-    fail(
-      `is marked as a break (its summary starts with ` +
-        `${JSON.stringify(summary.split(/\s/, 1)[0] ?? "")}) but has no \`What to do:\` statement ` +
-        `with text after it. A break ships in a patch here, so a caret range does not protect a ` +
-        `consumer and this entry is their only warning: say what a caller must do.`,
-    );
-  }
+  for (const message of checkCallerMarker(summary)) fail(message);
 
   return problems;
 }

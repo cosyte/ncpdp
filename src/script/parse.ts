@@ -63,7 +63,7 @@ export interface ParseScriptOptions {
  * msg.asNewRx()?.medication?.description;
  * ```
  */
-export function parseScript(raw: string, options?: ParseScriptOptions): ScriptMessage {
+export function parseScript(raw: string, options: ParseScriptOptions = {}): ScriptMessage {
   const root = loadScriptXml(raw);
   if (root.name !== "Message") {
     throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NO_MESSAGE_ROOT, {
@@ -76,7 +76,7 @@ export function parseScript(raw: string, options?: ParseScriptOptions): ScriptMe
 
   const header = extractHeader(root);
   const body = extractBody(root, warnings);
-  const profile = resolveProfile(options?.profile);
+  const profile = resolveProfile(options.profile);
 
   return new ScriptMessage({
     header,

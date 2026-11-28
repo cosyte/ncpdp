@@ -3,7 +3,7 @@
  * `@cosyte/test-utils` invariant runners. The kit owns the **invariants**; this
  * parser owns the **format-specific arbitraries** below.
  *
- * Implemented for NCPDP-5 (Telecom foundation + B1 read):
+ * Over the Telecom framing and the B1 read:
  *
  *   - **lenient-mode**: arbitrary/hostile byte input never throws outside the
  *     Telecom fatal set, and every emitted warning carries a registered code +

@@ -1,10 +1,9 @@
 name: Public-surface gate
 
-# No internal project bookkeeping on any surface a consumer reads (founder directive 2026-07-27).
-# Item identifiers (`NCPDP-7`), phase and wave language, ADR numbers, internal repository paths and
-# process commentary belong in the changeset, CHANGELOG.md, the commit, the PR and the umbrella's
-# plans/, never in README.md, KNOWN-LIMITATIONS.md, docs-content/, the npm description, a JSDoc
-# block a consumer's editor renders, or a warning message a consumer reads in their logs.
+# No internal project bookkeeping in this public repository. Work item, decision and standard
+# identifiers, phase, plan and wave names, decision record numbers, private repository names and
+# paths, and session ids point at records an outside reader cannot open. Say what the software does
+# and what changed instead, in words a reader can check against the code.
 #
 # WHAT SCANS, AND WHERE THE RULE LIVES. `pnpm check:no-internal-refs` runs `cosyte-internal-refs`,
 # the shared gate in `@cosyte/script-utils`, over the public surface, the npm metadata, the `/** */`
@@ -22,10 +21,9 @@ name: Public-surface gate
 # context a branch ruleset must require. Renaming the job detaches that requirement with no error
 # anywhere, and a required context nothing emits blocks every pull request.
 #
-# WHAT THIS DOES NOT CHECK, deliberately: the PR title, the PR body, and commit messages.
-# Identifiers BELONG in the commit, the PR and the changeset, so a PR-text half here would red on
-# correct work, and nothing here reads PR text, so there is no `edited` trigger. The half that keeps
-# identifiers out of a published RELEASE BODY lives in the shared release pipeline.
+# WHAT THIS DOES NOT CHECK: the PR title, the PR body, and commit messages. Nothing here reads PR
+# text, so there is no `edited` trigger. The check that keeps identifiers out of a published
+# release body lives in the shared release pipeline.
 #
 # Run it locally with `pnpm check:no-internal-refs`.
 
@@ -48,7 +46,7 @@ jobs:
     # Pinned to the 40 character commit, not to the tag beside it: a tag can be moved or deleted by
     # anyone who gains write access to the workflow's repository, so a tag is not a pin. The
     # trailing comment is the published reference that commit was released as.
-    uses: cosyte/.github/.github/workflows/gate-no-internal-refs-install.yml@398cd4ded647dddd9f2e220ceb042840f59e1426 # workflows-2026-11-10-398cd4ded647
+    uses: cosyte/.github/.github/workflows/gate-no-internal-refs-install.yml@993cd5ea41380cb12dbeb463662527ab7ad1effc 
     # No more than the scan needs. A called workflow's GITHUB_TOKEN can only be downgraded by its
     # caller, and this gate reads the tree and nothing else.
     permissions:

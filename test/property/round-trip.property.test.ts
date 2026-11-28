@@ -3,7 +3,7 @@
  * `@cosyte/test-utils` invariant runners. The kit owns the **invariants**; this
  * parser owns the **format-specific arbitraries** below.
  *
- * Implemented for NCPDP-1 (SCRIPT NewRx structural read):
+ * Over the SCRIPT NewRx structural read:
  *
  *   - **lenient-mode**: arbitrary/hostile input never throws a non-fatal, and
  *     every emitted warning carries a registered code + XPath position;
@@ -11,8 +11,7 @@
  *   - **warning-code stability**: the sorted code set is snapshotted as a
  *     tripwire (a rename/removal is a breaking change).
  *
- * NCPDP-8 lands the SCRIPT serializer, so the **round-trip** invariant is now
- * live: every generated message survives `parse(serialize(x))` and serializing is
+ * With the SCRIPT serializer, the **round-trip** invariant holds too: every generated message survives `parse(serialize(x))` and serializing is
  * idempotent. Equality is by canonical form (`toString()`), since the read is
  * lossy: only modeled fields are reproduced, and that is the honest contract.
  */

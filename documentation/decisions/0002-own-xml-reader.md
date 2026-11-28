@@ -1,11 +1,11 @@
-# ADR 0002: Our own XML reader for NCPDP SCRIPT
+# 0002: Our own XML reader for NCPDP SCRIPT
 
-- **Status:** Accepted. Supersedes the decision in ADR 0001.
+- **Status:** Accepted. Supersedes decision 0001.
 - **Date:** 2026-11-10
 
 ## Context
 
-ADR 0001 took `fast-xml-parser` as the package's one runtime dependency, for SCRIPT XML, on the
+Decision 0001 took `fast-xml-parser` as the package's one runtime dependency, for SCRIPT XML, on the
 strength of its XXE safety. A performance audit of the package on a GitHub-hosted runner then found
 the SCRIPT side to be most of the package's cost:
 

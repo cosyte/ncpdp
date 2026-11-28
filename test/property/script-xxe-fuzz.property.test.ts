@@ -1,5 +1,5 @@
 /**
- * SCRIPT XML fuzz target: the XXE / entity-expansion boundary (NCPDP-10).
+ * SCRIPT XML fuzz target: the XXE / entity-expansion boundary.
  *
  * `src/script/xml-load.ts` is the security boundary for the XML side: it refuses
  * any `<!DOCTYPE>` / `<!ENTITY>` declaration outright (before the input reaches
@@ -18,7 +18,7 @@
  *      never leniently parsed past.
  *
  * fast-check prints the counterexample + seed on failure. The nightly fuzz run
- * (`pnpm fuzz`, through the shared `nightly-fuzz.yml`) runs each target for a
+ * (`pnpm test:property`, through the shared `nightly-fuzz.yml`) runs each target for a
  * time budget from a seed that changes every night, through the
  * `NCPDP_FUZZ_*` variables read by `test/_helpers/fuzz-config.ts`.
  */

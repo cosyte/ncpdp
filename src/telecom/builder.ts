@@ -164,7 +164,7 @@ function buildSegment(input: TelecomSegmentInput): TelecomSegment {
  *
  * @param input - The header fields and segments to build.
  * @returns A frozen, valid-by-construction {@link TelecomTransaction}.
- * @throws NcpdpTelecomBuildError when the input cannot form a spec-clean message.
+ * @throws {NcpdpTelecomBuildError} when the input cannot form a spec-clean message.
  *
  * @example
  * ```ts

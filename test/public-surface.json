@@ -113,6 +113,10 @@
       "kind": "value+type"
     },
     {
+      "name": "NcpdpProfileErrorCode",
+      "kind": "type"
+    },
+    {
       "name": "NcpdpProfileQuirk",
       "kind": "type"
     },
@@ -171,6 +175,10 @@
     {
       "name": "NewRxInput",
       "kind": "type"
+    },
+    {
+      "name": "PROFILE_ERROR_CODES",
+      "kind": "value"
     },
     {
       "name": "ParseScriptOptions",
@@ -1629,6 +1637,10 @@
       "kind": "value+type"
     },
     {
+      "name": "NcpdpProfileErrorCode",
+      "kind": "type"
+    },
+    {
       "name": "NcpdpProfileQuirk",
       "kind": "type"
     },
@@ -1647,6 +1659,10 @@
     {
       "name": "NcpdpWarningPartition",
       "kind": "type"
+    },
+    {
+      "name": "PROFILE_ERROR_CODES",
+      "kind": "value"
     },
     {
       "name": "defineProfile",
