@@ -1,4 +1,5 @@
 import type { ScriptPosition } from "./position.js";
+import { SCRIPT_WARNING_MESSAGES, type ScriptWarningCode } from "./warnings.js";
 
 /**
  * Fatal error codes for NCPDP SCRIPT parsing. A fatal is reserved for
@@ -45,6 +46,11 @@ export const SCRIPT_FATAL_MESSAGES: Readonly<Record<ScriptFatalCode, string>> = 
     "SCRIPT version predates the XML SCRIPT standard and is unsupported.",
 });
 
+/** Whether a code is one of {@link SCRIPT_FATAL_CODES}, rather than a warning code. */
+function isScriptFatalCode(code: string): code is ScriptFatalCode {
+  return Object.hasOwn(SCRIPT_FATAL_MESSAGES, code);
+}
+
 /**
  * Thrown when NCPDP SCRIPT input is structurally unrecoverable.
  *
@@ -72,17 +78,23 @@ export const SCRIPT_FATAL_MESSAGES: Readonly<Record<ScriptFatalCode, string>> = 
  * ```
  */
 export class NcpdpScriptParseError extends Error {
-  /** Stable, machine-readable fatal code. */
-  readonly code: ScriptFatalCode;
+  /**
+   * Stable, machine-readable code: a fatal code, or under `strict: true` the code of the first
+   * warning.
+   */
+  readonly code: ScriptFatalCode | ScriptWarningCode;
   /** XPath-style location of the failure, when known. */
   readonly position?: ScriptPosition;
 
   /**
-   * @param code - The stable fatal code, which selects the message.
+   * @param code - The stable fatal or warning code, which selects the message.
    * @param options - Optional positional context.
    */
-  constructor(code: ScriptFatalCode, options: { readonly position?: ScriptPosition } = {}) {
-    super(SCRIPT_FATAL_MESSAGES[code]);
+  constructor(
+    code: ScriptFatalCode | ScriptWarningCode,
+    options: { readonly position?: ScriptPosition } = {},
+  ) {
+    super(isScriptFatalCode(code) ? SCRIPT_FATAL_MESSAGES[code] : SCRIPT_WARNING_MESSAGES[code]);
     this.name = "NcpdpScriptParseError";
     this.code = code;
     // Stryker disable next-line ConditionalExpression: equivalent, the field is already undefined

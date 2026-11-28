@@ -1,5 +1,6 @@
 import type { TelecomHeader } from "./header.js";
 import type { TelecomPosition } from "./position.js";
+import { TELECOM_WARNING_MESSAGES, type TelecomWarningCode } from "./warnings.js";
 
 /**
  * Fatal error codes for NCPDP Telecommunication-standard parsing. A fatal is
@@ -61,6 +62,11 @@ export const TELECOM_FATAL_MESSAGES: Readonly<Record<TelecomFatalCode, string>> 
     "Version stamp is neither the supported D.0 nor a recognized future stamp; byte layout cannot be trusted.",
 });
 
+/** Whether a code is one of {@link TELECOM_FATAL_CODES}, rather than a warning code. */
+function isTelecomFatalCode(code: string): code is TelecomFatalCode {
+  return Object.hasOwn(TELECOM_FATAL_MESSAGES, code);
+}
+
 /**
  * Thrown when NCPDP Telecommunication-standard input is structurally
  * unrecoverable.
@@ -83,17 +89,23 @@ export const TELECOM_FATAL_MESSAGES: Readonly<Record<TelecomFatalCode, string>> 
  * ```
  */
 export class NcpdpTelecomParseError extends Error {
-  /** Stable, machine-readable fatal code. */
-  readonly code: TelecomFatalCode;
+  /**
+   * Stable, machine-readable code: a fatal code, or under `strict: true` the code of the first
+   * warning.
+   */
+  readonly code: TelecomFatalCode | TelecomWarningCode;
   /** Byte-offset context of the failure, when known. */
   readonly position?: TelecomPosition;
 
   /**
-   * @param code - The stable fatal code, which selects the message.
+   * @param code - The stable fatal or warning code, which selects the message.
    * @param options - Optional positional context.
    */
-  constructor(code: TelecomFatalCode, options: { readonly position?: TelecomPosition } = {}) {
-    super(TELECOM_FATAL_MESSAGES[code]);
+  constructor(
+    code: TelecomFatalCode | TelecomWarningCode,
+    options: { readonly position?: TelecomPosition } = {},
+  ) {
+    super(isTelecomFatalCode(code) ? TELECOM_FATAL_MESSAGES[code] : TELECOM_WARNING_MESSAGES[code]);
     this.name = "NcpdpTelecomParseError";
     this.code = code;
     // Stryker disable next-line ConditionalExpression: equivalent, the field is already undefined

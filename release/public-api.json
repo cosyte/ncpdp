@@ -403,7 +403,7 @@
       "type": "",
       "members": [
         "cause?: unknown",
-        "code: ScriptFatalCode",
+        "code: ScriptWarningCode | ScriptFatalCode",
         "message: string",
         "name: string",
         "position?: ScriptPosition | undefined",
@@ -454,7 +454,7 @@
       "type": "",
       "members": [
         "cause?: unknown",
-        "code: TelecomFatalCode",
+        "code: TelecomFatalCode | TelecomWarningCode",
         "message: string",
         "name: string",
         "position?: TelecomPosition | undefined",
@@ -570,7 +570,8 @@
       "kind": "interface",
       "type": "",
       "members": [
-        "profile?: NcpdpProfile | null | undefined"
+        "profile?: NcpdpProfile | null | undefined",
+        "strict?: boolean | undefined"
       ]
     },
     {
@@ -1415,7 +1416,8 @@
       "type": "",
       "members": [
         "encoding?: BufferEncoding | undefined",
-        "profile?: NcpdpProfile | null | undefined"
+        "profile?: NcpdpProfile | null | undefined",
+        "strict?: boolean | undefined"
       ]
     },
     {

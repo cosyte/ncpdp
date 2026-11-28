@@ -174,7 +174,8 @@
       "kind": "interface",
       "type": "",
       "members": [
-        "profile?: NcpdpProfile | null | undefined"
+        "profile?: NcpdpProfile | null | undefined",
+        "strict?: boolean | undefined"
       ]
     },
     {

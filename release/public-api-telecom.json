@@ -69,7 +69,7 @@
       "type": "",
       "members": [
         "cause?: unknown",
-        "code: TelecomFatalCode",
+        "code: TelecomWarningCode | TelecomFatalCode",
         "message: string",
         "name: string",
         "position?: TelecomPosition | undefined",
@@ -478,7 +478,8 @@
       "type": "",
       "members": [
         "encoding?: BufferEncoding | undefined",
-        "profile?: NcpdpProfile | null | undefined"
+        "profile?: NcpdpProfile | null | undefined",
+        "strict?: boolean | undefined"
       ]
     },
     {

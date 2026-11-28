@@ -181,9 +181,9 @@ try {
 
 ###### code
 
-[`ScriptFatalCode`](#scriptfatalcode)
+[`ScriptWarningCode`](#scriptwarningcode) \| [`ScriptFatalCode`](#scriptfatalcode)
 
-The stable fatal code, which selects the message.
+The stable fatal or warning code, which selects the message.
 
 ###### options?
 
@@ -205,9 +205,10 @@ Optional positional context.
 
 ##### code
 
-> `readonly` **code**: [`ScriptFatalCode`](#scriptfatalcode)
+> `readonly` **code**: [`ScriptWarningCode`](#scriptwarningcode) \| [`ScriptFatalCode`](#scriptfatalcode)
 
-Stable, machine-readable fatal code.
+Stable, machine-readable code: a fatal code, or under `strict: true` the code of the first
+warning.
 
 ##### position?
 
@@ -324,9 +325,9 @@ try {
 
 ###### code
 
-[`TelecomFatalCode`](#telecomfatalcode)
+[`TelecomWarningCode`](#telecomwarningcode) \| [`TelecomFatalCode`](#telecomfatalcode)
 
-The stable fatal code, which selects the message.
+The stable fatal or warning code, which selects the message.
 
 ###### options?
 
@@ -348,9 +349,10 @@ Optional positional context.
 
 ##### code
 
-> `readonly` **code**: [`TelecomFatalCode`](#telecomfatalcode)
+> `readonly` **code**: [`TelecomWarningCode`](#telecomwarningcode) \| [`TelecomFatalCode`](#telecomfatalcode)
 
-Stable, machine-readable fatal code.
+Stable, machine-readable code: a fatal code, or under `strict: true` the code of the first
+warning.
 
 ##### position?
 
@@ -1562,6 +1564,14 @@ process-scoped default; pass `null` to opt out of the default for this one
 call; omit (or `undefined`) to consult `getDefaultProfile()`. Profiles
 are DESCRIPTIVE: the profile is surfaced as `msg.profile` but does NOT
 alter the lenient parse.
+
+##### strict?
+
+> `readonly` `optional` **strict?**: `boolean`
+
+Throw at the first warning instead of collecting it: the parse error carries that warning's
+`code` and `position`. For a trusted sender whose messages must conform. Defaults to `false`,
+the lenient read.
 
 ***
 
@@ -3100,6 +3110,14 @@ process-scoped default; pass `null` to opt out of the default for this one
 call; omit (or `undefined`) to consult `getDefaultProfile()`. Profiles
 are DESCRIPTIVE: the profile is surfaced as `tx.profile` but does NOT alter
 the lenient parse.
+
+##### strict?
+
+> `readonly` `optional` **strict?**: `boolean`
+
+Throw at the first warning instead of collecting it: the parse error carries that warning's
+`code` and `position`. For a trusted sender whose messages must conform. Defaults to `false`,
+the lenient read.
 
 ***
 
@@ -6268,7 +6286,8 @@ The parsed [ScriptMessage](#scriptmessage).
 
 #### Throws
 
-On unrecoverable structural problems.
+On unrecoverable structural problems, and with
+  `strict: true` at the first warning, carrying that warning's code.
 
 #### Example
 
@@ -6319,7 +6338,8 @@ The decoded transmission.
 #### Throws
 
 on empty input, a missing fixed header,
-  unframeable body bytes, or an untrusted version layout.
+  unframeable body bytes, or an untrusted version layout, and with `strict: true` at the first
+  warning, carrying that warning's code.
 
 #### Example
 
