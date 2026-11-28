@@ -15,7 +15,7 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org)
 
 NCPDP parser, serializer, and builder for Node.js and TypeScript: SCRIPT ePrescribing and Telecom
-pharmacy claims, lenient on parse, spec-clean on emit.
+pharmacy claims, lenient on parse, with builders that write spec-clean messages.
 
 - [Why this exists](#why-this-exists)
 - [Status](#status)
@@ -40,8 +40,9 @@ hand-roll a reader against a guide somebody had to buy: an element walk over
 real input arrives, and then a vendor quirk is an exception thrown in the middle of a dispense, an
 off-by-one offset is a wrong field, and a currency amount parsed with `parseFloat` is a wrong paid
 amount. This package is the other choice: a lenient reader that turns quirks into positioned
-warnings instead of failures, a conservative emitter that only ever writes spec-clean output, and
-quantities and money handled string-wise so binary floating point can never corrupt a value.
+warnings instead of failures, builders that refuse a message that is invalid by construction instead
+of writing it, a serializer that writes the modeled content back in canonical form, and quantities
+and money handled string-wise so binary floating point can never corrupt a value.
 
 ## Status
 
