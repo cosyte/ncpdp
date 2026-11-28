@@ -373,9 +373,10 @@ entry for its `code`, and a test asserts exactly that. Position is an XPath for 
 offset plus a two-character field id for Telecom, and its parts come only from names this library
 recognizes, never from a name a sender chose.
 
-**Retention.** Nothing is retained. A parse is a pure function of the bytes handed to it. There is
-no cache, no module-level state, and no history; the frozen model returned is the only thing that
-outlives the call.
+**Retention.** Nothing from a message is retained. There is no cache and no history, and the frozen
+model returned is the only thing that outlives the call. The one piece of module-level state is the
+default profile that `setDefaultProfile` registers, which a parse with no `profile` option attaches
+to its result; it holds a profile, never message data.
 
 **Writing to disk.** Nothing is written, and nothing is fetched. The library opens no file and no
 socket at any point, and the code lists it ships are bundled snapshots compiled into the package

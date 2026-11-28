@@ -188,7 +188,7 @@ export function toISO(value: DateValue | null | undefined): string | undefined {
  */
 export function toDate(
   value: DateValue | null | undefined,
-  options?: ToDateOptions,
+  options: ToDateOptions = {},
 ): Date | undefined {
   const parts = stated(value);
   if (parts === undefined) return undefined;
@@ -196,7 +196,7 @@ export function toDate(
   // The ONLY zone input. There is deliberately no `parts.offsetMinutes ?? ...`
   // fallback: no decoded form states an offset, so that branch would be
   // unreachable code implying this package can carry one.
-  const assumed = options?.assumeOffsetMinutes;
+  const assumed = options.assumeOffsetMinutes;
   if (assumed === undefined) return undefined;
   if (!Number.isFinite(assumed)) return undefined;
 

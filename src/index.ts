@@ -242,6 +242,8 @@ export {
   partitionWarnings,
   profiles,
   NcpdpProfileError,
+  PROFILE_ERROR_CODES,
+  type NcpdpProfileErrorCode,
   type NcpdpWarningPartition,
   type NcpdpProfile,
   type NcpdpProfileDescription,

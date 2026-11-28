@@ -225,6 +225,42 @@ describe("parseTelecom + claim (B1)", () => {
     expect(c?.product?.id).toBe("00093123456");
   });
 
+  it("accepts a plain Uint8Array, not only a Buffer, and decodes it as latin1", () => {
+    const bytes = Uint8Array.from(syntheticB1(), (ch) => ch.charCodeAt(0));
+    expect(Buffer.isBuffer(bytes)).toBe(false);
+    const c = claim(parseTelecom(bytes));
+    expect(c?.product?.id).toBe("00093123456");
+  });
+
+  it("decodes only the bytes a Uint8Array view covers, not the whole buffer behind it", () => {
+    const text = syntheticB1();
+    const backing = new Uint8Array(text.length + 8);
+    backing.fill(0x41);
+    backing.set(
+      Uint8Array.from(text, (ch) => ch.charCodeAt(0)),
+      4,
+    );
+    const view = backing.subarray(4, 4 + text.length);
+    expect(parseTelecom(view)).toEqual(parseTelecom(text));
+  });
+
+  it("decodes bytes as latin1 when the options name no encoding", () => {
+    // A byte above 0x7F tells latin1 from UTF-8: alone, 0xE9 is "\u00e9" in latin1 and is not
+    // valid UTF-8.
+    const text = buildTransmission({ transactionCode: "B1" }, [
+      [{ id: "07", fields: [["D2", "RX\u00e90001"]] }],
+    ]);
+    const bytes = Uint8Array.from(text, (ch) => ch.charCodeAt(0));
+    expect(parseTelecom(bytes)).toEqual(parseTelecom(text));
+  });
+
+  it("decodes bytes with the encoding the options name", () => {
+    const text = syntheticB1();
+    const utf16 = Buffer.from(text, "utf16le");
+    const bytes = new Uint8Array(utf16.buffer, utf16.byteOffset, utf16.byteLength);
+    expect(parseTelecom(bytes, { encoding: "utf16le" })).toEqual(parseTelecom(text));
+  });
+
   it("claim is undefined when there are no segments (header only)", () => {
     const t = parseTelecom(buildHeader());
     expect(t.segments).toHaveLength(0);

@@ -1,3 +1,5 @@
+import { Buffer } from "node:buffer";
+
 import { ClaimSegments, readClaim, type TelecomClaim } from "./claim.js";
 import { collectCobWarnings } from "./cob.js";
 import { collectCompoundWarnings } from "./compound.js";
@@ -35,7 +37,8 @@ import type { NcpdpProfile } from "../profiles/types.js";
 /** Options controlling {@link parseTelecom}. */
 export interface TelecomParseOptions {
   /**
-   * When the input is a {@link Buffer}, the encoding used to decode it to text.
+   * When the input is bytes (a `Uint8Array`, a `Buffer` included), the encoding used to decode it
+   * to text.
    * The Telecommunication standard is single-byte ASCII; defaults to `"latin1"`
    * so every byte maps to a code point without loss.
    */
@@ -340,10 +343,10 @@ function parseResponse(text: string, profile: NcpdpProfile | undefined): Telecom
  * The declared Transaction Count is surfaced verbatim beside the number decoded
  * and no maximum is enforced.
  *
- * @param raw - The raw message as a string or {@link Buffer}.
- * @param opts - Optional {@link TelecomParseOptions}.
+ * @param raw - The raw message as a string or as bytes (a `Uint8Array`, a `Buffer` included).
+ * @param options - Optional {@link TelecomParseOptions}.
  * @returns The decoded transmission.
- * @throws NcpdpTelecomParseError on empty input, a missing fixed header,
+ * @throws {NcpdpTelecomParseError} on empty input, a missing fixed header,
  *   unframeable body bytes, or an untrusted version layout.
  *
  * @example
@@ -356,9 +359,17 @@ function parseResponse(text: string, profile: NcpdpProfile | undefined): Telecom
  * t.transactions[2]?.segments;   // the third transaction's segments
  * ```
  */
-export function parseTelecom(raw: string | Buffer, opts?: TelecomParseOptions): TelecomTransaction {
-  const text = typeof raw === "string" ? raw : raw.toString(opts?.encoding ?? "latin1");
-  const profile = resolveProfile(opts?.profile);
+export function parseTelecom(
+  raw: string | Uint8Array,
+  options: TelecomParseOptions = {},
+): TelecomTransaction {
+  const text =
+    typeof raw === "string"
+      ? raw
+      : Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength).toString(
+          options.encoding ?? "latin1",
+        );
+  const profile = resolveProfile(options.profile);
 
   if (text.trim() === "") {
     throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.EMPTY_INPUT, {

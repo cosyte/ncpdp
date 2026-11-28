@@ -86,7 +86,7 @@ interface NewRxBody {
  *
  * @param input - The header, parties, and medication to build.
  * @returns A frozen {@link ScriptMessage} carrying a NewRx body.
- * @throws NcpdpScriptBuildError when the input cannot form a spec-clean NewRx.
+ * @throws {NcpdpScriptBuildError} when the input cannot form a spec-clean NewRx.
  *
  * @example
  * ```ts
@@ -149,7 +149,7 @@ function responseBody(input: ScriptResponseInput): ResponseBody {
  *
  * @param input - The response kind, code, optional description, and header.
  * @returns A frozen {@link ScriptMessage} carrying the response body.
- * @throws NcpdpScriptBuildError when the input cannot form a spec-clean response.
+ * @throws {NcpdpScriptBuildError} when the input cannot form a spec-clean response.
  *
  * @example
  * ```ts

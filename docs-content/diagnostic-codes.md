@@ -8,8 +8,9 @@ description: "Every fatal, warning, and build code the package can raise, with w
 # Diagnostic codes
 
 Every code below is a stable string exported from the package root in a frozen registry
-(`SCRIPT_FATAL_CODES`, `SCRIPT_WARNING_CODES`, `SCRIPT_BUILD_CODES`, and the three `TELECOM_`
-registries), each with its fixed message in the matching `_MESSAGES` registry. Renaming or removing
+(`SCRIPT_FATAL_CODES`, `SCRIPT_WARNING_CODES`, `SCRIPT_BUILD_CODES`, the three `TELECOM_`
+registries, and `PROFILE_ERROR_CODES`). Each fatal, warning, and build code has its fixed
+message in the matching `_MESSAGES` registry. Renaming or removing
 a code is a breaking change. A message never carries any part of the input.
 
 - A **fatal** is thrown by a parser as `NcpdpScriptParseError` or `NcpdpTelecomParseError`, with the
@@ -95,6 +96,12 @@ in full.
 | `NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER` | A supplied value carries an FS, GS, or RS control character, which would corrupt the framing. |
 | `NCPDP_TELECOM_BUILD_FIELD_TOO_LONG`             | A fixed-width header field is longer than its wire width.                                     |
 | `NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`     | The model carries more than one decoded transaction, and the serializer writes one.           |
+
+**Profiles** (`NcpdpProfileError`, from `PROFILE_ERROR_CODES`):
+
+| Code                    | Refused because                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `NCPDP_PROFILE_INVALID` | `defineProfile()` was given a definition it cannot accept; the message says which part and why. |
 
 Reference: the registries are in the [API reference](./api/@cosyte/ncpdp.md#script_warning_codes).
 
