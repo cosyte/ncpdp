@@ -229,6 +229,7 @@ describe("published surface gate: negative controls", () => {
     "@cosyte/ncpdp/telecom": [{ name: "parseTelecom", kind: "value" }],
     "@cosyte/ncpdp/common": [{ name: "deepFreeze", kind: "value" }],
     "@cosyte/ncpdp/profiles": [{ name: "defineProfile", kind: "value" }],
+    "@cosyte/ncpdp/arbitraries": [{ name: "scriptMessage", kind: "value" }],
   };
 
   it("is green when the record and the surface agree", () => {

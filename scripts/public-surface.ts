@@ -55,6 +55,7 @@ export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "@cosyte/ncpdp/telecom": "src/telecom/index.ts",
   "@cosyte/ncpdp/common": "src/common/index.ts",
   "@cosyte/ncpdp/profiles": "src/profiles/index.ts",
+  "@cosyte/ncpdp/arbitraries": "src/arbitraries/index.ts",
 };
 
 /** What a name is in the type system. A class or an enum is both at once. */

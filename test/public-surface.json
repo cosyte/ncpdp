@@ -1668,5 +1668,23 @@
       "name": "setDefaultProfile",
       "kind": "value"
     }
+  ],
+  "@cosyte/ncpdp/arbitraries": [
+    {
+      "name": "scriptHostileInput",
+      "kind": "value"
+    },
+    {
+      "name": "scriptMessage",
+      "kind": "value"
+    },
+    {
+      "name": "telecomHostileInput",
+      "kind": "value"
+    },
+    {
+      "name": "telecomTransmission",
+      "kind": "value"
+    }
   ]
 }

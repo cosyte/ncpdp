@@ -27,13 +27,14 @@ const FULL = { lines: 100, branches: 100, functions: 100, statements: 100 };
  * shape is invisible to it. Narrowing this glob is caught either way.
  */
 export default cosyteVitest({
-  coverageDirs: ["common", "script", "telecom", "profiles"],
+  coverageDirs: ["common", "script", "telecom", "profiles", "arbitraries"],
   coverageThresholds: {
     ...FULL,
     "src/common/**": FULL,
     "src/script/**": FULL,
     "src/telecom/**": FULL,
     "src/profiles/**": FULL,
+    "src/arbitraries/**": FULL,
   },
   test: {
     globals: false,

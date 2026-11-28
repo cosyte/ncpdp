@@ -68,8 +68,8 @@ const { parseScript } = require("@cosyte/ncpdp/script");
 const { parseTelecom } = require("@cosyte/ncpdp/telecom");
 ```
 
-The root `@cosyte/ncpdp` and its four subpaths (`@cosyte/ncpdp/script`, `@cosyte/ncpdp/telecom`,
-`@cosyte/ncpdp/common`, and `@cosyte/ncpdp/profiles`) each publish per-condition types (`.d.ts` for
+The root `@cosyte/ncpdp` and its five subpaths (`@cosyte/ncpdp/script`, `@cosyte/ncpdp/telecom`,
+`@cosyte/ncpdp/common`, `@cosyte/ncpdp/profiles`, and `@cosyte/ncpdp/arbitraries`) each publish per-condition types (`.d.ts` for
 `import`, `.d.cts` for `require`), checked by `attw` on every release, and resolve under both `node16`
 and legacy `node10` module resolution. Editor IntelliSense matches the build you actually load.
 
