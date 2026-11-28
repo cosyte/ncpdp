@@ -22,7 +22,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { adjudication, fieldValue, findSegment, parseTelecom } from "../../src/telecom/index.js";
 import { parseScript } from "../../src/script/index.js";
@@ -147,5 +147,15 @@ describe("profile-on / profile-off divergence: attribution only, no data loss", 
   it("Telecom: the response-DUR fixture parses paid with zero warnings", () => {
     const tx = parseTelecom(loadTelecomFixture("pbm-response-dur.ncpdp"));
     expect(tx.warnings).toEqual([]);
+  });
+});
+
+describe("built-in profiles: the quirk list each module declares", () => {
+  it("surescripts declares the routing-identifiers quirk when its module is evaluated fresh", async () => {
+    // A fresh evaluation, so the list is read from the module as it runs now and not from the copy
+    // an earlier test file loaded.
+    vi.resetModules();
+    const { surescripts } = await import("../../src/profiles/surescripts.js");
+    expect(surescripts.quirks.map((q) => q.id)).toEqual(["routing-identifiers"]);
   });
 });
