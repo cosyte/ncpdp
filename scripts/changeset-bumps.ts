@@ -42,7 +42,7 @@
  *      written to the old rule is not read as unmarked. A summary whose first word is `Breaking` or
  *      `Narrowing` must carry the marker. This reads only the words the author chose: it cannot
  *      tell that an unmarked summary describes a break, so marking one is still the author's job,
- *      and `test/public-surface.json` moving in the same diff is the reviewer's cue.
+ *      and a record under `release/` moving in the same diff is the reviewer's cue.
  *
  * IT MUST NOT TRIP ON WHAT IS NOT A CHANGESET. `.changeset/` also holds `config.json` and
  * `README.md`, and a gate that reds on those gets deleted within the week. The subject is exactly

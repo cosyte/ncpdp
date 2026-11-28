@@ -4,8 +4,8 @@
  * A consumer who imports from the root should not have to learn which half of the Telecom API was
  * re-exported there and which half lives only on `@cosyte/ncpdp/telecom`. These cases hold the root
  * to the whole surface of each subpath, values at runtime and types through the recorded surface
- * (`test/public-surface.json`, which `public-surface.test.ts` pins against the compiler), so a name
- * added to a subpath and forgotten at the root reds here.
+ * (`release/public-api*.json`, which `test/scripts/api-surface.test.ts` pins against a fresh build
+ * of the declarations), so a name added to a subpath and forgotten at the root reds here.
  */
 
 import { readFileSync } from "node:fs";
@@ -17,6 +17,15 @@ import * as common from "../src/common/index.js";
 import * as profiles from "../src/profiles/index.js";
 import * as script from "../src/script/index.js";
 import * as telecom from "../src/telecom/index.js";
+
+/** The record under `release/` for each entry point, by the specifier a consumer imports. */
+const RECORDS: Readonly<Record<string, string>> = {
+  "@cosyte/ncpdp": "public-api.json",
+  "@cosyte/ncpdp/script": "public-api-script.json",
+  "@cosyte/ncpdp/telecom": "public-api-telecom.json",
+  "@cosyte/ncpdp/common": "public-api-common.json",
+  "@cosyte/ncpdp/profiles": "public-api-profiles.json",
+};
 
 const SUBPATHS = {
   "@cosyte/ncpdp/script": script,
@@ -32,13 +41,15 @@ interface RecordedEntry {
 
 /** Read the recorded surface of one entry point, narrowing without an `as` cast. */
 function recorded(specifier: string): readonly RecordedEntry[] {
+  const file = RECORDS[specifier];
+  if (file === undefined) throw new Error(`${specifier} has no record under release/`);
   const parsed: unknown = JSON.parse(
-    readFileSync(new URL("./public-surface.json", import.meta.url), "utf8"),
+    readFileSync(new URL(`../release/${file}`, import.meta.url), "utf8"),
   );
-  if (typeof parsed !== "object" || parsed === null) {
-    throw new Error("public-surface.json did not parse to an object");
+  if (typeof parsed !== "object" || parsed === null || !("exports" in parsed)) {
+    throw new Error(`release/${file} did not parse to a record with exports`);
   }
-  const entries: unknown = new Map<string, unknown>(Object.entries(parsed)).get(specifier);
+  const entries: unknown = parsed.exports;
   if (!Array.isArray(entries)) throw new Error(`${specifier} is not a list of exports`);
   return entries.map((entry: unknown) => {
     if (typeof entry !== "object" || entry === null || !("name" in entry) || !("kind" in entry)) {
