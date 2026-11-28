@@ -28,7 +28,7 @@
  * KNOWN_SCRIPT_VERSIONS.includes("2023011"); // true
  * ```
  */
-// Provenance for NCPDP-SCRIPT-VERSIONS. Re-derived 2026-08-01, not copied from
+// Provenance for KNOWN_SCRIPT_VERSIONS. Re-derived 2026-08-01, not copied from
 // this list's previous contents, from two separately-retrieved publications of
 // the CFR text. They are two independent RETRIEVALS, not two independent
 // derivations: Cornell republishes the same underlying OFR/GPO data the eCFR

@@ -85,7 +85,7 @@ function serializeBody(segments: readonly TelecomSegment[]): string {
  *
  * @param transaction - A transmission from `parseTelecom` or `buildTelecomRequest`.
  * @returns The canonical wire string.
- * @throws NcpdpTelecomBuildError when the model carries more than one decoded
+ * @throws {NcpdpTelecomBuildError} when the model carries more than one decoded
  *   transaction, which this serializer cannot express without dropping data.
  *
  * @example

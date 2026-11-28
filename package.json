@@ -1,7 +1,7 @@
 {
   "name": "@cosyte/ncpdp",
   "version": "0.1.8",
-  "description": "NCPDP parser, serializer, and builder for Node.js and TypeScript: SCRIPT ePrescribing and Telecom pharmacy claims, lenient on parse, spec-clean on emit.",
+  "description": "NCPDP parser, serializer, and builder for Node.js and TypeScript: SCRIPT ePrescribing and Telecom pharmacy claims, lenient on parse, with builders that write spec-clean messages.",
   "keywords": [
     "ncpdp",
     "parser",
@@ -36,10 +36,11 @@
       "esbuild@>=0.27.3 <0.28.2": "0.28.2",
       "js-yaml@>=4.0.0 <4.3.2": "4.3.2",
       "js-yaml@>=3.0.0 <3.15.2": "3.15.2",
-      "brace-expansion": ">=5.0.12 <6.0.0",
-      "postcss": ">=8.5.23 <9.0.0",
+      "brace-expansion@>=4.0.0 <5.0.12": "5.0.12",
+      "postcss@<8.5.23": "8.5.23",
       "minimatch@>=7.0.0 <11.0.1": "11.0.1",
-      "source-map-js@>=1.0.0 <1.2.2": "1.2.2"
+      "source-map-js@>=1.0.0 <1.2.2": "1.2.2",
+      "qs@>=6.7.0 <6.16.1": "6.16.1"
     }
   },
   "main": "./dist/index.cjs",
@@ -173,11 +174,11 @@
     "bench:compare": "cosyte-bench compare --suite bench/ncpdp.bench.mjs",
     "bench:budgets": "node bench/budgets.mjs",
     "bench:profile": "node --enable-source-maps bench/profile.mjs dist/index.mjs",
-    "fuzz": "vitest run test/property",
+    "test:property": "vitest run test/property",
     "examples": "tsx scripts/run-examples.ts",
     "clean": "rm -rf dist coverage",
     "pack:docs": "cosyte-process pack-docs",
-    "attw": "tsx scripts/attw.ts",
+    "attw": "cosyte-attw",
     "version": "changeset version && cosyte-process sync-version && prettier --write package.json src/index.ts",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",

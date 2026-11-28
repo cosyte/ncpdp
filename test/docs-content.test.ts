@@ -695,7 +695,7 @@ function exportedCodes(namespace: Record<string, unknown>): {
 /**
  * The token shapes the reverse direction can see, derived from the shipped codes themselves. A
  * code of three or more underscore-separated segments contributes its first two as a prefix, which
- * on this package yields `NCPDP_SCRIPT` and `NCPDP_TELECOM`. A shorter code contributes nothing:
+ * on this package yields `NCPDP_PROFILE`, `NCPDP_SCRIPT` and `NCPDP_TELECOM`. A shorter code contributes nothing:
  * see the residual stated at the top of this block.
  */
 function codePrefixes(codes: ReadonlySet<string>): string[] {
@@ -766,6 +766,7 @@ describe("the docs gate can still see its subject", () => {
 
   it("derives the diagnostic code set from the package's exported registries", () => {
     expect(REGISTRIES).toEqual([
+      "PROFILE_ERROR_CODES",
       "SCRIPT_BUILD_CODES",
       "SCRIPT_FATAL_CODES",
       "SCRIPT_WARNING_CODES",
@@ -784,7 +785,7 @@ describe("the docs gate can still see its subject", () => {
   });
 
   it("derives the reverse-scan prefixes from the shipped codes rather than a list", () => {
-    expect(codePrefixes(CODES)).toEqual(["NCPDP_SCRIPT", "NCPDP_TELECOM"]);
+    expect(codePrefixes(CODES)).toEqual(["NCPDP_PROFILE", "NCPDP_SCRIPT", "NCPDP_TELECOM"]);
   });
 
   it("derives the entry page and the link spelling from the bundle", () => {

@@ -10,6 +10,24 @@
  */
 
 /**
+ * The stable code every {@link NcpdpProfileError} carries, in a frozen registry whose keys equal
+ * their values. A profile definition that `defineProfile()` refuses is the one case today, so the
+ * set holds one code; it may grow, so branch on `code` with a default.
+ *
+ * @example
+ * ```ts
+ * import { PROFILE_ERROR_CODES } from "@cosyte/ncpdp/profiles";
+ * PROFILE_ERROR_CODES.NCPDP_PROFILE_INVALID; // "NCPDP_PROFILE_INVALID"
+ * ```
+ */
+export const PROFILE_ERROR_CODES = Object.freeze({
+  NCPDP_PROFILE_INVALID: "NCPDP_PROFILE_INVALID",
+} as const);
+
+/** A code from {@link PROFILE_ERROR_CODES}. */
+export type NcpdpProfileErrorCode = (typeof PROFILE_ERROR_CODES)[keyof typeof PROFILE_ERROR_CODES];
+
+/**
  * Thrown by `defineProfile()` and profile-validation code when a profile
  * definition is structurally invalid. Carries the offending profile name (when
  * known) so consumers can pinpoint which definition failed.
@@ -21,12 +39,14 @@
  *   defineProfile({ name: "" });
  * } catch (err) {
  *   if (err instanceof NcpdpProfileError) {
- *     console.error(err.message, err.profileName);
+ *     err.code; // "NCPDP_PROFILE_INVALID"
  *   }
  * }
  * ```
  */
 export class NcpdpProfileError extends Error {
+  /** Stable, machine-readable code, from {@link PROFILE_ERROR_CODES}. */
+  public readonly code: NcpdpProfileErrorCode = PROFILE_ERROR_CODES.NCPDP_PROFILE_INVALID;
   public readonly profileName: string | undefined;
 
   /**

@@ -380,7 +380,7 @@ function headerNode(header: ScriptHeader): XmlNode | undefined {
  *
  * @param message - A parsed message from {@link "./parse".parseScript}.
  * @returns The canonical SCRIPT XML string.
- * @throws NcpdpScriptBuildError with
+ * @throws {NcpdpScriptBuildError} with
  *   {@link "../common/errors".SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION} when the
  *   body is a transaction this library does not model. No string is returned.
  *

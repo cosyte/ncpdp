@@ -25,7 +25,8 @@ export { defineProfile } from "./define.js";
 export { setDefaultProfile, getDefaultProfile } from "./default.js";
 export { partitionWarnings } from "./apply.js";
 export type { NcpdpWarningPartition } from "./apply.js";
-export { NcpdpProfileError } from "./errors.js";
+export { PROFILE_ERROR_CODES, NcpdpProfileError } from "./errors.js";
+export type { NcpdpProfileErrorCode } from "./errors.js";
 export type {
   NcpdpProfile,
   NcpdpProfileDescription,
