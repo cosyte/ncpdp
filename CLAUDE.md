@@ -8,21 +8,7 @@ vocabulary in `/common`. Lenient on parse, with stable warning codes; spec-clean
 
 ## Gate
 
-Required checks: `ci / verify` on Node 22 and 24, `ci / actionlint`, `codeql / analyze
-(javascript-typescript)`, `release-dry-run`, `test-selection`, `no-emdash / tracked-files` and
-`no-internal-refs / public-surface`. Run from the repo root with pnpm 10 (the `packageManager` pin)
-first on PATH: pnpm 12 refuses the frozen install, and tests spawn a bare `pnpm`.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm format:check && pnpm phi-scan
-pnpm test && pnpm test:coverage && pnpm build && pnpm attw
-pnpm check && pnpm check:documents && pnpm check:no-emdash && pnpm check:no-internal-refs
-pnpm publish --dry-run --no-git-checks --ignore-scripts && npm pack --dry-run --ignore-scripts
-```
-
-CI also runs Node 26, a dual ESM/CJS load of `dist/`, the pre-publish checks, `pnpm examples` and
-the `documents` job. Locally the publish dry run refuses once the version is on npm; CI's passes.
+The gate is under `## The gate` in `AGENTS.md`, in CI's order. Run all of it before you push.
 
 ## Hazard
 
@@ -46,8 +32,8 @@ wrong drug, dose or payment at a pharmacy counter.
 - Prove a `scripts/phi-scan.ts` change red on a violator under `src/`, `test/` or `scripts/`, and
   keep a target enumerated but never read a refusal (exit 2): the scan once printed OK over files it
   never opened (#38, #72). Synthetic tokens go in `scripts/phi-allow-list.txt`.
-- The gates are `@cosyte/script-utils` bins: `pnpm attw` runs `cosyte-attw` (`scripts/attw.ts`),
-  never the bare `attw` CLI (it exits 0 on a tarball with no types, #52); `cosyte-internal-refs`
+- The gates are `@cosyte/script-utils` bins: `pnpm attw` runs `cosyte-attw`, never the
+  bare `attw` CLI (it exits 0 on a tarball with no types, #52); `cosyte-internal-refs`
   reads `src/` string literals, which once carried "this phase" into consumers' logs (#124).
 - `release.yml` keeps all four grants (`actions: read`, `contents: write`, `id-token: write`,
   `pull-requests: write`) and no `environment:` key: one grant short, GitHub refused every
@@ -56,5 +42,5 @@ wrong drug, dose or payment at a pharmacy counter.
   step outside a required job gates nothing (#37, #58).
 - Below 1.0 every release is a patch; a break ships as a patch whose changeset states the change and
   what a caller must do (2026-11-07). Never hand-edit `CHANGELOG.md`: the summary is the entry.
-- No internal identifier (`NCPDP-7`, defect names, phase words) in a changeset: it ships in the
+- No internal identifier (an item id, a defect name, a plan stage) in a changeset: it ships in the
   tarball, and one in the first sentence refuses the release after the version PR merges (#65).

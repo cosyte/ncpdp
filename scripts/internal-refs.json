@@ -55,7 +55,11 @@
     "KNOWN-LIMITATIONS.md",
     "TRADEMARKS.md",
     "LICENSE",
-    "docs-content"
+    "docs-content",
+    ".changeset",
+    "CLAUDE.md",
+    "AGENTS.md",
+    ".github/workflows"
   ],
   "accountedTarballFiles": [
     "CHANGELOG.md",

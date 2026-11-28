@@ -40,7 +40,7 @@ export const surescripts = defineProfile({
         "Surescripts implementation guide: message routing (To/From carry the SPI / NCPDP ID routing identifiers)",
     },
     // The `version-stamp-variance` quirk was removed when KNOWN_SCRIPT_VERSIONS
-    // was corrected (NCPDP-SCRIPT-VERSIONS). Its only demonstrating fixture was
+    // was corrected to the versions the CFR adopts. Its only demonstrating fixture was
     // stamped 2023011, which 45 CFR 170.205(b)(2) adopts, so once that version
     // was modeled the fixture stopped demonstrating anything and the quirk's
     // claim ("partners stamp versions beyond the modeled set") lost its ground.

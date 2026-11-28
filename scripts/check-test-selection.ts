@@ -88,7 +88,7 @@
  *     this file saying "the property suite matters" would be a second, hand-editable lever
  *     on the gate's own scope, deletable in one line by the same person narrowing the glob.
  *     So the two headline subjects are read out of committed files that are not ours to
- *     quietly edit: the fuzz workflow and the `fuzz` script it runs, which name the target
+ *     quietly edit: the fuzz workflow and the `test:property` script it runs, which name the target
  *     path to run it at all, and the CI caller, which switches the PHI scanner on. Dropping a subject now means
  *     editing a workflow, which is a visible change to a file under review.
  *
@@ -334,8 +334,8 @@ const bodyIsAllowed = (body: string, processBare: boolean = processTestIsBare())
 
 /**
  * Paths this repo's own workflows hand to a `vitest run`, directly or through a package
- * script. The nightly fuzz workflow hands `pnpm fuzz` to the shared fuzz workflow, and the
- * `fuzz` script body names `test/property` because it has to in order to run it at all, which
+ * script. The nightly fuzz workflow hands `pnpm test:property` to the shared fuzz workflow, and the
+ * `test:property` script body names `test/property` because it has to in order to run it at all, which
  * makes that pair a source of truth about which directory carries the fuzz layer that no list
  * in this file could be. Both halves are committed files that exist to make the nightly fuzz
  * run at all. The direct form is kept alongside it so a workflow that inlines the command is
@@ -390,7 +390,7 @@ function workflowDerivedPaths(): string[] {
     refuse(
       "no workflow hands a path to `vitest run`, directly or through a package script it names, " +
         "so this gate has no derived fuzz subject to protect. The nightly fuzz workflow runs " +
-        "`pnpm fuzz`, whose body names `test/property`. If that job or that script was removed on " +
+        "`pnpm test:property`, whose body names `test/property`. If that job or that script was removed on " +
         "purpose, this gate's derivation has to be re-grounded on whatever replaced it, " +
         "deliberately, rather than allowed to pass vacuously.",
     );

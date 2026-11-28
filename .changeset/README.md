@@ -15,7 +15,9 @@ Two shapes to avoid in a summary, both measured on real releases:
 - **Keep the opening sentence under the release-notes cap**, because it becomes the release bullet
   and the notes gate refuses rather than trims.
 
-Add a changeset for every meaningful change:
+Add a changeset for a change to anything in the npm tarball: `src/`, `README.md`, or a
+`package.json` field npm shows. A change to tests, `docs-content/`, scripts or CI gets none, and an
+empty changeset (`changeset add --empty`) is never written.
 
 ```bash
 pnpm changeset
@@ -25,36 +27,48 @@ pnpm changeset
 
 **Below 1.0, every release is a patch.** Every changeset declares `patch`, whatever it carries: a
 fix, an addition, a removal or a break. A breaking or narrowing change does not move the minor. It
-ships as a patch whose changeset states the change and what a caller must do, and the summary is
+ships as a patch whose changeset states the change and what a caller must edit, and the summary is
 the entry a consumer reads in `CHANGELOG.md`.
 
 The rule is about the **published surface**, which means the values and types exported from
 `@cosyte/ncpdp`, `@cosyte/ncpdp/script`, `@cosyte/ncpdp/telecom`, `@cosyte/ncpdp/common` and
-`@cosyte/ncpdp/profiles`, and the behaviour a consumer sees when they call into it. Everything else
-in this repository is invisible to the people your changeset is written for.
+`@cosyte/ncpdp/profiles`, and the behaviour a consumer sees when they call into it.
 
 What the summary has to say depends on what a consumer of the last published version could observe:
 
 - **An export removed or renamed; a parse, emit, warning or refusal that now accepts or returns
-  less; a value that used to come back and now does not.** This is a break or a narrowing. Start
-  the summary with the word `Breaking` or `Narrowing`, say what changed, and add a `What to do:`
-  statement that tells a caller what to change. It does not matter whether the change is an
+  less; a value that used to come back and now does not; a warning or error code renamed or
+  removed.** A caller must act on this. Say what changed, then add a paragraph that opens
+  `What a caller must change:` and says what to edit. It does not matter whether the change is an
   improvement.
-- **An export added, or behaviour a caller gains without changing anything.** Say what a consumer
-  can now do.
-- **A fix, or nothing a consumer can observe:** documentation, tests, repository tooling, CI or
-  package metadata. Say what the fix is.
+- **An export added, a new warning or error code, or behaviour a caller gains without changing
+  anything.** Say what a consumer can now do. No marker.
+- **A fix a consumer can observe.** Say what the fix is. No marker.
+
+A change that needs nothing from callers carries no marker at all: never write
+`What a caller must change: nothing.` A marker on every entry would bury the ones that matter.
+
+```md
+---
+"@cosyte/ncpdp": patch
+---
+
+The warning code `NCPDP_EXAMPLE_OLD` is now `NCPDP_EXAMPLE_NEW`, the name the docs use.
+
+What a caller must change: replace `NCPDP_EXAMPLE_OLD` with `NCPDP_EXAMPLE_NEW`.
+```
 
 Because a break ships in a patch, a caret range does not protect a consumer, which is why the
-statement of the change and of what to do is not optional.
+statement of the change and of what to edit is not optional.
 
-`pnpm check:changeset-bumps` enforces three things. Every changeset names `@cosyte/ncpdp` and no
-other package. Every changeset declares `patch`: `minor`, `major` and `none` are refused, and so is
-a file whose frontmatter it cannot read. And a summary whose first word is `Breaking` or
-`Narrowing` (in any case, and behind any bold, italic, heading, quote or list marker) must contain
-`What to do:` followed by text outside a fenced code block, or the check fails. It reads
-only the words you chose: it cannot tell that a summary you did not mark describes a break, so
-marking it is still yours.
+`pnpm check:changeset-bumps` (run locally; no CI job runs it) enforces three things. Every
+changeset names `@cosyte/ncpdp` and no other package. Every changeset declares `patch`: `minor`,
+`major` and `none` are refused, and so is a file whose frontmatter it cannot read. And the marker,
+outside a fenced code block: `What a caller must change:` opens its own paragraph and has text after
+it that is not "nothing", the older label `What to do:` is refused, and a summary whose first word
+is `Breaking` or `Narrowing` (in any case, behind any bold, italic, heading, quote or list marker)
+must carry the marker. It reads only the words you chose: it cannot tell that a summary without the
+marker describes a break, so writing it is still yours.
 
 ## When the honest answer is `major`
 
@@ -75,7 +89,7 @@ declarations. `pnpm test` compares them against a fresh build, so adding, removi
 changing the shape of an export reds until you run `pnpm build`, then `pnpm api-surface --write`
 and `pnpm api-surface --entry <name> --write` for each subpath that moved (`script`, `telecom`,
 `common`, `profiles`), and commit the
-result in the same change. That diff is the shortest honest answer to "does this changeset need to
+result in the same change. That diff is the shortest honest answer to "does a changeset need to
 say what a caller must do": if an export left the record or was renamed, it does.
 
 (The org-wide version ladder lives outside this repository. This file states only the rule this

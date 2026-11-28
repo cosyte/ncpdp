@@ -142,7 +142,7 @@ export interface SigNameProvenance {
 // format") of Liu H, Burkhart Q, Bell DS, "Evaluation of the NCPDP Structured
 // and Codified Sig Format for e-prescriptions", JAMIA 2011;18(5):645-651,
 // retrieved 2026-08-25 from https://pmc.ncbi.nlm.nih.gov/articles/PMC3168301/
-// and committed at work/specs/S0108-ncpdp-sig-ground-1/sources/ (sha256
+// (the retrieved copy has sha256
 // 9269e58a7a29fe9a28596e039a6f5aba448cc303883acfc78dbefa1abfe4f484). That table
 // is a peer-reviewed inventory of the format's 13 segments and their fields; it
 // is not an NCPDP publication, which is why these labels can be written down at

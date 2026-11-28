@@ -174,7 +174,7 @@ describe("the enumerated wire forms, and the ones this package refuses to guess"
   it.skipIf(UNDER_MUTATION)("declares CCYYMMDD in the source, and no second form beside it", () => {
     // The module's own code, comments stripped: the ONLY literal wire-form pattern in it is the
     // eight-digit run. A second pattern appearing here is a second decoded form, and it would
-    // have to come from somewhere, which is the thing this slice may not do.
+    // have to come from somewhere, which is the thing this module may not do.
     const code = codeOnly(readSource("src/common/date.ts"));
     const literals = code.match(/\/\^[^/]*\/[a-z]*/g) ?? [];
     expect(literals).toStrictEqual(["/^\\d{8}$/"]);

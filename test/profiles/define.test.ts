@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   defineProfile,
   getDefaultProfile,
+  PROFILE_ERROR_CODES,
   NcpdpProfileError,
   partitionWarnings,
   profiles,
@@ -112,6 +113,25 @@ describe("defineProfile: validation throws NcpdpProfileError", () => {
   it("rejects a missing name", () => {
     const noName = {};
     expect(() => defineProfile(noName as never)).toThrow(NcpdpProfileError);
+  });
+
+  it("carries the code NCPDP_PROFILE_INVALID on every refusal", () => {
+    for (const bad of [{}, { name: "   " }, { name: "x", quriks: [] }]) {
+      let caught: unknown;
+      try {
+        defineProfile(bad as never);
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(NcpdpProfileError);
+      expect((caught as NcpdpProfileError).code).toBe("NCPDP_PROFILE_INVALID");
+      expect((caught as NcpdpProfileError).code).toBe(PROFILE_ERROR_CODES.NCPDP_PROFILE_INVALID);
+    }
+  });
+
+  it("keys the profile code registry by its own values, frozen", () => {
+    expect(Object.isFrozen(PROFILE_ERROR_CODES)).toBe(true);
+    for (const [key, value] of Object.entries(PROFILE_ERROR_CODES)) expect(key).toBe(value);
   });
 
   it("rejects an empty name", () => {

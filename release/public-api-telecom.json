@@ -760,7 +760,7 @@
     {
       "name": "parseTelecom",
       "kind": "function",
-      "type": "(raw: string | Buffer, opts?: TelecomParseOptions) => TelecomTransaction",
+      "type": "(raw: string | Uint8Array, options?: TelecomParseOptions) => TelecomTransaction",
       "members": []
     },
     {
