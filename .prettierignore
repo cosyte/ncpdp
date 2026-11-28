@@ -4,3 +4,10 @@
 # comments in src/. Its --check compares the committed pages with what it writes, byte for byte, so
 # formatting them here would make the check fail on every run.
 docs-content/api/
+
+# The lockfile is the reviewed record of what installs, and a formatter would churn it.
+pnpm-lock.yaml
+
+# The export-surface records, which scripts/api-surface.ts writes with --write. Formatting them
+# would leave every regenerated record failing the format check.
+release/
