@@ -11,6 +11,7 @@ import { ON_DENO, ON_WINDOWS } from "../_helpers/runtime.js";
 import {
   ALLOWED_BUMPS,
   BREAK_PREFIX,
+  CALLER_MARKER,
   ChangesetScanRefusal,
   checkChangesetText,
   isChangesetFile,
@@ -21,7 +22,7 @@ import {
 /**
  * Every case here SEEDS the violation and requires the checker to name it. A gate that asserts it
  * can detect is documentation; the rules this guards (a bump type other than `patch`, a file whose
- * declaration cannot be read, and a break that does not say what a caller must do) are each a few
+ * declaration cannot be read, and a change a caller must act on that does not say what to edit) are each a few
  * words in a file nobody re-reads, so the question is not whether the rule is written down but
  * whether it fires.
  *
@@ -151,12 +152,17 @@ describe("changeset bump guard: the bump type", () => {
   });
 });
 
-describe("changeset bump guard: a break says what a caller must do", () => {
-  // Below 1.0 a break ships in a patch, so a caret range does not protect a consumer and the
-  // summary is the only warning they get. A summary that opens with "Breaking" or "Narrowing" must
-  // carry a `What to do:` statement with text after it.
+describe("changeset bump guard: a change a caller must act on says what to edit", () => {
+  // A break ships in a patch, so a caret range does not protect a consumer and the summary is the
+  // only warning they get. Such a summary carries a paragraph that opens with the marker
+  // `What a caller must change:` and says what to edit; a summary that opens with "Breaking" or
+  // "Narrowing" must carry it, and a change that needs nothing from callers carries no marker.
   const withSummary = (summary: string): string =>
     `---\n"${OWN_PACKAGE}": patch\n---\n\n${summary}\n`;
+
+  it("names the marker it asks for", () => {
+    expect(CALLER_MARKER).toBe("What a caller must change:");
+  });
 
   it("matches the two opening words the guide names, in any case", () => {
     expect(BREAK_PREFIX.test("Breaking: x")).toBe(true);
@@ -167,18 +173,18 @@ describe("changeset bump guard: a break says what a caller must do", () => {
   });
 
   for (const word of ["Breaking", "Narrowing", "breaking"]) {
-    it(`refuses a ${word} summary with no What to do statement, naming the file`, () => {
+    it(`refuses a ${word} summary with no marker paragraph, naming the file`, () => {
       const problems = checkChangesetText(
         "x.md",
         withSummary(`${word}: \`parseTelecom\` no longer accepts a Buffer.`),
       );
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain(".changeset/x.md");
-      expect(problems[0]).toContain("What to do:");
+      expect(problems[0]).toContain(CALLER_MARKER);
     });
   }
 
-  it("finds the marker behind markdown: bold, italic, heading, quote, list, whitespace", () => {
+  it("finds the break word behind markdown: bold, italic, heading, quote, list, whitespace", () => {
     for (const summary of [
       "**Breaking**: `parseTelecom` no longer accepts a Buffer.",
       "**Breaking:** `parseTelecom` no longer accepts a Buffer.",
@@ -193,50 +199,81 @@ describe("changeset bump guard: a break says what a caller must do", () => {
       expect(BREAK_PREFIX.test(summary), summary).toBe(true);
       const problems = checkChangesetText("x.md", withSummary(summary));
       expect(problems, summary).toHaveLength(1);
-      expect(problems[0], summary).toContain("What to do:");
+      expect(problems[0], summary).toContain(CALLER_MARKER);
     }
     expect(BREAK_PREFIX.test("**Breakingly** fast")).toBe(false);
     expect(BREAK_PREFIX.test("**Fixes** a breaking bug")).toBe(false);
   });
 
-  it("accepts a marked break that carries the statement, in any marker form", () => {
+  it("accepts a marker paragraph that says what to edit, in any emphasis, on its line or the next", () => {
     for (const summary of [
-      "**Breaking**: the Buffer overload is gone.\n\nWhat to do: pass a string.",
-      "_Narrowing_: a blank qualifier now warns. **What to do:** branch on the new code.",
+      "The code `A` is now `B`.\n\nWhat a caller must change: replace `A` with `B`.",
+      "**Breaking**: the Buffer overload is gone.\n\nWhat a caller must change: pass a string.",
+      "_Narrowing_: a blank qualifier now warns.\n\n**What a caller must change:** branch on it.",
+      "`parseTelecom` takes a string.\n\nWhat a caller must change:\n  pass `buf.toString()`.",
+      "Renamed X to Y.\n\nwhat a caller must change: rename your import.",
     ]) {
       expect(checkChangesetText("x.md", withSummary(summary)), summary).toEqual([]);
     }
   });
 
-  it("does not count a What to do line inside a fenced code block", () => {
-    const fenced = "Breaking: the Buffer overload is gone.\n\n```\nWhat to do: pass a string.\n```";
+  it("does not count a marker inside a fenced code block", () => {
+    const fenced =
+      "Breaking: the Buffer overload is gone.\n\n```\nWhat a caller must change: pass it.\n```";
     expect(checkChangesetText("x.md", withSummary(fenced))).toHaveLength(1);
-    const tilde = "Breaking: gone.\n\n~~~\nWhat to do: pass a string.\n~~~";
+    const tilde = "Breaking: gone.\n\n~~~\nWhat a caller must change: pass a string.\n~~~";
     expect(checkChangesetText("x.md", withSummary(tilde))).toHaveLength(1);
-    const both = `${fenced}\n\nWhat to do: pass a string.`;
+    const both = `${fenced}\n\nWhat a caller must change: pass a string.`;
     expect(checkChangesetText("x.md", withSummary(both))).toEqual([]);
   });
 
-  it("refuses a What to do label with nothing after it", () => {
-    expect(
-      checkChangesetText(
-        "x.md",
-        withSummary("Breaking: the Buffer overload is gone.\n\nWhat to do:"),
-      ),
-    ).toHaveLength(1);
+  it("refuses the marker with nothing after it", () => {
+    const problems = checkChangesetText(
+      "x.md",
+      withSummary("The code `A` is now `B`.\n\nWhat a caller must change:"),
+    );
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("nothing after it");
   });
 
-  it("accepts a break that says what a caller must do, on the same line or the next", () => {
-    for (const summary of [
-      "Breaking: the Buffer overload is gone. What to do: pass `buf.toString('latin1')` instead.",
-      "Narrowing: a blank qualifier now warns.\n\nWhat to do:\n  branch on the new warning code.",
-      "breaking: renamed X to Y. what to do: rename your import.",
-    ]) {
-      expect(checkChangesetText("x.md", withSummary(summary)), summary).toEqual([]);
+  it("refuses a marker that says no edit is needed", () => {
+    for (const answer of ["nothing.", "None", "**nothing**", "n/a", "no change"]) {
+      const problems = checkChangesetText(
+        "x.md",
+        withSummary(`Fixes the reader.\n\nWhat a caller must change: ${answer}`),
+      );
+      expect(problems, answer).toHaveLength(1);
+      expect(problems[0], answer).toContain("carries no marker at all");
     }
   });
 
-  it("does not ask a summary that is not marked as a break for the statement", () => {
+  it("refuses the marker inside a paragraph instead of opening one", () => {
+    const problems = checkChangesetText(
+      "x.md",
+      withSummary("The code `A` is now `B`. What a caller must change: replace `A` with `B`."),
+    );
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("opens its own paragraph");
+  });
+
+  it("refuses the old What to do label and names the marker that replaced it", () => {
+    for (const summary of [
+      "Breaking: the Buffer overload is gone. What to do: pass a string.",
+      "The code `A` is now `B`.\n\n**What to do:** replace `A` with `B`.",
+    ]) {
+      const problems = checkChangesetText("x.md", withSummary(summary));
+      expect(
+        problems.some((p) => p.includes("What to do:")),
+        summary,
+      ).toBe(true);
+      expect(
+        problems.some((p) => p.includes(CALLER_MARKER)),
+        summary,
+      ).toBe(true);
+    }
+  });
+
+  it("asks nothing of a summary with no marker and no break word", () => {
     expect(checkChangesetText("x.md", withSummary("Fixes a breaking bug in the reader."))).toEqual(
       [],
     );
