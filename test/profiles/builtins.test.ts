@@ -1,5 +1,5 @@
 /**
- * Phase 9 accuracy gate: the locked HARD RULE, enforced in tests:
+ * Profile accuracy gate: the HARD RULE, enforced in tests:
  *
  *   "A profile entry without a Tier-2 fixture demonstrating the convention is
  *    forbidden. No invented quirks."

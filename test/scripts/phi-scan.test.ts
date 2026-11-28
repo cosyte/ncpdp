@@ -2374,8 +2374,8 @@ describe("phi-scan --staged: a non-regular staged entry refuses the scan", () =>
   it("REFUSES a `.md`-named symlink, so the two routes agree on the same entry", () => {
     // The refusal boundary is `isUnderScanRoot`, NOT `isScannable`: the `.md`
     // exemption is a judgement about a file whose BYTES the scan could have read, and
-    // a link's NAME is no evidence about the other side. MEASURED on the first head of
-    // this slice, when both used `isScannable`: all mode refused (exit 2) over
+    // a link's NAME is no evidence about the other side. MEASURED on an earlier draft of
+    // this check, when both used `isScannable`: all mode refused (exit 2) over
     // `test/fixtures/script/notes.md` while `--staged` printed
     // `OK: no hits (1 file(s) scanned)` and exited 0 over the SAME entry. A staged
     // link is still a blob whose content is the target path, and a target path can
@@ -2599,7 +2599,7 @@ describe("phi-scan: the bytes git carries (the index route)", () => {
       // deterministic zero is asserted where it IS deterministic: in the scratch-repo
       // CONTROL below, against a `git` that fails on `cat-file`.
       //
-      // AND THE ARITHMETIC FORM IS WRONG TOO, WHICH THIS SLICE'S OWN REFUTER MEASURED.
+      // AND THE ARITHMETIC FORM IS WRONG TOO, AS A REVIEW OF AN EARLIER DRAFT MEASURED.
       // A draft asserted `carried(after) === carried(before) + 1` under the claim
       // "immune to whatever else is unstaged". It is not immune to the ONE file it has
       // to be: if `victim`'s OWN working copy is dirty, the undoctored run already

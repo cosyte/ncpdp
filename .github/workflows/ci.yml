@@ -63,8 +63,8 @@ jobs:
       run-bench-compare: true
       bench-suites: bench/ncpdp.bench.mjs
 
-  # Prove the publish pipeline on every push/PR WITHOUT burning a version or needing registry auth
-  # (NCPDP-10, mirroring config's REL-PIPE + the x12 close-out). Two auth-free proofs:
+  # Prove the publish pipeline on every push/PR WITHOUT burning a version or needing registry auth.
+  # Two auth-free proofs:
   #   1. `pnpm publish --dry-run` exercises the real publish command path (manifest, `files` set,
   #      access, the five subpath exports), the release itself publishes via `changeset publish`, so
   #      this is a faithful proxy. It runs `--ignore-scripts` because the `prepublishOnly` gates

@@ -119,7 +119,7 @@ describe("SCRIPT serializer: golden round-trip over every fixture", () => {
 describe("SCRIPT builder: refuses invalid-by-construction messages", () => {
   it("builds a minimal NewRx that re-parses with zero warnings", () => {
     const msg = buildNewRx({
-      header: { version: "2017071", messageId: "SYNTH-1" },
+      header: { version: "2017071", messageId: "SYNTH-MSG-0001" },
       medication: { description: "Amoxicillin 500 MG Oral Capsule" },
     });
     const reparsed = parseScript(msg.toString());
@@ -129,7 +129,12 @@ describe("SCRIPT builder: refuses invalid-by-construction messages", () => {
 
   it("builds a NewRx carrying parties that re-parses with zero warnings", () => {
     const msg = buildNewRx({
-      header: { version: "2017071", messageId: "SYNTH-2", from: "PRESCRIBER", to: "PHARMACY" },
+      header: {
+        version: "2017071",
+        messageId: "SYNTH-MSG-0002",
+        from: "PRESCRIBER",
+        to: "PHARMACY",
+      },
       patient: {
         name: { lastName: "Doe", firstName: "Jane" },
         gender: "F",

@@ -1,5 +1,5 @@
 /**
- * SCRIPT XML fuzz target: the XXE / entity-expansion boundary (NCPDP-10).
+ * SCRIPT XML fuzz target: the XXE / entity-expansion boundary.
  *
  * `src/script/xml-load.ts` is the security boundary for the XML side: it refuses
  * any `<!DOCTYPE>` / `<!ENTITY>` declaration outright (before the input reaches

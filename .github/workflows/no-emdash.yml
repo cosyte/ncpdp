@@ -1,8 +1,7 @@
 name: Em-dash gate
 
 # The brand rule bans the em dash (U+2014) and the en dash (U+2013) outright across every Cosyte
-# surface, commit messages included (the knowledgebase's 06-brand/voice-and-tone.md). This
-# workflow is the CI half of that rule for ncpdp: the tracked files and their names, and the text
+# surface, commit messages included. This workflow is the CI half of that rule for ncpdp: the tracked files and their names, and the text
 # that is not a file.
 #
 # WHAT SCANS, AND WHERE THE RULE LIVES. `pnpm check:no-emdash`, which runs `cosyte-no-emdash`, the
