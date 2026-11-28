@@ -38,6 +38,8 @@ pnpm check:readme
 pnpm check:claude-card
 pnpm check:catalog
 pnpm check:process
+pnpm check:docs-content
+pnpm check:docs-reference
 # examples (after pnpm build)
 pnpm examples
 pnpm phi-scan examples/README.md examples/*.ts
