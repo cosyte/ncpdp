@@ -85,6 +85,12 @@ Re-exports [NcpdpProfileError](../ncpdp.md#ncpdpprofileerror)
 
 ***
 
+### NcpdpProfileErrorCode
+
+Re-exports [NcpdpProfileErrorCode](../ncpdp.md#ncpdpprofileerrorcode-1)
+
+***
+
 ### NcpdpProfileQuirk
 
 Re-exports [NcpdpProfileQuirk](../ncpdp.md#ncpdpprofilequirk)
@@ -118,6 +124,12 @@ Re-exports [NcpdpWarningPartition](../ncpdp.md#ncpdpwarningpartition)
 ### partitionWarnings
 
 Re-exports [partitionWarnings](../ncpdp.md#partitionwarnings)
+
+***
+
+### PROFILE\_ERROR\_CODES
+
+Re-exports [PROFILE_ERROR_CODES](../ncpdp.md#profile_error_codes)
 
 ***
 

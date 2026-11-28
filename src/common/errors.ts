@@ -79,13 +79,13 @@ export class NcpdpScriptParseError extends Error {
 
   /**
    * @param code - The stable fatal code, which selects the message.
-   * @param opts - Optional positional context.
+   * @param options - Optional positional context.
    */
-  constructor(code: ScriptFatalCode, opts?: { position?: ScriptPosition }) {
+  constructor(code: ScriptFatalCode, options: { readonly position?: ScriptPosition } = {}) {
     super(SCRIPT_FATAL_MESSAGES[code]);
     this.name = "NcpdpScriptParseError";
     this.code = code;
-    if (opts?.position !== undefined) this.position = opts.position;
+    if (options.position !== undefined) this.position = options.position;
   }
 }
 

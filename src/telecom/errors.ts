@@ -90,13 +90,13 @@ export class NcpdpTelecomParseError extends Error {
 
   /**
    * @param code - The stable fatal code, which selects the message.
-   * @param opts - Optional positional context.
+   * @param options - Optional positional context.
    */
-  constructor(code: TelecomFatalCode, opts?: { position?: TelecomPosition }) {
+  constructor(code: TelecomFatalCode, options: { readonly position?: TelecomPosition } = {}) {
     super(TELECOM_FATAL_MESSAGES[code]);
     this.name = "NcpdpTelecomParseError";
     this.code = code;
-    if (opts?.position !== undefined) this.position = opts.position;
+    if (options.position !== undefined) this.position = options.position;
   }
 }
 

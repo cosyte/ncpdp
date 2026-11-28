@@ -29,7 +29,7 @@ try {
   defineProfile({ name: "" });
 } catch (err) {
   if (err instanceof NcpdpProfileError) {
-    console.error(err.message, err.profileName);
+    err.code; // "NCPDP_PROFILE_INVALID"
   }
 }
 ```
@@ -68,6 +68,12 @@ validator can throw before a usable name is available.
 `Error.constructor`
 
 #### Properties
+
+##### code
+
+> `readonly` **code**: `"NCPDP_PROFILE_INVALID"` = `PROFILE_ERROR_CODES.NCPDP_PROFILE_INVALID`
+
+Stable, machine-readable code, from [PROFILE\_ERROR\_CODES](#profile_error_codes).
 
 ##### profileName
 
@@ -169,7 +175,7 @@ try {
 
 ##### Constructor
 
-> **new NcpdpScriptParseError**(`code`, `opts?`): [`NcpdpScriptParseError`](#ncpdpscriptparseerror)
+> **new NcpdpScriptParseError**(`code`, `options?`): [`NcpdpScriptParseError`](#ncpdpscriptparseerror)
 
 ###### Parameters
 
@@ -179,7 +185,7 @@ try {
 
 The stable fatal code, which selects the message.
 
-###### opts?
+###### options?
 
 Optional positional context.
 
@@ -312,7 +318,7 @@ try {
 
 ##### Constructor
 
-> **new NcpdpTelecomParseError**(`code`, `opts?`): [`NcpdpTelecomParseError`](#ncpdptelecomparseerror)
+> **new NcpdpTelecomParseError**(`code`, `options?`): [`NcpdpTelecomParseError`](#ncpdptelecomparseerror)
 
 ###### Parameters
 
@@ -322,7 +328,7 @@ try {
 
 The stable fatal code, which selects the message.
 
-###### opts?
+###### options?
 
 Optional positional context.
 
@@ -617,7 +623,7 @@ The canonical SCRIPT XML string.
 
 ###### Throws
 
-NcpdpScriptBuildError with
+with
   "../common/errors".SCRIPT\_BUILD\_CODES.UNSUPPORTED\_TRANSACTION when
   `body.kind` is `"unsupported"`. No string is returned.
 
@@ -948,7 +954,7 @@ A coded drug product (`<DrugCoded>`).
 
 ### ErrorBody
 
-A SCRIPT `<Error>`: a negative acknowledgment. Its [ResponseFields.code](#code-7)
+A SCRIPT `<Error>`: a negative acknowledgment. Its [ResponseFields.code](#code-8)
 and description are surfaced verbatim and it always dispositions as
 `"error"`: it is never coerced to a success.
 
@@ -966,7 +972,7 @@ Primary response code, verbatim (`<Code>`).
 
 ###### Inherited from
 
-[`ResponseFields`](#responsefields).[`code`](#code-7)
+[`ResponseFields`](#responsefields).[`code`](#code-8)
 
 ##### description?
 
@@ -1384,7 +1390,7 @@ Stable, machine-readable warning code.
 
 > `readonly` **message**: `string`
 
-The [SCRIPT\_WARNING\_MESSAGES](#script_warning_messages) entry for [code](#code-5), verbatim.
+The [SCRIPT\_WARNING\_MESSAGES](#script_warning_messages) entry for [code](#code-6), verbatim.
 
 ##### position
 
@@ -1419,7 +1425,7 @@ Stable, machine-readable warning code.
 
 > `readonly` **message**: `string`
 
-The [TELECOM\_WARNING\_MESSAGES](#telecom_warning_messages) entry for [code](#code-6), verbatim.
+The [TELECOM\_WARNING\_MESSAGES](#telecom_warning_messages) entry for [code](#code-7), verbatim.
 
 ##### position
 
@@ -2216,7 +2222,7 @@ Primary response code, verbatim (`<Code>`).
 
 ###### Inherited from
 
-[`ResponseFields`](#responsefields).[`code`](#code-7)
+[`ResponseFields`](#responsefields).[`code`](#code-8)
 
 ##### description?
 
@@ -3079,7 +3085,8 @@ Options controlling [parseTelecom](#parsetelecom).
 
 > `readonly` `optional` **encoding?**: `BufferEncoding`
 
-When the input is a Buffer, the encoding used to decode it to text.
+When the input is bytes (a `Uint8Array`, a `Buffer` included), the encoding used to decode it
+to text.
 The Telecommunication standard is single-byte ASCII; defaults to `"latin1"`
 so every byte maps to a code point without loss.
 
@@ -3263,7 +3270,7 @@ The reject code exactly as it appeared on the wire.
 
 > `readonly` **known**: `boolean`
 
-Whether this package recognizes [code](#code-12). Currently `false` for every
+Whether this package recognizes [code](#code-13). Currently `false` for every
 reject code: this package ships no 511-FB label table, so there is nothing to
 recognize a code against. What the one carried payer manual does and does not
 establish for this field, and why the table was withdrawn rather than sourced
@@ -3678,7 +3685,7 @@ Primary response code, verbatim (`<Code>`).
 
 ###### Inherited from
 
-[`ResponseFields`](#responsefields).[`code`](#code-7)
+[`ResponseFields`](#responsefields).[`code`](#code-8)
 
 ##### description?
 
@@ -3709,9 +3716,7 @@ Secondary description code, verbatim (`<DescriptionCode>`).
 ### XmlElement
 
 A namespace-stripped, immutable view of an XML element. This is the only XML
-shape the rest of the SCRIPT parser sees: the `fast-xml-parser` output is
-transformed into this tree at load time so downstream code never depends on
-the parser's representation.
+shape the rest of the SCRIPT parser sees.
 
 #### Properties
 
@@ -3822,6 +3827,14 @@ A profile states what it relaxes, what it adds and what it requires.
 import type { NcpdpProfileEffect } from "@cosyte/ncpdp/profiles";
 const effect: NcpdpProfileEffect = "adds";
 ```
+
+***
+
+### NcpdpProfileErrorCode
+
+> **NcpdpProfileErrorCode** = *typeof* [`PROFILE_ERROR_CODES`](#profile_error_codes)\[keyof *typeof* [`PROFILE_ERROR_CODES`](#profile_error_codes)\]
+
+A code from [PROFILE\_ERROR\_CODES](#profile_error_codes).
 
 ***
 
@@ -3998,7 +4011,7 @@ are this package's own vocabulary, not a decoded label.
 Where a decoded structured-SIG field's value came from.
 
 - `"coded"`: the structured element carried a code (with an optional system
-  qualifier); a [SigField.code](#code-10) is present.
+  qualifier); a [SigField.code](#code-11) is present.
 - `"derived"`: a value was read from the structured element but it was not
   coded; only [SigField.text](#text) is present.
 - `"absent"`: the structured element was missing or empty; neither a code nor
@@ -4170,6 +4183,23 @@ best-effort and reported as `tolerated`, per [classifyVersion](#classifyversion)
 ```ts
 import { KNOWN_SCRIPT_VERSIONS } from "@cosyte/ncpdp/script";
 KNOWN_SCRIPT_VERSIONS.includes("2023011"); // true
+```
+
+***
+
+### PROFILE\_ERROR\_CODES
+
+> `const` **PROFILE\_ERROR\_CODES**: `Readonly`\<\{ `NCPDP_PROFILE_INVALID`: `"NCPDP_PROFILE_INVALID"`; \}\>
+
+The stable code every [NcpdpProfileError](#ncpdpprofileerror) carries, in a frozen registry whose keys equal
+their values. A profile definition that `defineProfile()` refuses is the one case today, so the
+set holds one code; it may grow, so branch on `code` with a default.
+
+#### Example
+
+```ts
+import { PROFILE_ERROR_CODES } from "@cosyte/ncpdp/profiles";
+PROFILE_ERROR_CODES.NCPDP_PROFILE_INVALID; // "NCPDP_PROFILE_INVALID"
 ```
 
 ***
@@ -4925,7 +4955,7 @@ TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.UNKNOWN_SEGMENT];
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.5"`
+> `const` **VERSION**: `string` = `"0.1.8"`
 
 Library version string, synced with `package.json#version` by the build.
 
@@ -5045,7 +5075,7 @@ A frozen [ScriptMessage](#scriptmessage) carrying a NewRx body.
 
 #### Throws
 
-NcpdpScriptBuildError when the input cannot form a spec-clean NewRx.
+when the input cannot form a spec-clean NewRx.
 
 #### Example
 
@@ -5086,7 +5116,7 @@ A frozen [ScriptMessage](#scriptmessage) carrying the response body.
 
 #### Throws
 
-NcpdpScriptBuildError when the input cannot form a spec-clean response.
+when the input cannot form a spec-clean response.
 
 #### Example
 
@@ -5135,7 +5165,7 @@ A frozen, valid-by-construction [TelecomTransaction](#telecomtransaction).
 
 #### Throws
 
-NcpdpTelecomBuildError when the input cannot form a spec-clean message.
+when the input cannot form a spec-clean message.
 
 #### Example
 
@@ -6226,7 +6256,7 @@ The raw SCRIPT XML.
 
 ##### options?
 
-[`ParseScriptOptions`](#parsescriptoptions)
+[`ParseScriptOptions`](#parsescriptoptions) = `{}`
 
 Optional [ParseScriptOptions](#parsescriptoptions).
 
@@ -6251,7 +6281,7 @@ msg.asNewRx()?.medication?.description;
 
 ### parseTelecom()
 
-> **parseTelecom**(`raw`, `opts?`): [`TelecomTransaction`](#telecomtransaction)
+> **parseTelecom**(`raw`, `options?`): [`TelecomTransaction`](#telecomtransaction)
 
 Parse a raw NCPDP Telecommunication-standard transmission into a frozen
 [TelecomTransaction](#telecomtransaction). Lenient by contract: anything recoverable becomes a
@@ -6270,13 +6300,13 @@ and no maximum is enforced.
 
 ##### raw
 
-`string` \| `Buffer`\<`ArrayBufferLike`\>
+`string` \| `Uint8Array`\<`ArrayBufferLike`\>
 
-The raw message as a string or Buffer.
+The raw message as a string or as bytes (a `Uint8Array`, a `Buffer` included).
 
-##### opts?
+##### options?
 
-[`TelecomParseOptions`](#telecomparseoptions)
+[`TelecomParseOptions`](#telecomparseoptions) = `{}`
 
 Optional [TelecomParseOptions](#telecomparseoptions).
 
@@ -6288,7 +6318,7 @@ The decoded transmission.
 
 #### Throws
 
-NcpdpTelecomParseError on empty input, a missing fixed header,
+on empty input, a missing fixed header,
   unframeable body bytes, or an untrusted version layout.
 
 #### Example
@@ -6823,7 +6853,7 @@ The canonical SCRIPT XML string.
 
 #### Throws
 
-NcpdpScriptBuildError with
+with
   "../common/errors".SCRIPT\_BUILD\_CODES.UNSUPPORTED\_TRANSACTION when the
   body is a transaction this library does not model. No string is returned.
 
@@ -6891,7 +6921,7 @@ The canonical wire string.
 
 #### Throws
 
-NcpdpTelecomBuildError when the model carries more than one decoded
+when the model carries more than one decoded
   transaction, which this serializer cannot express without dropping data.
 
 #### Example
@@ -7195,7 +7225,7 @@ A parsed date from "./date".dateValue.
 
 ##### options?
 
-[`ToDateOptions`](#todateoptions)
+[`ToDateOptions`](#todateoptions) = `{}`
 
 The zone to assume; see [ToDateOptions](#todateoptions).
 
