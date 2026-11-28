@@ -32,6 +32,8 @@ pnpm build
 pnpm attw
 pnpm check:test-selection
 pnpm check:documents
+pnpm check:docs-content
+pnpm check:docs-reference
 pnpm check:no-emdash
 pnpm check:no-internal-refs
 pnpm publish --dry-run --no-git-checks --ignore-scripts

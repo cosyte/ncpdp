@@ -39,6 +39,7 @@
       "brace-expansion": ">=5.0.12 <6.0.0",
       "postcss": ">=8.5.23 <9.0.0",
       "minimatch@>=7.0.0 <11.0.1": "11.0.1",
+      "typedoc>minimatch": "10.2.6",
       "source-map-js@>=1.0.0 <1.2.2": "1.2.2"
     }
   },
@@ -143,6 +144,8 @@
     "check:claude-card": "cosyte-claude-card",
     "check:catalog": "cosyte-catalog",
     "check:documents": "pnpm check:readme && pnpm check:claude-card && pnpm check:catalog",
+    "check:docs-content": "cosyte-docs-content",
+    "check:docs-reference": "cosyte-docs-reference --check",
     "lint": "cosyte-process lint",
     "lint:fix": "cosyte-process lint --fix",
     "format": "cosyte-process format",
@@ -165,7 +168,7 @@
     "clean": "rm -rf dist coverage",
     "pack:docs": "cosyte-process pack-docs",
     "attw": "tsx scripts/attw.ts",
-    "version": "changeset version && cosyte-process sync-version && prettier --write package.json src/index.ts",
+    "version": "changeset version && cosyte-process sync-version && prettier --write package.json src/index.ts && cosyte-docs-reference",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",
     "prepare": "command -v simple-git-hooks >/dev/null 2>&1 && simple-git-hooks 1>&2 || true"
@@ -179,7 +182,7 @@
     "@cosyte/bench": "^0.1.1",
     "@cosyte/eslint-config": "^0.1.4",
     "@cosyte/prettier-config": "^0.1.2",
-    "@cosyte/process": "^0.1.7",
+    "@cosyte/process": "^0.1.9",
     "@cosyte/script-utils": "^0.1.13",
     "@cosyte/test-utils": "^0.1.4",
     "@cosyte/tsconfig": "^0.1.2",

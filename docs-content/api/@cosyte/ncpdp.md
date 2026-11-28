@@ -3709,9 +3709,7 @@ Secondary description code, verbatim (`<DescriptionCode>`).
 ### XmlElement
 
 A namespace-stripped, immutable view of an XML element. This is the only XML
-shape the rest of the SCRIPT parser sees: the `fast-xml-parser` output is
-transformed into this tree at load time so downstream code never depends on
-the parser's representation.
+shape the rest of the SCRIPT parser sees.
 
 #### Properties
 
@@ -4925,7 +4923,7 @@ TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.UNKNOWN_SEGMENT];
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.5"`
+> `const` **VERSION**: `string` = `"0.1.8"`
 
 Library version string, synced with `package.json#version` by the build.
 
