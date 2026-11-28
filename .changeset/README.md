@@ -72,7 +72,7 @@ unsaid.
 `test/public-surface.json` holds every exported value and type of all five entry points.
 `pnpm test` compares it against the compiler's answer in both directions, so adding, removing,
 renaming or changing the kind of an export reds until you run `pnpm surface:record` and commit the
-result in the same change. That diff is the shortest honest answer to "does this changeset need to
+result in the same change. That diff is the shortest honest answer to "does a changeset need to
 say what a caller must do": if an export left the record or was renamed, it does.
 
 (The org-wide version ladder lives outside this repository. This file states only the rule this

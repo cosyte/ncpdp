@@ -56,5 +56,5 @@ wrong drug, dose or payment at a pharmacy counter.
   step outside a required job gates nothing (#37, #58).
 - Below 1.0 every release is a patch; a break ships as a patch whose changeset states the change and
   what a caller must do (2026-11-07). Never hand-edit `CHANGELOG.md`: the summary is the entry.
-- No internal identifier (`NCPDP-7`, defect names, phase words) in a changeset: it ships in the
+- No internal identifier (an item id, a defect name, a plan stage) in a changeset: it ships in the
   tarball, and one in the first sentence refuses the release after the version PR merges (#65).

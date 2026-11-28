@@ -110,7 +110,7 @@ export const SEGMENT_CODE_RANGES: readonly SegmentCodeRange[] = [
 // smuggled in here under a field called something else.
 //
 // WHY EVERY REASON IS THE SAME TOKEN TODAY. What fixes the vD.0 segment inventory is
-// an open research question in this package's roadmap: the Implementation Guide and
+// an open research question for this package: the Implementation Guide and
 // the External Code List are purchased products, and no public artifact reached so
 // far names a segment at 06, 09, 14, 15, 16 or 27, or establishes that none exists.
 // So the honest record for all six is the same one, and inventing a name for any of
