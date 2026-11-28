@@ -82,7 +82,7 @@
       "type": "",
       "members": [
         "cause?: unknown",
-        "code: ScriptFatalCode",
+        "code: ScriptWarningCode | ScriptFatalCode",
         "message: string",
         "name: string",
         "position?: ScriptPosition | undefined",

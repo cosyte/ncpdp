@@ -52,6 +52,12 @@ export interface TelecomParseOptions {
    * the lenient parse.
    */
   readonly profile?: NcpdpProfile | null;
+  /**
+   * Throw at the first warning instead of collecting it: the parse error carries that warning's
+   * `code` and `position`. For a trusted sender whose messages must conform. Defaults to `false`,
+   * the lenient read.
+   */
+  readonly strict?: boolean;
 }
 
 /**
@@ -347,7 +353,8 @@ function parseResponse(text: string, profile: NcpdpProfile | undefined): Telecom
  * @param options - Optional {@link TelecomParseOptions}.
  * @returns The decoded transmission.
  * @throws {NcpdpTelecomParseError} on empty input, a missing fixed header,
- *   unframeable body bytes, or an untrusted version layout.
+ *   unframeable body bytes, or an untrusted version layout, and with `strict: true` at the first
+ *   warning, carrying that warning's code.
  *
  * @example
  * ```ts
@@ -369,8 +376,16 @@ export function parseTelecom(
       : Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength).toString(
           options.encoding ?? "latin1",
         );
-  const profile = resolveProfile(options.profile);
+  const transaction = readTelecom(text, resolveProfile(options.profile));
+  const first = transaction.warnings[0];
+  if (options.strict === true && first !== undefined) {
+    throw new NcpdpTelecomParseError(first.code, { position: first.position });
+  }
+  return transaction;
+}
 
+/** The lenient read of a decoded transmission's text: every warning collected, none thrown. */
+function readTelecom(text: string, profile: NcpdpProfile | undefined): TelecomTransaction {
   if (text.trim() === "") {
     throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.EMPTY_INPUT, {
       position: telecomPosition(0),

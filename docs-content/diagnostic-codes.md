@@ -17,6 +17,8 @@ a code is a breaking change. A message never carries any part of the input.
   code on `.code`. Nothing is returned.
 - A **warning** is collected on the result's `.warnings`, each with a `position`: an XPath for SCRIPT,
   a byte offset (and the field id, when there is one) for Telecom. The read went on.
+  With `strict: true` on `parseScript` or `parseTelecom`, the first warning is thrown instead, as
+  the parser's error, with that warning's code, message, and position. Nothing is returned.
 - A **build code** is thrown by a builder or serializer as `NcpdpScriptBuildError` or
   `NcpdpTelecomBuildError`. Nothing is written.
 

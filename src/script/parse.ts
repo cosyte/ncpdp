@@ -42,6 +42,12 @@ export interface ParseScriptOptions {
    * alter the lenient parse.
    */
   readonly profile?: NcpdpProfile | null;
+  /**
+   * Throw at the first warning instead of collecting it: the parse error carries that warning's
+   * `code` and `position`. For a trusted sender whose messages must conform. Defaults to `false`,
+   * the lenient read.
+   */
+  readonly strict?: boolean;
 }
 
 /**
@@ -55,7 +61,8 @@ export interface ParseScriptOptions {
  * @param raw - The raw SCRIPT XML.
  * @param options - Optional {@link ParseScriptOptions}.
  * @returns The parsed {@link ScriptMessage}.
- * @throws {NcpdpScriptParseError} On unrecoverable structural problems.
+ * @throws {NcpdpScriptParseError} On unrecoverable structural problems, and with
+ *   `strict: true` at the first warning, carrying that warning's code.
  *
  * @example
  * ```ts
@@ -77,6 +84,11 @@ export function parseScript(raw: string, options: ParseScriptOptions = {}): Scri
   const header = extractHeader(root);
   const body = extractBody(root, warnings);
   const profile = resolveProfile(options.profile);
+
+  const first = warnings[0];
+  if (options.strict === true && first !== undefined) {
+    throw new NcpdpScriptParseError(first.code, { position: first.position });
+  }
 
   return new ScriptMessage({
     header,
