@@ -101,14 +101,16 @@ document has twice claimed a complete inventory of what was left and been wrong.
 
 ## How the scanner detects PHI
 
-`scripts/phi-scan.ts` covers BOTH NCPDP wire formats and is structure-aware, not
-a blind text regex. It is pure Node with zero runtime deps, deliberately NOT
-reusing the package's own XML reader, because a safety gate must be
+`scripts/phi-scan.ts` runs the shared PHI-scan engine from `@cosyte/script-utils`
+with this package's field detectors in `scripts/phi-detectors.ts`, which cover BOTH
+NCPDP wire formats and are structure-aware, not a blind text regex. The detectors
+deliberately do NOT reuse the package's own XML reader, because a safety gate must be
 independent of the code it guards (a shared parse bug must not be able to blind
 both).
 
 **Format is detected from the CONTENT FIRST, at every path, and this paragraph
-used to describe a gate that did not exist.** `detectFormats` (named `detectFormat`
+used to describe a gate that did not exist.** `detectFormats` (now in
+`scripts/phi-detectors.ts`; named `detectFormat`
 back then, singular, because it could only ever choose one scanner) opened with a
 path predicate (`test/` prefix, or a `.ncpdp` / `.xml` extension) and returned "not an
 NCPDP message" for everything else, so the file NAME decided whether a message was
@@ -199,7 +201,7 @@ header (no separators, so one token) carries no PHI field id and is ignored.
 ## Documented limitations
 
 - **Scan scope is `src/` + `test/` + `scripts/`** (the `SCAN_ROOTS` list in
-  `scripts/phi-scan.ts`, which is also the `--staged` filter, so there is exactly
+  `scripts/phi-scan.ts`, which also bounds the `--staged` filter, so there is exactly
   one place a narrowing can happen). `.md` files are skipped as documentation. A
   real NCPDP message committed outside those trees (repo root, a future
   `examples/` / starter-kit, `docs-content/`) is still NOT scanned; sample
@@ -354,12 +356,9 @@ inventory of what was left and been wrong both times. Treat it as what is known.
   staged filter previously admitted `.md` under `test/fixtures/`, so this is a
   narrowing, taken deliberately to make staged mode and the full walk agree (the
   full walk always skipped markdown). There are no markdown fixtures.
-- **A dashed SSN cannot be allow-listed.** `scanCommonShapes` consults no
-  allow-list, so a synthetic dashed SSN written into `scripts/phi-allow-list.txt`
-  itself (now in scope) is an unfixable hit. **The remedy this bullet used to name,
-  `--allow-fixture` on the allow-list, is gone**: it exits 2 under the completeness
-  rule, and a printed remedy that leads to exit 2 is the same defect as one that
-  leads to a false green. Write synthetic SSNs undashed.
+- **A dashed SSN is declared with an `ID` line.** The shared engine's SSN floor reads
+  the `ID` entries of `scripts/phi-allow-list.txt`. `--allow-fixture` is not a remedy:
+  it exits 2 under the completeness rule. Prefer synthetic SSNs undashed.
 - **Free-text names.** SCRIPT `<Note>` / `<SigText>` / `<Directions>` and Telecom
   free-text message fields are scanned for identifier _shapes_ (dashed SSN, email)
   but NOT for free-text personal names. A name in prose is not reliably separable

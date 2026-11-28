@@ -162,20 +162,29 @@ function allowedDobs(allow: AllowList): Set<string> {
   return out;
 }
 
-/** The rule a value at a location of this category breaks, or `undefined` when it is clean. */
-function check(
-  category: Category,
+/**
+ * The rules a value at a location of this category breaks, one entry per finding: a name field
+ * yields one for each name token the allow-list does not declare, every other field at most one.
+ */
+function check(category: Category, value: string, allow: AllowList, dobs: Set<string>): PhiRule[] {
+  if (category === "name") {
+    return nameTokens(value)
+      .map((tok) => tok.toUpperCase())
+      .filter((upper) => !NAME_NOISE_TOKENS.has(upper) && !allow.names.has(upper))
+      .map((): PhiRule => "name");
+  }
+  const rule = checkOne(category, value, allow, dobs);
+  return rule === undefined ? [] : [rule];
+}
+
+/** The one rule a value in a field other than a name breaks, or `undefined` when it is clean. */
+function checkOne(
+  category: Exclude<Category, "name">,
   value: string,
   allow: AllowList,
   dobs: Set<string>,
 ): PhiRule | undefined {
   switch (category) {
-    case "name":
-      for (const tok of nameTokens(value)) {
-        const upper = tok.toUpperCase();
-        if (!NAME_NOISE_TOKENS.has(upper) && !allow.names.has(upper)) return "name";
-      }
-      return undefined;
     case "dob": {
       const dob = normalizeDob(value);
       if (dob === null) return hasDateSignal(value) ? "birth-date" : undefined;
@@ -322,8 +331,8 @@ function scanScript(text: string, allow: AllowList, dobs: Set<string>): PhiFindi
       category = "phone";
     }
     if (place === undefined || category === undefined) continue;
-    const rule = check(category, leaf.text, allow, dobs);
-    if (rule !== undefined) out.push({ place: `<${place}>`, rule });
+    for (const rule of check(category, leaf.text, allow, dobs))
+      out.push({ place: `<${place}>`, rule });
   }
   return out;
 }
@@ -336,8 +345,7 @@ function scanTelecom(text: string, allow: AllowList, dobs: Set<string>): PhiFind
     const id = token.slice(0, 2);
     const category = TELECOM_PHI_FIELDS[id];
     if (category === undefined) continue;
-    const rule = check(category, token.slice(2), allow, dobs);
-    if (rule !== undefined) out.push({ place: id, rule });
+    for (const rule of check(category, token.slice(2), allow, dobs)) out.push({ place: id, rule });
   }
   return out;
 }
