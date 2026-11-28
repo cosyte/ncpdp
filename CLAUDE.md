@@ -8,21 +8,7 @@ vocabulary in `/common`. Lenient on parse, with stable warning codes; spec-clean
 
 ## Gate
 
-Required checks: `ci / verify` on Node 22 and 24, `ci / actionlint`, `codeql / analyze
-(javascript-typescript)`, `release-dry-run`, `test-selection`, `no-emdash / tracked-files` and
-`no-internal-refs / public-surface`. Run from the repo root with pnpm 10 (the `packageManager` pin)
-first on PATH: pnpm 12 refuses the frozen install, and tests spawn a bare `pnpm`.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm format:check && pnpm phi-scan
-pnpm test && pnpm test:coverage && pnpm build && pnpm attw
-pnpm check && pnpm check:documents && pnpm check:no-emdash && pnpm check:no-internal-refs
-pnpm publish --dry-run --no-git-checks --ignore-scripts && npm pack --dry-run --ignore-scripts
-```
-
-CI also runs Node 26, a dual ESM/CJS load of `dist/`, the pre-publish checks, `pnpm examples` and
-the `documents` job. Locally the publish dry run refuses once the version is on npm; CI's passes.
+The gate is under `## The gate` in `AGENTS.md`, in CI's order. Run all of it before you push.
 
 ## Hazard
 
