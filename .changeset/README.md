@@ -69,9 +69,12 @@ unsaid.
 
 ## The published surface is recorded, and the record has to move with you
 
-`test/public-surface.json` holds every exported value and type of all five entry points.
-`pnpm test` compares it against the compiler's answer in both directions, so adding, removing,
-renaming or changing the kind of an export reds until you run `pnpm surface:record` and commit the
+`release/public-api.json` and `release/public-api-<entry>.json` hold every exported value and type
+of the five entry points, with each one's printed type and members, read from the built
+declarations. `pnpm test` compares them against a fresh build, so adding, removing, renaming or
+changing the shape of an export reds until you run `pnpm build`, then `pnpm api-surface --write`
+and `pnpm api-surface --entry <name> --write` for each subpath that moved (`script`, `telecom`,
+`common`, `profiles`), and commit the
 result in the same change. That diff is the shortest honest answer to "does this changeset need to
 say what a caller must do": if an export left the record or was renamed, it does.
 
