@@ -4973,7 +4973,7 @@ TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.UNKNOWN_SEGMENT];
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.8"`
+> `const` **VERSION**: `string` = `"0.1.9"`
 
 Library version string, synced with `package.json#version` by the build.
 
