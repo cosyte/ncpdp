@@ -10,6 +10,7 @@
  * Run it with `pnpm check:changeset-bumps`, also reached by `pnpm check`.
  */
 
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +20,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 let scan;
 try {
-  scan = scanChangesetDir(join(ROOT, ".changeset"));
+  const manifest = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as {
+    version?: unknown;
+  };
+  const version = typeof manifest.version === "string" ? manifest.version : undefined;
+  scan = scanChangesetDir(join(ROOT, ".changeset"), version);
 } catch (err) {
   // A refusal is not a failure. A failure means a changeset is wrong; a refusal means this script
   // could not do its job, and reporting either an OK or a tidy list of violations from a scan that
@@ -47,7 +52,8 @@ if (scan.problems.length > 0) {
 process.stdout.write(
   `check-changeset-bumps: OK (${String(scan.checked.length)} changeset file(s) checked, of ` +
     `${String(scan.entries.length)} entr(y/ies) in .changeset/; every declaration names ` +
-    `${OWN_PACKAGE} and bumps ${[...ALLOWED_BUMPS].join(" or ")}, and every \`What a caller ` +
+    `${OWN_PACKAGE} and bumps ${[...ALLOWED_BUMPS].join(" or ")} or a bump approved for that ` +
+    `file at this version, and every \`What a caller ` +
     `must change:\` paragraph says what to edit` +
     (scan.checked.length === 0
       ? "; note ZERO changesets are pending, which is the normal state just after a release"

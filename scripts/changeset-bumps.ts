@@ -20,7 +20,8 @@
  *   1. THE BUMP TYPE MUST BE `patch`. Below 1.0 every release is a patch, a breaking or narrowing
  *      change included, so `minor` is refused HERE rather than in review: moving off the patch
  *      line is a decision made before a changeset is written, and it is made by widening
- *      ALLOWED_BUMPS in a reviewed commit. `major` is refused for the same reason and one more:
+ *      ALLOWED_BUMPS in a reviewed commit, or for one approved release by naming its changeset in
+ *      APPROVED_BUMPS. `major` is refused for the same reason and one more:
  *      this package is released as part of a coordinated batch of `@cosyte/*` libraries, and a
  *      `major` takes it to `1.0.0` and off that number on its own. `none` is refused too: it is a
  *      real Changesets value, and a changeset that bumps nothing is a changelog entry that never
@@ -71,6 +72,34 @@ export const OWN_PACKAGE = "@cosyte/ncpdp";
  * diff says so, rather than by editing one word in a changeset whose diff looks like prose.
  */
 export const ALLOWED_BUMPS: ReadonlySet<string> = new Set(["patch"]);
+
+/** One release approved off the patch line: the bump it declares and the version move it makes. */
+export interface ApprovedBump {
+  /** The bump type the named changeset may declare. */
+  readonly bump: string;
+  /** The version in `package.json` the approval was given against. */
+  readonly from: string;
+  /** The version the release takes the package to. */
+  readonly to: string;
+}
+
+/**
+ * Releases approved off the patch line, by changeset file name. An entry admits exactly that file,
+ * declaring exactly that bump, while `package.json` is at exactly `from`; any other file, any
+ * other bump, and the same file once the version has moved are refused as before. So an approval
+ * cannot be reused for a later release, and an entry left behind after the release admits nothing.
+ *
+ * - `faithful-emit-and-prefixed-names.md`: the 0.1.9 to 0.2.0 minor, approved on 2026-11-29.
+ */
+export const APPROVED_BUMPS: ReadonlyMap<string, ApprovedBump> = new Map([
+  ["faithful-emit-and-prefixed-names.md", { bump: "minor", from: "0.1.9", to: "0.2.0" }],
+]);
+
+/** Whether `file` may declare `bump` at package version `version`, by an entry in APPROVED_BUMPS. */
+export function isApprovedBump(file: string, bump: string, version: string | undefined): boolean {
+  const approved = APPROVED_BUMPS.get(file);
+  return approved !== undefined && approved.bump === bump && approved.from === version;
+}
 
 /**
  * A summary whose first word is one of these is marked as a break; see rule 3 above. Markdown in
@@ -167,7 +196,7 @@ export class ChangesetScanRefusal extends Error {
  * decide what a line declares it says so against the file instead of moving on, because "I could
  * not read it" and "it is fine" are the two answers that must never look alike here.
  */
-export function checkChangesetText(file: string, text: string): string[] {
+export function checkChangesetText(file: string, text: string, version?: string): string[] {
   const problems: string[] = [];
   const fail = (message: string): void => {
     problems.push(`.changeset/${file}: ${message}`);
@@ -223,7 +252,7 @@ export function checkChangesetText(file: string, text: string): string[] {
           `this repository does not own.`,
       );
     }
-    if (!ALLOWED_BUMPS.has(bump)) {
+    if (!ALLOWED_BUMPS.has(bump) && !isApprovedBump(file, bump, version)) {
       fail(
         `declares bump type ${JSON.stringify(bump)}. Allowed here: ` +
           `${[...ALLOWED_BUMPS].map((b) => `\`${b}\``).join(", ")}. ` +
@@ -260,7 +289,7 @@ export interface ChangesetScan {
  * Scan one changeset directory. Throws {@link ChangesetScanRefusal} when it cannot enumerate at
  * all, which is a different outcome from finding nothing wrong and is reported differently.
  */
-export function scanChangesetDir(dir: string): ChangesetScan {
+export function scanChangesetDir(dir: string, version?: string): ChangesetScan {
   let entries: string[];
   try {
     if (!statSync(dir).isDirectory()) {
@@ -292,7 +321,7 @@ export function scanChangesetDir(dir: string): ChangesetScan {
       );
       continue;
     }
-    problems.push(...checkChangesetText(file, text));
+    problems.push(...checkChangesetText(file, text, version));
   }
 
   return { entries, checked, problems };

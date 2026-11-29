@@ -10,10 +10,12 @@ import { ON_DENO, tsx } from "../_helpers/runtime.js";
 
 import {
   ALLOWED_BUMPS,
+  APPROVED_BUMPS,
   BREAK_PREFIX,
   CALLER_MARKER,
   ChangesetScanRefusal,
   checkChangesetText,
+  isApprovedBump,
   isChangesetFile,
   OWN_PACKAGE,
   scanChangesetDir,
@@ -149,6 +151,50 @@ describe("changeset bump guard: the bump type", () => {
     const problems = checkChangesetText("x.md", `---\n${OWN_PACKAGE}: major\n---\n\nSummary.\n`);
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('"major"');
+  });
+});
+
+describe("changeset bump guard: a release approved off the patch line", () => {
+  const APPROVED = "faithful-emit-and-prefixed-names.md";
+  const MINOR = `---\n"${OWN_PACKAGE}": minor\n---\n\nSummary.\n`;
+  const MAJOR = `---\n"${OWN_PACKAGE}": major\n---\n\nSummary.\n`;
+
+  it("names exactly one approval: the 0.1.9 to 0.2.0 minor", () => {
+    expect([...APPROVED_BUMPS]).toEqual([
+      [APPROVED, { bump: "minor", from: "0.1.9", to: "0.2.0" }],
+    ]);
+  });
+
+  it("admits the approved changeset declaring minor at 0.1.9", () => {
+    expect(isApprovedBump(APPROVED, "minor", "0.1.9")).toBe(true);
+    expect(checkChangesetText(APPROVED, MINOR, "0.1.9")).toEqual([]);
+  });
+
+  it("still refuses a different minor changeset at the same version", () => {
+    expect(isApprovedBump("another-minor.md", "minor", "0.1.9")).toBe(false);
+    const problems = checkChangesetText("another-minor.md", MINOR, "0.1.9");
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('declares bump type "minor"');
+  });
+
+  it("still refuses the approved changeset declaring a bump it was not approved for", () => {
+    expect(checkChangesetText(APPROVED, MAJOR, "0.1.9")).toHaveLength(1);
+    expect(
+      checkChangesetText(APPROVED, `---\n"${OWN_PACKAGE}": none\n---\n\nS.\n`, "0.1.9"),
+    ).toHaveLength(1);
+  });
+
+  it("refuses the approved changeset once the version has moved, or with no version read", () => {
+    expect(checkChangesetText(APPROVED, MINOR, "0.2.0")).toHaveLength(1);
+    expect(checkChangesetText(APPROVED, MINOR)).toHaveLength(1);
+  });
+
+  it("applies through a directory scan with the version it is given", () => {
+    seed(APPROVED, MINOR);
+    seed("another-minor.md", MINOR);
+    const scan = scanChangesetDir(dir, "0.1.9");
+    expect(scan.problems).toHaveLength(1);
+    expect(scan.problems[0]).toContain(".changeset/another-minor.md");
   });
 });
 
