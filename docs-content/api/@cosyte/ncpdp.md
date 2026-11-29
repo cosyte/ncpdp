@@ -5110,7 +5110,7 @@ TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT];
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.9"`
+> `const` **VERSION**: `string` = `"0.2.0"`
 
 Library version string, synced with `package.json#version` by the build.
 
