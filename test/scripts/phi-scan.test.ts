@@ -51,6 +51,7 @@ import {
   symlinkSync,
   readFileSync,
   copyFileSync,
+  realpathSync,
 } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -189,8 +190,11 @@ const PHONE_RULE = "phone number outside the fictional block";
  */
 const describe = suite.skipIf(ON_WINDOWS);
 
+// Each temp directory is resolved, because the scanner refuses a path that is or passes through a
+// symbolic link, and on some hosts the tmpdir is one (macOS reports `/var/folders/...`, a link
+// into `/private`).
 beforeAll(() => {
-  dir = mkdtempSync(join(tmpdir(), "ncpdp-phi-scan-"));
+  dir = realpathSync(mkdtempSync(join(tmpdir(), "ncpdp-phi-scan-")));
 });
 
 afterAll(() => {
@@ -777,7 +781,7 @@ const PADDING = Array.from({ length: 60 }, (_, i) => `  <Filler>padding line ${i
  * mutating THIS repo's index from a test is not an acceptable way to get one.
  */
 function makeScratchRepo(): { root: string; git: (...a: string[]) => string } {
-  const root = mkdtempSync(join(tmpdir(), "ncpdp-phi-scan-repo-"));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "ncpdp-phi-scan-repo-")));
   // EVERY declared scan root, not just the two the staged-mode cases needed. This
   // harness used to create `scripts/` and `test/` only, so every all-mode sweep run
   // against it was itself an instance of the defect the `scan roots: the declaration`
