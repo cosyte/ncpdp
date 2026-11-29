@@ -306,7 +306,7 @@ try {
   parseTelecom("");
 } catch (err) {
   if (err instanceof NcpdpTelecomParseError) {
-    err.code; // "EMPTY_INPUT"
+    err.code; // "NCPDP_TELECOM_EMPTY_INPUT"
   }
 }
 ```
@@ -626,7 +626,7 @@ The canonical SCRIPT XML string.
 ###### Throws
 
 with
-  "../common/errors".SCRIPT\_BUILD\_CODES.UNSUPPORTED\_TRANSACTION when
+  "../common/errors".SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION when
   `body.kind` is `"unsupported"`. No string is returned.
 
 ###### Example
@@ -2264,7 +2264,7 @@ Secondary description code, verbatim (`<DescriptionCode>`).
 
 Explicit `<Strength>`. Surfaced independently of any strength implied by a
 coded product: the two are **never reconciled** (see
-"../common/warnings".SCRIPT\_WARNING\_CODES.STRENGTH\_CODED\_AND\_EXPLICIT).
+"../common/warnings".SCRIPT\_WARNING\_CODES.NCPDP\_SCRIPT\_STRENGTH\_CODED\_AND\_EXPLICIT).
 
 #### Properties
 
@@ -2291,11 +2291,11 @@ which fields are coded, derived, or absent.
 
 **Safety contract.** The free-text [sigText](#sigtext-1) is the source of truth and
 is preserved **verbatim**; the structured view is **additive** and clearly
-flagged lossy (see "../common/warnings".SCRIPT\_WARNING\_CODES.SIG\_STRUCTURED\_LOSSY).
+flagged lossy (see "../common/warnings".SCRIPT\_WARNING\_CODES.NCPDP\_SCRIPT\_SIG\_STRUCTURED\_LOSSY).
 The two are **never reconciled**: when structured dosing and the free text
 disagree, both are surfaced as-is. An ambiguous structured dose is never
 collapsed into a confident value (see
-"../common/warnings".SCRIPT\_WARNING\_CODES.SIG\_AMBIGUOUS\_DOSE).
+"../common/warnings".SCRIPT\_WARNING\_CODES.NCPDP\_SCRIPT\_SIG\_AMBIGUOUS\_DOSE).
 
 **A component only decodes when its element name is grounded.** A slot whose
 name this release cannot trace to a published field label always reads
@@ -3774,6 +3774,42 @@ normalized system and fall back to `"UNKNOWN"` rather than guessing.
 
 ***
 
+### ~~DeprecatedShortKeys~~
+
+> **DeprecatedShortKeys**\<`T`, `P`\> = `` { readonly [K in keyof T as K extends `${P}${infer Short}` ? Short : never]: T[K] } ``
+
+The short keys a code registry carried before its keys were made equal to their values, kept
+for one minor release as deprecated aliases. `SCRIPT_FATAL_CODES.NOT_XML` was the old key for
+`"NCPDP_SCRIPT_NOT_XML"`; the key is now `NCPDP_SCRIPT_NOT_XML`, and the short one still reads
+the same code until it is removed.
+
+Each short key is the full key with the registry's prefix taken off. It is not enumerable, so
+`Object.keys`, `Object.values` and `Object.entries` list each code once, under its full key.
+
+#### Type Parameters
+
+##### T
+
+`T` *extends* `Readonly`\<`Record`\<`string`, `string`\>\>
+
+##### P
+
+`P` *extends* `string`
+
+#### Deprecated
+
+Exported only to type the short keys, and removed with them in the next minor
+  release. Read a registry's full keys instead.
+
+#### Example
+
+```ts
+import { SCRIPT_FATAL_CODES } from "@cosyte/ncpdp/common";
+SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML; // "NCPDP_SCRIPT_NOT_XML"
+```
+
+***
+
 ### Disposition
 
 > **Disposition** = `"paid"` \| `"captured"` \| `"approved"` \| `"duplicate"` \| `"deferred"` \| `"rejected"` \| `"unknown"`
@@ -4289,7 +4325,7 @@ RESPONSE_STATUS_MEANINGS.get("R")?.disposition; // "rejected"
 
 ### SCRIPT\_BUILD\_CODES
 
-> `const` **SCRIPT\_BUILD\_CODES**: `object`
+> `const` **SCRIPT\_BUILD\_CODES**: `object` & [`DeprecatedShortKeys`](#deprecatedshortkeys)\<\{ `NCPDP_SCRIPT_BUILD_INVALID_CHARACTER`: `"NCPDP_SCRIPT_BUILD_INVALID_CHARACTER"`; `NCPDP_SCRIPT_BUILD_MISSING_MEDICATION`: `"NCPDP_SCRIPT_BUILD_MISSING_MEDICATION"`; `NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE`: `"NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"`; `NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION`: `"NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION"`; \}, `"NCPDP_SCRIPT_BUILD_"`\>
 
 Stable error codes for the SCRIPT **emit** side: the builder and the
 serializer. Emit is the conservative half of Postel's Law: it refuses to
@@ -4298,29 +4334,32 @@ these codes) rather than emitting XML a downstream system would reject or, in
 the unmodeled-transaction case, XML that looks correct and is not. Distinct
 from the parser's [SCRIPT\_FATAL\_CODES](#script_fatal_codes).
 
+Each key equals its code. The short keys of earlier releases still read the same code,
+deprecated, until the next minor release.
+
 #### Type Declaration
 
-##### INVALID\_CHARACTER
+##### NCPDP\_SCRIPT\_BUILD\_INVALID\_CHARACTER
 
-> `readonly` **INVALID\_CHARACTER**: `"NCPDP_SCRIPT_BUILD_INVALID_CHARACTER"` = `"NCPDP_SCRIPT_BUILD_INVALID_CHARACTER"`
+> `readonly` **NCPDP\_SCRIPT\_BUILD\_INVALID\_CHARACTER**: `"NCPDP_SCRIPT_BUILD_INVALID_CHARACTER"` = `"NCPDP_SCRIPT_BUILD_INVALID_CHARACTER"`
 
 A supplied value carries a character that is illegal in XML 1.0 text.
 
-##### MISSING\_MEDICATION
+##### NCPDP\_SCRIPT\_BUILD\_MISSING\_MEDICATION
 
-> `readonly` **MISSING\_MEDICATION**: `"NCPDP_SCRIPT_BUILD_MISSING_MEDICATION"` = `"NCPDP_SCRIPT_BUILD_MISSING_MEDICATION"`
+> `readonly` **NCPDP\_SCRIPT\_BUILD\_MISSING\_MEDICATION**: `"NCPDP_SCRIPT_BUILD_MISSING_MEDICATION"` = `"NCPDP_SCRIPT_BUILD_MISSING_MEDICATION"`
 
 A NewRx was built with no prescribed medication (a drug description is required).
 
-##### MISSING\_RESPONSE\_CODE
+##### NCPDP\_SCRIPT\_BUILD\_MISSING\_RESPONSE\_CODE
 
-> `readonly` **MISSING\_RESPONSE\_CODE**: `"NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"` = `"NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"`
+> `readonly` **NCPDP\_SCRIPT\_BUILD\_MISSING\_RESPONSE\_CODE**: `"NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"` = `"NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"`
 
 A `<Status>`/`<Error>`/`<Verify>` response was built without a `<Code>`.
 
-##### UNSUPPORTED\_TRANSACTION
+##### NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION
 
-> `readonly` **UNSUPPORTED\_TRANSACTION**: `"NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION"` = `"NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION"`
+> `readonly` **NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION**: `"NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION"` = `"NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION"`
 
 Serializing was asked for a transaction this library does not model (an
 `unsupported` body). Nothing under such a transaction is modeled, so the
@@ -4330,7 +4369,7 @@ only document emit could write is one with the transaction body deleted.
 
 ```ts
 import { SCRIPT_BUILD_CODES } from "@cosyte/ncpdp/common";
-SCRIPT_BUILD_CODES.MISSING_RESPONSE_CODE; // "NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"
+SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE; // "NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"
 ```
 
 ***
@@ -4347,43 +4386,46 @@ from.
 
 ```ts
 import { SCRIPT_BUILD_CODES, SCRIPT_BUILD_MESSAGES } from "@cosyte/ncpdp/common";
-SCRIPT_BUILD_MESSAGES[SCRIPT_BUILD_CODES.MISSING_MEDICATION];
+SCRIPT_BUILD_MESSAGES[SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_MEDICATION];
 ```
 
 ***
 
 ### SCRIPT\_FATAL\_CODES
 
-> `const` **SCRIPT\_FATAL\_CODES**: `object`
+> `const` **SCRIPT\_FATAL\_CODES**: `object` & [`DeprecatedShortKeys`](#deprecatedshortkeys)\<\{ `NCPDP_SCRIPT_EMPTY_INPUT`: `"NCPDP_SCRIPT_EMPTY_INPUT"`; `NCPDP_SCRIPT_NO_MESSAGE_ROOT`: `"NCPDP_SCRIPT_NO_MESSAGE_ROOT"`; `NCPDP_SCRIPT_NOT_XML`: `"NCPDP_SCRIPT_NOT_XML"`; `NCPDP_SCRIPT_UNSUPPORTED_VERSION`: `"NCPDP_SCRIPT_UNSUPPORTED_VERSION"`; \}, `"NCPDP_SCRIPT_"`\>
 
 Fatal error codes for NCPDP SCRIPT parsing. A fatal is reserved for
 unrecoverable structural corruption: input that cannot be treated as a
 SCRIPT message at all. Everything recoverable is a warning instead (see
 "./warnings".SCRIPT\_WARNING\_CODES).
 
+Each key equals its code. The short keys of earlier releases still read the same code,
+deprecated, until the next minor release.
+
 #### Type Declaration
 
-##### EMPTY\_INPUT
+##### NCPDP\_SCRIPT\_EMPTY\_INPUT
 
-> `readonly` **EMPTY\_INPUT**: `"EMPTY_INPUT"` = `"EMPTY_INPUT"`
+> `readonly` **NCPDP\_SCRIPT\_EMPTY\_INPUT**: `"NCPDP_SCRIPT_EMPTY_INPUT"` = `"NCPDP_SCRIPT_EMPTY_INPUT"`
 
 Input is empty or whitespace-only.
 
-##### NO\_MESSAGE\_ROOT
+##### NCPDP\_SCRIPT\_NO\_MESSAGE\_ROOT
 
-> `readonly` **NO\_MESSAGE\_ROOT**: `"NCPDP_SCRIPT_NO_MESSAGE_ROOT"` = `"NCPDP_SCRIPT_NO_MESSAGE_ROOT"`
+> `readonly` **NCPDP\_SCRIPT\_NO\_MESSAGE\_ROOT**: `"NCPDP_SCRIPT_NO_MESSAGE_ROOT"` = `"NCPDP_SCRIPT_NO_MESSAGE_ROOT"`
 
 Well-formed XML, but the root element is not a SCRIPT `<Message>`.
 
-##### NOT\_XML
+##### NCPDP\_SCRIPT\_NOT\_XML
 
-> `readonly` **NOT\_XML**: `"NCPDP_SCRIPT_NOT_XML"` = `"NCPDP_SCRIPT_NOT_XML"`
+> `readonly` **NCPDP\_SCRIPT\_NOT\_XML**: `"NCPDP_SCRIPT_NOT_XML"` = `"NCPDP_SCRIPT_NOT_XML"`
 
 Input is not well-formed XML, or carries a forbidden DOCTYPE/ENTITY.
 
-##### UNSUPPORTED\_VERSION
+##### NCPDP\_SCRIPT\_UNSUPPORTED\_VERSION
 
-> `readonly` **UNSUPPORTED\_VERSION**: `"NCPDP_SCRIPT_UNSUPPORTED_VERSION"` = `"NCPDP_SCRIPT_UNSUPPORTED_VERSION"`
+> `readonly` **NCPDP\_SCRIPT\_UNSUPPORTED\_VERSION**: `"NCPDP_SCRIPT_UNSUPPORTED_VERSION"` = `"NCPDP_SCRIPT_UNSUPPORTED_VERSION"`
 
 The declared SCRIPT version predates the XML SCRIPT era and is unsupported.
 
@@ -4391,7 +4433,7 @@ The declared SCRIPT version predates the XML SCRIPT era and is unsupported.
 
 ```ts
 import { SCRIPT_FATAL_CODES } from "@cosyte/ncpdp/common";
-SCRIPT_FATAL_CODES.NOT_XML; // "NCPDP_SCRIPT_NOT_XML"
+SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML; // "NCPDP_SCRIPT_NOT_XML"
 ```
 
 ***
@@ -4407,7 +4449,7 @@ and the only source an [NcpdpScriptParseError](#ncpdpscriptparseerror)'s `messag
 
 ```ts
 import { SCRIPT_FATAL_CODES, SCRIPT_FATAL_MESSAGES } from "@cosyte/ncpdp/common";
-SCRIPT_FATAL_MESSAGES[SCRIPT_FATAL_CODES.EMPTY_INPUT]; // "SCRIPT input is empty."
+SCRIPT_FATAL_MESSAGES[SCRIPT_FATAL_CODES.NCPDP_SCRIPT_EMPTY_INPUT]; // "SCRIPT input is empty."
 ```
 
 ***
@@ -4460,57 +4502,60 @@ SCRIPT_TRANSACTION_NAMES.includes("RxHistoryRequest"); // true
 
 ### SCRIPT\_WARNING\_CODES
 
-> `const` **SCRIPT\_WARNING\_CODES**: `object`
+> `const` **SCRIPT\_WARNING\_CODES**: `object` & [`DeprecatedShortKeys`](#deprecatedshortkeys)\<\{ `NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME`: `"NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME"`; `NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED`: `"NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED"`; `NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT`: `"NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT"`; `NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION`: `"NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION"`; `NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE`: `"NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE"`; `NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY`: `"NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY"`; `NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT`: `"NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT"`; `NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION`: `"NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION"`; `NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED`: `"NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED"`; `NCPDP_SCRIPT_VERSION_ABSENT`: `"NCPDP_SCRIPT_VERSION_ABSENT"`; \}, `"NCPDP_SCRIPT_"`\>
 
 Stable warning codes for NCPDP SCRIPT parsing. Per Postel's Law, the parser is
 lenient: anything recoverable yields a warning with one of these codes rather
 than throwing. Codes are part of the public contract: renaming one is a
 breaking change.
 
+Each key equals its code. The short keys of earlier releases still read the same code,
+deprecated, until the next minor release.
+
 #### Type Declaration
 
-##### LIFECYCLE\_AMBIGUOUS\_OUTCOME
+##### NCPDP\_SCRIPT\_LIFECYCLE\_AMBIGUOUS\_OUTCOME
 
-> `readonly` **LIFECYCLE\_AMBIGUOUS\_OUTCOME**: `"NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME"` = `"NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME"`
+> `readonly` **NCPDP\_SCRIPT\_LIFECYCLE\_AMBIGUOUS\_OUTCOME**: `"NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME"` = `"NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME"`
 
 A lifecycle response (`RxRenewalResponse`/`RxChangeResponse`/`CancelRxResponse`)
 carried more than one outcome choice (e.g. both `<Approved>` and `<Denied>`);
 the most conservative outcome (a denial before an approval) is reported so an
 approval can never mask a denial.
 
-##### LIFECYCLE\_OUTCOME\_UNRECOGNIZED
+##### NCPDP\_SCRIPT\_LIFECYCLE\_OUTCOME\_UNRECOGNIZED
 
-> `readonly` **LIFECYCLE\_OUTCOME\_UNRECOGNIZED**: `"NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED"` = `"NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED"`
+> `readonly` **NCPDP\_SCRIPT\_LIFECYCLE\_OUTCOME\_UNRECOGNIZED**: `"NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED"` = `"NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED"`
 
 A lifecycle response carried no recognized outcome choice; the outcome is
 surfaced as `"unknown"` rather than being assumed to be an approval.
 
-##### MISSING\_REQUIRED\_ELEMENT
+##### NCPDP\_SCRIPT\_MISSING\_REQUIRED\_ELEMENT
 
-> `readonly` **MISSING\_REQUIRED\_ELEMENT**: `"NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT"` = `"NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT"`
+> `readonly` **NCPDP\_SCRIPT\_MISSING\_REQUIRED\_ELEMENT**: `"NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT"` = `"NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT"`
 
 A required element for the detected transaction was missing; left undefined.
 
-##### RESPONSE\_AMBIGUOUS\_DISPOSITION
+##### NCPDP\_SCRIPT\_RESPONSE\_AMBIGUOUS\_DISPOSITION
 
-> `readonly` **RESPONSE\_AMBIGUOUS\_DISPOSITION**: `"NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION"` = `"NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION"`
+> `readonly` **NCPDP\_SCRIPT\_RESPONSE\_AMBIGUOUS\_DISPOSITION**: `"NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION"` = `"NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION"`
 
 More than one response transaction (`<Status>`/`<Error>`/`<Verify>`) was
 present in one body; the most conservative disposition (error first) is
 reported so a failure is never masked by a co-present success.
 
-##### SIG\_AMBIGUOUS\_DOSE
+##### NCPDP\_SCRIPT\_SIG\_AMBIGUOUS\_DOSE
 
-> `readonly` **SIG\_AMBIGUOUS\_DOSE**: `"NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE"` = `"NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE"`
+> `readonly` **NCPDP\_SCRIPT\_SIG\_AMBIGUOUS\_DOSE**: `"NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE"` = `"NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE"`
 
 A structured dose element was present but no unambiguous dose quantity could
 be derived from it. The dose is surfaced as **absent** (provenance
 `"absent"`) rather than a guessed value, so an ambiguous SIG never yields a
 confident dose.
 
-##### SIG\_STRUCTURED\_LOSSY
+##### NCPDP\_SCRIPT\_SIG\_STRUCTURED\_LOSSY
 
-> `readonly` **SIG\_STRUCTURED\_LOSSY**: `"NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY"` = `"NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY"`
+> `readonly` **NCPDP\_SCRIPT\_SIG\_STRUCTURED\_LOSSY**: `"NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY"` = `"NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY"`
 
 A structured `<Sig>` was decoded into typed dosing components. The decode is
 **best-effort and lossy**; the free-text `SigText` remains the source of
@@ -4518,27 +4563,27 @@ truth and is preserved verbatim. Raised once per medication carrying any
 structured component so a consumer never mistakes the additive structured
 view for an authoritative one.
 
-##### STRENGTH\_CODED\_AND\_EXPLICIT
+##### NCPDP\_SCRIPT\_STRENGTH\_CODED\_AND\_EXPLICIT
 
-> `readonly` **STRENGTH\_CODED\_AND\_EXPLICIT**: `"NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT"` = `"NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT"`
+> `readonly` **NCPDP\_SCRIPT\_STRENGTH\_CODED\_AND\_EXPLICIT**: `"NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT"` = `"NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT"`
 
 A coded drug and an explicit Strength were both present; both surfaced, never reconciled.
 
-##### UNSUPPORTED\_TRANSACTION
+##### NCPDP\_SCRIPT\_UNSUPPORTED\_TRANSACTION
 
-> `readonly` **UNSUPPORTED\_TRANSACTION**: `"NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION"` = `"NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION"`
+> `readonly` **NCPDP\_SCRIPT\_UNSUPPORTED\_TRANSACTION**: `"NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION"` = `"NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION"`
 
 The transaction body is a SCRIPT type this parser does not model; surfaced as unsupported.
 
-##### UNSUPPORTED\_VERSION\_TOLERATED
+##### NCPDP\_SCRIPT\_UNSUPPORTED\_VERSION\_TOLERATED
 
-> `readonly` **UNSUPPORTED\_VERSION\_TOLERATED**: `"NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED"` = `"NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED"`
+> `readonly` **NCPDP\_SCRIPT\_UNSUPPORTED\_VERSION\_TOLERATED**: `"NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED"` = `"NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED"`
 
 Version is a plausible SCRIPT release we don't explicitly support; tolerated.
 
-##### VERSION\_ABSENT
+##### NCPDP\_SCRIPT\_VERSION\_ABSENT
 
-> `readonly` **VERSION\_ABSENT**: `"NCPDP_SCRIPT_VERSION_ABSENT"` = `"NCPDP_SCRIPT_VERSION_ABSENT"`
+> `readonly` **NCPDP\_SCRIPT\_VERSION\_ABSENT**: `"NCPDP_SCRIPT_VERSION_ABSENT"` = `"NCPDP_SCRIPT_VERSION_ABSENT"`
 
 No version could be determined from the message; parsed best-effort.
 
@@ -4546,7 +4591,7 @@ No version could be determined from the message; parsed best-effort.
 
 ```ts
 import { SCRIPT_WARNING_CODES } from "@cosyte/ncpdp/common";
-SCRIPT_WARNING_CODES.VERSION_ABSENT; // "NCPDP_SCRIPT_VERSION_ABSENT"
+SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT; // "NCPDP_SCRIPT_VERSION_ABSENT"
 ```
 
 ***
@@ -4569,7 +4614,7 @@ recognizes rather than from names a sender chose.
 
 ```ts
 import { SCRIPT_WARNING_CODES, SCRIPT_WARNING_MESSAGES } from "@cosyte/ncpdp/common";
-SCRIPT_WARNING_MESSAGES[SCRIPT_WARNING_CODES.VERSION_ABSENT];
+SCRIPT_WARNING_MESSAGES[SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT];
 // "No SCRIPT version declared; parsed best-effort."
 ```
 
@@ -4680,7 +4725,7 @@ SEGMENT_SEPARATOR.charCodeAt(0); // 30 (0x1E)
 
 ### TELECOM\_BUILD\_CODES
 
-> `const` **TELECOM\_BUILD\_CODES**: `object`
+> `const` **TELECOM\_BUILD\_CODES**: `object` & [`DeprecatedShortKeys`](#deprecatedshortkeys)\<\{ `NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER`: `"NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER"`; `NCPDP_TELECOM_BUILD_FIELD_TOO_LONG`: `"NCPDP_TELECOM_BUILD_FIELD_TOO_LONG"`; `NCPDP_TELECOM_BUILD_INVALID_FIELD_ID`: `"NCPDP_TELECOM_BUILD_INVALID_FIELD_ID"`; `NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID`: `"NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID"`; `NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID`: `"NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID"`; `NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE`: `"NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"`; `NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`: `"NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT"`; \}, `"NCPDP_TELECOM_BUILD_"`\>
 
 Stable error codes for the Telecom **builder**. The builder is the
 conservative (emit) half of Postel's Law: it refuses to construct a
@@ -4688,29 +4733,32 @@ message that is invalid by construction, with one of these codes, rather
 than producing malformed wire output that a downstream system would have to
 reject. These are distinct from the parser's [TELECOM\_FATAL\_CODES](#telecom_fatal_codes).
 
+Each key equals its code. The short keys of earlier releases still read the same code,
+deprecated, until the next minor release.
+
 #### Type Declaration
 
-##### EMBEDDED\_CONTROL\_CHARACTER
+##### NCPDP\_TELECOM\_BUILD\_EMBEDDED\_CONTROL\_CHARACTER
 
-> `readonly` **EMBEDDED\_CONTROL\_CHARACTER**: `"NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER"` = `"NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER"`
+> `readonly` **NCPDP\_TELECOM\_BUILD\_EMBEDDED\_CONTROL\_CHARACTER**: `"NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER"` = `"NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER"`
 
 A field separator / group separator / segment separator appeared inside supplied data.
 
-##### FIELD\_TOO\_LONG
+##### NCPDP\_TELECOM\_BUILD\_FIELD\_TOO\_LONG
 
-> `readonly` **FIELD\_TOO\_LONG**: `"NCPDP_TELECOM_BUILD_FIELD_TOO_LONG"` = `"NCPDP_TELECOM_BUILD_FIELD_TOO_LONG"`
+> `readonly` **NCPDP\_TELECOM\_BUILD\_FIELD\_TOO\_LONG**: `"NCPDP_TELECOM_BUILD_FIELD_TOO_LONG"` = `"NCPDP_TELECOM_BUILD_FIELD_TOO_LONG"`
 
 A fixed-width header field was supplied with a value longer than its wire width.
 
-##### INVALID\_FIELD\_ID
+##### NCPDP\_TELECOM\_BUILD\_INVALID\_FIELD\_ID
 
-> `readonly` **INVALID\_FIELD\_ID**: `"NCPDP_TELECOM_BUILD_INVALID_FIELD_ID"` = `"NCPDP_TELECOM_BUILD_INVALID_FIELD_ID"`
+> `readonly` **NCPDP\_TELECOM\_BUILD\_INVALID\_FIELD\_ID**: `"NCPDP_TELECOM_BUILD_INVALID_FIELD_ID"` = `"NCPDP_TELECOM_BUILD_INVALID_FIELD_ID"`
 
 A data field was supplied without a 2-character field identifier.
 
-##### INVALID\_SEGMENT\_ID
+##### NCPDP\_TELECOM\_BUILD\_INVALID\_SEGMENT\_ID
 
-> `readonly` **INVALID\_SEGMENT\_ID**: `"NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID"` = `"NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID"`
+> `readonly` **NCPDP\_TELECOM\_BUILD\_INVALID\_SEGMENT\_ID**: `"NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID"` = `"NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID"`
 
 A segment was supplied with a Segment Identification (111-AM) code that is
 not exactly 2 characters. The builder refuses it for the same reason the
@@ -4718,21 +4766,21 @@ parser refuses to promote one: 111-AM is 2 characters on the wire, and a
 longer value would put unbounded caller data on `segment.segmentId`, which
 the model documents as bounded and safe for a consumer to interpolate.
 
-##### MISSING\_SEGMENT\_ID
+##### NCPDP\_TELECOM\_BUILD\_MISSING\_SEGMENT\_ID
 
-> `readonly` **MISSING\_SEGMENT\_ID**: `"NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID"` = `"NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID"`
+> `readonly` **NCPDP\_TELECOM\_BUILD\_MISSING\_SEGMENT\_ID**: `"NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID"` = `"NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID"`
 
 A segment was supplied with no Segment Identification code.
 
-##### MISSING\_TRANSACTION\_CODE
+##### NCPDP\_TELECOM\_BUILD\_MISSING\_TRANSACTION\_CODE
 
-> `readonly` **MISSING\_TRANSACTION\_CODE**: `"NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"` = `"NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"`
+> `readonly` **NCPDP\_TELECOM\_BUILD\_MISSING\_TRANSACTION\_CODE**: `"NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"` = `"NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"`
 
 No Transaction Code (103-A3) was supplied; a request cannot be routed without one.
 
-##### MULTI\_TRANSACTION\_EMIT
+##### NCPDP\_TELECOM\_BUILD\_MULTI\_TRANSACTION\_EMIT
 
-> `readonly` **MULTI\_TRANSACTION\_EMIT**: `"NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT"` = `"NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT"`
+> `readonly` **NCPDP\_TELECOM\_BUILD\_MULTI\_TRANSACTION\_EMIT**: `"NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT"` = `"NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT"`
 
 A model carrying more than one decoded transaction was handed to the
 serializer. Emit is whole-message, one transaction per transmission, so the
@@ -4745,7 +4793,7 @@ express them all.
 
 ```ts
 import { TELECOM_BUILD_CODES } from "@cosyte/ncpdp/telecom";
-TELECOM_BUILD_CODES.MISSING_TRANSACTION_CODE; // "NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"
+TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE; // "NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"
 ```
 
 ***
@@ -4766,14 +4814,14 @@ fixed-header slot, the slot travels as
 
 ```ts
 import { TELECOM_BUILD_CODES, TELECOM_BUILD_MESSAGES } from "@cosyte/ncpdp/telecom";
-TELECOM_BUILD_MESSAGES[TELECOM_BUILD_CODES.INVALID_FIELD_ID];
+TELECOM_BUILD_MESSAGES[TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_FIELD_ID];
 ```
 
 ***
 
 ### TELECOM\_FATAL\_CODES
 
-> `const` **TELECOM\_FATAL\_CODES**: `object`
+> `const` **TELECOM\_FATAL\_CODES**: `object` & [`DeprecatedShortKeys`](#deprecatedshortkeys)\<\{ `NCPDP_TELECOM_EMPTY_INPUT`: `"NCPDP_TELECOM_EMPTY_INPUT"`; `NCPDP_TELECOM_INVALID_FRAMING`: `"NCPDP_TELECOM_INVALID_FRAMING"`; `NCPDP_TELECOM_NO_HEADER`: `"NCPDP_TELECOM_NO_HEADER"`; `NCPDP_TELECOM_UNSUPPORTED_VERSION`: `"NCPDP_TELECOM_UNSUPPORTED_VERSION"`; \}, `"NCPDP_TELECOM_"`\>
 
 Fatal error codes for NCPDP Telecommunication-standard parsing. A fatal is
 reserved for structure that cannot be treated as a Telecom transmission at all:
@@ -4781,30 +4829,33 @@ input too short to hold the fixed Transaction Header, an unframeable body,
 or a version whose byte layout this reader cannot trust. Everything
 recoverable is a warning instead (see "./warnings".TELECOM\_WARNING\_CODES).
 
+Each key equals its code. The short keys of earlier releases still read the same code,
+deprecated, until the next minor release.
+
 #### Type Declaration
 
-##### EMPTY\_INPUT
+##### NCPDP\_TELECOM\_EMPTY\_INPUT
 
-> `readonly` **EMPTY\_INPUT**: `"EMPTY_INPUT"` = `"EMPTY_INPUT"`
+> `readonly` **NCPDP\_TELECOM\_EMPTY\_INPUT**: `"NCPDP_TELECOM_EMPTY_INPUT"` = `"NCPDP_TELECOM_EMPTY_INPUT"`
 
 Input is empty or whitespace-only.
 
-##### INVALID\_FRAMING
+##### NCPDP\_TELECOM\_INVALID\_FRAMING
 
-> `readonly` **INVALID\_FRAMING**: `"NCPDP_TELECOM_INVALID_FRAMING"` = `"NCPDP_TELECOM_INVALID_FRAMING"`
+> `readonly` **NCPDP\_TELECOM\_INVALID\_FRAMING**: `"NCPDP_TELECOM_INVALID_FRAMING"` = `"NCPDP_TELECOM_INVALID_FRAMING"`
 
 The message body carries content but none of the framing control characters
 needed to tokenize it into segments and fields; a separator is never guessed.
 
-##### NO\_HEADER
+##### NCPDP\_TELECOM\_NO\_HEADER
 
-> `readonly` **NO\_HEADER**: `"NCPDP_TELECOM_NO_HEADER"` = `"NCPDP_TELECOM_NO_HEADER"`
+> `readonly` **NCPDP\_TELECOM\_NO\_HEADER**: `"NCPDP_TELECOM_NO_HEADER"` = `"NCPDP_TELECOM_NO_HEADER"`
 
 Input is too short to contain the fixed Transaction Header.
 
-##### UNSUPPORTED\_VERSION
+##### NCPDP\_TELECOM\_UNSUPPORTED\_VERSION
 
-> `readonly` **UNSUPPORTED\_VERSION**: `"NCPDP_TELECOM_UNSUPPORTED_VERSION"` = `"NCPDP_TELECOM_UNSUPPORTED_VERSION"`
+> `readonly` **NCPDP\_TELECOM\_UNSUPPORTED\_VERSION**: `"NCPDP_TELECOM_UNSUPPORTED_VERSION"` = `"NCPDP_TELECOM_UNSUPPORTED_VERSION"`
 
 A version stamp is present but is neither the supported D.0 nor a recognized
 future stamp (e.g. F6); the fixed-header byte layout cannot be trusted, so
@@ -4814,7 +4865,7 @@ the message is refused rather than decoded against the wrong offsets.
 
 ```ts
 import { TELECOM_FATAL_CODES } from "@cosyte/ncpdp/telecom";
-TELECOM_FATAL_CODES.NO_HEADER; // "NCPDP_TELECOM_NO_HEADER"
+TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER; // "NCPDP_TELECOM_NO_HEADER"
 ```
 
 ***
@@ -4836,14 +4887,14 @@ message equals its registry entry exactly.
 
 ```ts
 import { TELECOM_FATAL_CODES, TELECOM_FATAL_MESSAGES } from "@cosyte/ncpdp/telecom";
-TELECOM_FATAL_MESSAGES[TELECOM_FATAL_CODES.EMPTY_INPUT]; // "Input is empty."
+TELECOM_FATAL_MESSAGES[TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT]; // "Input is empty."
 ```
 
 ***
 
 ### TELECOM\_WARNING\_CODES
 
-> `const` **TELECOM\_WARNING\_CODES**: `object`
+> `const` **TELECOM\_WARNING\_CODES**: `object` & [`DeprecatedShortKeys`](#deprecatedshortkeys)\<\{ `NCPDP_TELECOM_COB_COUNT_MISMATCH`: `"NCPDP_TELECOM_COB_COUNT_MISMATCH"`; `NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH`: `"NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH"`; `NCPDP_TELECOM_MALFORMED_FIELD`: `"NCPDP_TELECOM_MALFORMED_FIELD"`; `NCPDP_TELECOM_MALFORMED_SEGMENT_ID`: `"NCPDP_TELECOM_MALFORMED_SEGMENT_ID"`; `NCPDP_TELECOM_MISSING_SEGMENT_ID`: `"NCPDP_TELECOM_MISSING_SEGMENT_ID"`; `NCPDP_TELECOM_STATUS_CONFLICT`: `"NCPDP_TELECOM_STATUS_CONFLICT"`; `NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH`: `"NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH"`; `NCPDP_TELECOM_UNKNOWN_DUR_REASON`: `"NCPDP_TELECOM_UNKNOWN_DUR_REASON"`; `NCPDP_TELECOM_UNKNOWN_REJECT_CODE`: `"NCPDP_TELECOM_UNKNOWN_REJECT_CODE"`; `NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS`: `"NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS"`; `NCPDP_TELECOM_UNKNOWN_SEGMENT`: `"NCPDP_TELECOM_UNKNOWN_SEGMENT"`; `NCPDP_TELECOM_VF6_NOT_DECODED`: `"NCPDP_TELECOM_VF6_NOT_DECODED"`; \}, `"NCPDP_TELECOM_"`\>
 
 Stable warning codes for NCPDP Telecommunication-standard parsing. Per Postel's
 Law, the parser is lenient: anything recoverable yields a warning with one of
@@ -4851,20 +4902,23 @@ these codes rather than throwing, and the underlying bytes are always preserved
 verbatim so nothing is silently dropped. Codes are part of the public contract.
 Renaming one is a breaking change.
 
+Each key equals its code. The short keys of earlier releases still read the same code,
+deprecated, until the next minor release.
+
 #### Type Declaration
 
-##### COB\_COUNT\_MISMATCH
+##### NCPDP\_TELECOM\_COB\_COUNT\_MISMATCH
 
-> `readonly` **COB\_COUNT\_MISMATCH**: `"NCPDP_TELECOM_COB_COUNT_MISMATCH"` = `"NCPDP_TELECOM_COB_COUNT_MISMATCH"`
+> `readonly` **NCPDP\_TELECOM\_COB\_COUNT\_MISMATCH**: `"NCPDP_TELECOM_COB_COUNT_MISMATCH"` = `"NCPDP_TELECOM_COB_COUNT_MISMATCH"`
 
 A Coordination-of-Benefits segment declared an other-payer/other-payment count
 (337-4C request, 355-NT response) that disagrees with the number of other-payer
 blocks decoded. Every block is still surfaced; this flags a possible mis-read
 COB chain so secondary-payer money is never silently dropped or duplicated.
 
-##### COMPOUND\_COUNT\_MISMATCH
+##### NCPDP\_TELECOM\_COMPOUND\_COUNT\_MISMATCH
 
-> `readonly` **COMPOUND\_COUNT\_MISMATCH**: `"NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH"` = `"NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH"`
+> `readonly` **NCPDP\_TELECOM\_COMPOUND\_COUNT\_MISMATCH**: `"NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH"` = `"NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH"`
 
 A Compound segment declared an ingredient count (447-EC) that disagrees with
 the number of ingredient occurrences actually decoded. Every ingredient is
@@ -4872,16 +4926,16 @@ still surfaced verbatim; this flags a possible truncated/over-stuffed compound
 so a missing or extra ingredient is never silent (a compound with a missing
 ingredient is, clinically, a different medication).
 
-##### MALFORMED\_FIELD
+##### NCPDP\_TELECOM\_MALFORMED\_FIELD
 
-> `readonly` **MALFORMED\_FIELD**: `"NCPDP_TELECOM_MALFORMED_FIELD"` = `"NCPDP_TELECOM_MALFORMED_FIELD"`
+> `readonly` **NCPDP\_TELECOM\_MALFORMED\_FIELD**: `"NCPDP_TELECOM_MALFORMED_FIELD"` = `"NCPDP_TELECOM_MALFORMED_FIELD"`
 
 A field token was too short to carry a 2-character field identifier. It is
 preserved verbatim (with an empty id) rather than dropped.
 
-##### MALFORMED\_SEGMENT\_ID
+##### NCPDP\_TELECOM\_MALFORMED\_SEGMENT\_ID
 
-> `readonly` **MALFORMED\_SEGMENT\_ID**: `"NCPDP_TELECOM_MALFORMED_SEGMENT_ID"` = `"NCPDP_TELECOM_MALFORMED_SEGMENT_ID"`
+> `readonly` **NCPDP\_TELECOM\_MALFORMED\_SEGMENT\_ID**: `"NCPDP_TELECOM_MALFORMED_SEGMENT_ID"` = `"NCPDP_TELECOM_MALFORMED_SEGMENT_ID"`
 
 A segment led with an `AM` field whose value is not a 2-character Segment
 Identification code. Off-shape bytes there are almost always a framing
@@ -4892,17 +4946,17 @@ the segment id reads empty. Keeping it out of the id also keeps unbounded
 wire bytes off a structural identifier a downstream package would build a
 diagnostic from.
 
-##### MISSING\_SEGMENT\_ID
+##### NCPDP\_TELECOM\_MISSING\_SEGMENT\_ID
 
-> `readonly` **MISSING\_SEGMENT\_ID**: `"NCPDP_TELECOM_MISSING_SEGMENT_ID"` = `"NCPDP_TELECOM_MISSING_SEGMENT_ID"`
+> `readonly` **NCPDP\_TELECOM\_MISSING\_SEGMENT\_ID**: `"NCPDP_TELECOM_MISSING_SEGMENT_ID"` = `"NCPDP_TELECOM_MISSING_SEGMENT_ID"`
 
 A segment's first field was not the Segment Identification (`AM`). The
 segment is still surfaced with its fields preserved, but its segment id is
 left empty since it could not be read from the expected position.
 
-##### STATUS\_CONFLICT
+##### NCPDP\_TELECOM\_STATUS\_CONFLICT
 
-> `readonly` **STATUS\_CONFLICT**: `"NCPDP_TELECOM_STATUS_CONFLICT"` = `"NCPDP_TELECOM_STATUS_CONFLICT"`
+> `readonly` **NCPDP\_TELECOM\_STATUS\_CONFLICT**: `"NCPDP_TELECOM_STATUS_CONFLICT"` = `"NCPDP_TELECOM_STATUS_CONFLICT"`
 
 A response declared a paid/captured/approved Transaction Response Status
 (112-AN) **while also carrying one or more reject codes**. The two disagree;
@@ -4910,9 +4964,9 @@ the library resolves the disposition to **rejected** (a reject always wins:
 a consumer must never be told a rejected claim was paid) and raises this so
 the conflict is visible, never silent.
 
-##### TRANSACTION\_COUNT\_MISMATCH
+##### NCPDP\_TELECOM\_TRANSACTION\_COUNT\_MISMATCH
 
-> `readonly` **TRANSACTION\_COUNT\_MISMATCH**: `"NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH"` = `"NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH"`
+> `readonly` **NCPDP\_TELECOM\_TRANSACTION\_COUNT\_MISMATCH**: `"NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH"` = `"NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH"`
 
 The Transaction Count (109-A9) declared in the fixed header disagrees with
 the number of group-separated transactions actually decoded. Every decoded
@@ -4925,41 +4979,41 @@ It reports a **disagreement**, never an illegal count: no public artifact
 establishing a maximum could be read, so this reader enforces none and a
 transmission declaring any number decodes every transaction it carries.
 
-##### UNKNOWN\_DUR\_REASON
+##### NCPDP\_TELECOM\_UNKNOWN\_DUR\_REASON
 
-> `readonly` **UNKNOWN\_DUR\_REASON**: `"NCPDP_TELECOM_UNKNOWN_DUR_REASON"` = `"NCPDP_TELECOM_UNKNOWN_DUR_REASON"`
+> `readonly` **NCPDP\_TELECOM\_UNKNOWN\_DUR\_REASON**: `"NCPDP_TELECOM_UNKNOWN_DUR_REASON"` = `"NCPDP_TELECOM_UNKNOWN_DUR_REASON"`
 
 A request DUR/PPS Reason For Service code (439-E4) is not one this parser
 recognizes. The code is preserved verbatim and surfaced; only the
 human-readable description is absent. The interaction is never dropped.
 
-##### UNKNOWN\_REJECT\_CODE
+##### NCPDP\_TELECOM\_UNKNOWN\_REJECT\_CODE
 
-> `readonly` **UNKNOWN\_REJECT\_CODE**: `"NCPDP_TELECOM_UNKNOWN_REJECT_CODE"` = `"NCPDP_TELECOM_UNKNOWN_REJECT_CODE"`
+> `readonly` **NCPDP\_TELECOM\_UNKNOWN\_REJECT\_CODE**: `"NCPDP_TELECOM_UNKNOWN_REJECT_CODE"` = `"NCPDP_TELECOM_UNKNOWN_REJECT_CODE"`
 
 A Reject Code (511-FB) value is not one this parser recognizes. The code is
 preserved verbatim and surfaced with `known: false`; only the human-readable
 description is absent. The reject is never dropped or reinterpreted.
 
-##### UNKNOWN\_RESPONSE\_STATUS
+##### NCPDP\_TELECOM\_UNKNOWN\_RESPONSE\_STATUS
 
-> `readonly` **UNKNOWN\_RESPONSE\_STATUS**: `"NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS"` = `"NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS"`
+> `readonly` **NCPDP\_TELECOM\_UNKNOWN\_RESPONSE\_STATUS**: `"NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS"` = `"NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS"`
 
 A Transaction Response Status (112-AN) value is not one this parser models.
 The status is preserved verbatim and the disposition reads `"unknown"`:
 never assumed paid, so an unrecognized status can never imply payment.
 
-##### UNKNOWN\_SEGMENT
+##### NCPDP\_TELECOM\_UNKNOWN\_SEGMENT
 
-> `readonly` **UNKNOWN\_SEGMENT**: `"NCPDP_TELECOM_UNKNOWN_SEGMENT"` = `"NCPDP_TELECOM_UNKNOWN_SEGMENT"`
+> `readonly` **NCPDP\_TELECOM\_UNKNOWN\_SEGMENT**: `"NCPDP_TELECOM_UNKNOWN_SEGMENT"` = `"NCPDP_TELECOM_UNKNOWN_SEGMENT"`
 
 A segment's identification code is not one this parser models. The segment and
 its fields are preserved verbatim (keyed by their field ids) and surfaced;
 only the human-readable segment name is left undefined.
 
-##### VF6\_NOT\_DECODED
+##### NCPDP\_TELECOM\_VF6\_NOT\_DECODED
 
-> `readonly` **VF6\_NOT\_DECODED**: `"NCPDP_TELECOM_VF6_NOT_DECODED"` = `"NCPDP_TELECOM_VF6_NOT_DECODED"`
+> `readonly` **NCPDP\_TELECOM\_VF6\_NOT\_DECODED**: `"NCPDP_TELECOM_VF6_NOT_DECODED"` = `"NCPDP_TELECOM_VF6_NOT_DECODED"`
 
 The message declares the emerging F6 version stamp. F6 changes the fixed
 header layout (an 8-byte IIN replaces the 6-byte BIN, among other changes),
@@ -4971,7 +5025,7 @@ offsets.
 
 ```ts
 import { TELECOM_WARNING_CODES } from "@cosyte/ncpdp/telecom";
-TELECOM_WARNING_CODES.UNKNOWN_SEGMENT; // "NCPDP_TELECOM_UNKNOWN_SEGMENT"
+TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT; // "NCPDP_TELECOM_UNKNOWN_SEGMENT"
 ```
 
 ***
@@ -4995,7 +5049,7 @@ byte offset and, when known, a 2-character field identifier.
 
 ```ts
 import { TELECOM_WARNING_CODES, TELECOM_WARNING_MESSAGES } from "@cosyte/ncpdp/telecom";
-TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.UNKNOWN_SEGMENT];
+TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT];
 // "The segment at this offset declares a code this parser does not model; preserved verbatim."
 ```
 
@@ -5099,8 +5153,8 @@ approvalOf("unknown"); // "indeterminate"
 
 Build a spec-clean SCRIPT **NewRx** message. The conservative (emit) half of
 Postel's Law: it refuses to construct a NewRx with no prescribed-medication
-description ([SCRIPT\_BUILD\_CODES.MISSING\_MEDICATION](#missing_medication)) or carrying an
-XML-illegal control character ([SCRIPT\_BUILD\_CODES.INVALID\_CHARACTER](#invalid_character)),
+description (SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_MISSING\_MEDICATION) or carrying an
+XML-illegal control character (SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_INVALID\_CHARACTER),
 throwing [NcpdpScriptBuildError](#ncpdpscriptbuilderror) rather than emitting an unusable message.
 
 The returned [ScriptMessage](#scriptmessage) serializes (via
@@ -5144,9 +5198,9 @@ msg.toString(); // canonical SCRIPT XML
 
 Build a spec-clean SCRIPT response (`<Status>`/`<Error>`/`<Verify>`) message.
 Refuses to construct a response with no `<Code>`
-([SCRIPT\_BUILD\_CODES.MISSING\_RESPONSE\_CODE](#missing_response_code)): the one field the parser
+(SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_MISSING\_RESPONSE\_CODE): the one field the parser
 itself flags as required, or an XML-illegal control character
-([SCRIPT\_BUILD\_CODES.INVALID\_CHARACTER](#invalid_character)).
+(SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_INVALID\_CHARACTER).
 
 #### Parameters
 
@@ -5994,7 +6048,7 @@ return `undefined` when no `<Sig>` is present under `medEl`.
 Lenient and lossy by construction: every component is read independently and
 tagged with its provenance; unrecoverable ambiguity downgrades a field to
 `"absent"` and warns rather than guessing. The free-text `<SigText>` is always
-preserved verbatim. Raises "../common/warnings".SCRIPT\_WARNING\_CODES.SIG\_STRUCTURED\_LOSSY
+preserved verbatim. Raises "../common/warnings".SCRIPT\_WARNING\_CODES.NCPDP\_SCRIPT\_SIG\_STRUCTURED\_LOSSY
 once when any structured component is decoded.
 
 #### Parameters
@@ -6857,7 +6911,7 @@ A frozen warning.
 #### Example
 
 ```ts
-scriptWarning(SCRIPT_WARNING_CODES.VERSION_ABSENT, scriptPosition("/Message"));
+scriptWarning(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT, scriptPosition("/Message"));
 ```
 
 ***
@@ -6904,7 +6958,7 @@ The canonical SCRIPT XML string.
 #### Throws
 
 with
-  "../common/errors".SCRIPT\_BUILD\_CODES.UNSUPPORTED\_TRANSACTION when the
+  "../common/errors".SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION when the
   body is a transaction this library does not model. No string is returned.
 
 #### Example
@@ -7234,7 +7288,7 @@ A frozen warning.
 #### Example
 
 ```ts
-telecomWarning(TELECOM_WARNING_CODES.UNKNOWN_SEGMENT, telecomPosition(56, "AM"));
+telecomWarning(TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT, telecomPosition(56, "AM"));
 ```
 
 ***
@@ -7456,7 +7510,7 @@ Each part is decoded independently, into its own segment list and its own
 warning sink, so a malformed transaction cannot cost the transmission the
 transactions that decoded around it. No maximum is enforced: this reader has
 no citable authority for one, so it reports what it decoded and never refuses
-a count (see "./warnings".TELECOM\_WARNING\_CODES.TRANSACTION\_COUNT\_MISMATCH).
+a count (see "./warnings".TELECOM\_WARNING\_CODES.NCPDP\_TELECOM\_TRANSACTION\_COUNT\_MISMATCH).
 
 #### Parameters
 

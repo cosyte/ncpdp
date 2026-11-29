@@ -38,7 +38,7 @@ const PARSER = new XMLParser({
 /**
  * Parse raw SCRIPT XML into an {@link XmlElement} tree, safely.
  *
- * Empty input throws `EMPTY_INPUT`; a forbidden DOCTYPE/ENTITY or malformed XML
+ * Empty input throws `NCPDP_SCRIPT_EMPTY_INPUT`; a forbidden DOCTYPE/ENTITY or malformed XML
  * throws `NCPDP_SCRIPT_NOT_XML`. On success the single root element is returned.
  *
  * @param raw - The raw SCRIPT XML text.
@@ -53,23 +53,23 @@ const PARSER = new XMLParser({
  */
 export function loadScriptXml(raw: string): XmlElement {
   if (raw.trim().length === 0) {
-    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.EMPTY_INPUT);
+    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_EMPTY_INPUT);
   }
   if (FORBIDDEN_DECL_RE.test(raw)) {
-    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NOT_XML);
+    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
   }
 
   let parsed: unknown;
   try {
     parsed = PARSER.parse(raw);
   } catch {
-    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NOT_XML);
+    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
   }
 
   const roots = toElements(parsed);
   const root = roots[0];
   if (root === undefined) {
-    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NOT_XML);
+    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
   }
   return root;
 }

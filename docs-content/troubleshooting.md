@@ -15,11 +15,11 @@ lists every code with what the reader did when it raised it.
 Only structural corruption throws, so a throw means the input is not a message this package can
 read at all. Catch the two error classes at the parse boundary and read `.code`:
 
-- **`NcpdpScriptParseError`**: `EMPTY_INPUT`, `NCPDP_SCRIPT_NOT_XML` (which includes any
+- **`NcpdpScriptParseError`**: `NCPDP_SCRIPT_EMPTY_INPUT`, `NCPDP_SCRIPT_NOT_XML` (which includes any
   `<!DOCTYPE>` or `<!ENTITY>`, refused by design), `NCPDP_SCRIPT_NO_MESSAGE_ROOT`, or
   `NCPDP_SCRIPT_UNSUPPORTED_VERSION` (a pre-XML version). Check that you are passing the XML
   document itself, not a wrapper around it, and that it has no document type declaration.
-- **`NcpdpTelecomParseError`**: `EMPTY_INPUT`, `NCPDP_TELECOM_NO_HEADER`,
+- **`NcpdpTelecomParseError`**: `NCPDP_TELECOM_EMPTY_INPUT`, `NCPDP_TELECOM_NO_HEADER`,
   `NCPDP_TELECOM_INVALID_FRAMING`, or `NCPDP_TELECOM_UNSUPPORTED_VERSION`. The most common cause of
   `NCPDP_TELECOM_INVALID_FRAMING` is control characters lost on the way in: a transport or a text
   editor that strips bytes `0x1C` to `0x1E` leaves a body with no separators, and the reader never

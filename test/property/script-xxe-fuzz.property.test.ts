@@ -110,7 +110,7 @@ describe("SCRIPT XML XXE / entity fuzz", () => {
             parseScript(raw);
           } catch (err) {
             if (err instanceof NcpdpScriptParseError) {
-              expect(err.code).toBe(SCRIPT_FATAL_CODES.NOT_XML);
+              expect(err.code).toBe(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
             }
           }
         }),

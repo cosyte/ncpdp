@@ -132,6 +132,7 @@ export {
   recognizeCodeSystem,
   codedValue,
   deepFreeze,
+  type DeprecatedShortKeys,
 } from "./common/index.js";
 
 export {

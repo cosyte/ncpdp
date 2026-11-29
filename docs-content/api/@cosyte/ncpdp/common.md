@@ -61,6 +61,12 @@ Re-exports [deepFreeze](../ncpdp.md#deepfreeze)
 
 ***
 
+### DeprecatedShortKeys
+
+Re-exports [DeprecatedShortKeys](../ncpdp.md#deprecatedshortkeys)
+
+***
+
 ### joinPath
 
 Re-exports [joinPath](../ncpdp.md#joinpath)

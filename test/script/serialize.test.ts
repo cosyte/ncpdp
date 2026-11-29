@@ -154,7 +154,9 @@ describe("SCRIPT builder: refuses invalid-by-construction messages", () => {
     try {
       buildNewRx({ medication: {} });
     } catch (err) {
-      expect((err as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.MISSING_MEDICATION);
+      expect((err as NcpdpScriptBuildError).code).toBe(
+        SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_MEDICATION,
+      );
     }
   });
 
@@ -164,7 +166,9 @@ describe("SCRIPT builder: refuses invalid-by-construction messages", () => {
       throw new Error("expected a build error");
     } catch (err) {
       expect(err).toBeInstanceOf(NcpdpScriptBuildError);
-      expect((err as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.INVALID_CHARACTER);
+      expect((err as NcpdpScriptBuildError).code).toBe(
+        SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_INVALID_CHARACTER,
+      );
     }
   });
 
@@ -200,7 +204,9 @@ describe("SCRIPT builder: refuses invalid-by-construction messages", () => {
       throw new Error("expected a build error");
     } catch (err) {
       expect(err).toBeInstanceOf(NcpdpScriptBuildError);
-      expect((err as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.MISSING_RESPONSE_CODE);
+      expect((err as NcpdpScriptBuildError).code).toBe(
+        SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE,
+      );
     }
   });
 });
@@ -257,7 +263,9 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
   it.each(ROUTES)("refuses an unnamed vendor extension through $name", ({ emit }) => {
     const err = refusalFrom(VENDOR_ALPHA, emit);
     expect(err).toBeInstanceOf(NcpdpScriptBuildError);
-    expect((err as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION);
+    expect((err as NcpdpScriptBuildError).code).toBe(
+      SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION,
+    );
   });
 
   it("refuses a transaction that IS in the closed vocabulary but is not modeled", () => {
@@ -269,7 +277,9 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
       expect(err).toBeInstanceOf(NcpdpScriptBuildError);
       // The SAME code as the unnamed case: whether the parser could name the
       // transaction changes nothing about what emit can honestly write.
-      expect((err as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION);
+      expect((err as NcpdpScriptBuildError).code).toBe(
+        SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION,
+      );
     }
   });
 
@@ -277,7 +287,9 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
     const err = refusalFrom(loadScriptFixture("unsupported-transaction.xml"), (raw) =>
       serializeScript(parseScript(raw)),
     );
-    expect((err as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION);
+    expect((err as NcpdpScriptBuildError).code).toBe(
+      SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION,
+    );
     // Whatever the partition sent here is refused, not quietly skipped.
     for (const name of refused) {
       const each = refusalFrom(loadScriptFixture(name), (raw) => serializeScript(parseScript(raw)));
@@ -289,7 +301,9 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
     expect(parseScript(NO_BODY).body.kind).toBe("unsupported");
     const err = refusalFrom(NO_BODY, (raw) => serializeScript(parseScript(raw)));
     expect(err).toBeInstanceOf(NcpdpScriptBuildError);
-    expect((err as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION);
+    expect((err as NcpdpScriptBuildError).code).toBe(
+      SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION,
+    );
   });
 
   it("emits no document for any pair of distinct unrecognized transactions", () => {
@@ -310,7 +324,7 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
     expect(emitted).toEqual([]);
     expect(refusals).toHaveLength(4);
     expect(new Set(refusals.map((e) => e.code))).toEqual(
-      new Set([SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION]),
+      new Set([SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION]),
     );
   });
 
@@ -325,12 +339,12 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
   });
 
   it("carries a stable code, distinct from the three published before it, on the public exports", () => {
-    const code = SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION;
+    const code = SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION;
     expect(code).toBe("NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION");
     expect([
-      SCRIPT_BUILD_CODES.MISSING_RESPONSE_CODE,
-      SCRIPT_BUILD_CODES.MISSING_MEDICATION,
-      SCRIPT_BUILD_CODES.INVALID_CHARACTER,
+      SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE,
+      SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_MEDICATION,
+      SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_INVALID_CHARACTER,
     ]).not.toContain(code);
     // Resolves to a fixed sentence in the frozen registry, which carries no
     // interpolation site: the message is the same string every time.
@@ -338,7 +352,7 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
     expect(SCRIPT_BUILD_MESSAGES[code]).not.toMatch(/[$%{]/);
     expect(Object.isFrozen(SCRIPT_BUILD_MESSAGES)).toBe(true);
     // Reachable from the `common` subpath as well as the root entrypoint.
-    expect(COMMON_SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION).toBe(code);
+    expect(COMMON_SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION).toBe(code);
     expect(COMMON_SCRIPT_BUILD_MESSAGES[code]).toBe(SCRIPT_BUILD_MESSAGES[code]);
     expect(CommonNcpdpScriptBuildError).toBe(NcpdpScriptBuildError);
   });
@@ -356,7 +370,9 @@ describe("SCRIPT serializer: refuses a transaction this library does not model",
         const err = refusalFrom(raw, emit) as NcpdpScriptBuildError;
         // Byte-identical to the frozen registry entry: if that holds, no
         // interpolation happened, whatever the input carried.
-        expect(err.message).toBe(SCRIPT_BUILD_MESSAGES[SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION]);
+        expect(err.message).toBe(
+          SCRIPT_BUILD_MESSAGES[SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION],
+        );
         // The own enumerable properties are the code and the name, and nothing else.
         expect(Object.keys(err).sort()).toEqual(["code", "name"]);
         const surfaces = [
@@ -450,7 +466,9 @@ describe("SCRIPT builder: optional input", () => {
       caught = err;
     }
     expect(caught).toBeInstanceOf(NcpdpScriptBuildError);
-    expect((caught as NcpdpScriptBuildError).code).toBe(SCRIPT_BUILD_CODES.INVALID_CHARACTER);
+    expect((caught as NcpdpScriptBuildError).code).toBe(
+      SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_INVALID_CHARACTER,
+    );
   });
 });
 

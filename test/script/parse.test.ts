@@ -11,13 +11,15 @@ import {
 import { loadScriptFixture } from "../_helpers/load-fixture.js";
 
 describe("parseScript: fatal paths", () => {
-  it("throws EMPTY_INPUT on empty / whitespace input", () => {
+  it("throws NCPDP_SCRIPT_EMPTY_INPUT on empty / whitespace input", () => {
     for (const raw of ["", "   ", "\n\t"]) {
       expect(() => parseScript(raw)).toThrowError(NcpdpScriptParseError);
       try {
         parseScript(raw);
       } catch (err) {
-        expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.EMPTY_INPUT);
+        expect((err as NcpdpScriptParseError).code).toBe(
+          SCRIPT_FATAL_CODES.NCPDP_SCRIPT_EMPTY_INPUT,
+        );
       }
     }
   });
@@ -27,7 +29,7 @@ describe("parseScript: fatal paths", () => {
       parseScript("this is not xml at all");
       expect.unreachable("should have thrown");
     } catch (err) {
-      expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NOT_XML);
+      expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
     }
   });
 
@@ -39,7 +41,7 @@ describe("parseScript: fatal paths", () => {
       parseScript(billionLaughs);
       expect.unreachable("should have thrown");
     } catch (err) {
-      expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NOT_XML);
+      expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
     }
   });
 
@@ -48,7 +50,9 @@ describe("parseScript: fatal paths", () => {
       parseScript("<NotAMessage><Body/></NotAMessage>");
       expect.unreachable("should have thrown");
     } catch (err) {
-      expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NO_MESSAGE_ROOT);
+      expect((err as NcpdpScriptParseError).code).toBe(
+        SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NO_MESSAGE_ROOT,
+      );
     }
   });
 
@@ -57,7 +61,9 @@ describe("parseScript: fatal paths", () => {
       parseScript(loadScriptFixture("legacy-version.xml"));
       expect.unreachable("should have thrown");
     } catch (err) {
-      expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.UNSUPPORTED_VERSION);
+      expect((err as NcpdpScriptParseError).code).toBe(
+        SCRIPT_FATAL_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION,
+      );
     }
   });
 });
@@ -111,13 +117,15 @@ describe("parseScript: NewRx structural read", () => {
     expect(med?.directions).toBe("Take 1 tablet by mouth once daily.");
 
     const codes = msg.warnings.map((w) => w.code);
-    expect(codes).toContain(SCRIPT_WARNING_CODES.STRENGTH_CODED_AND_EXPLICIT);
+    expect(codes).toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT);
   });
 
   it("warns VERSION_ABSENT but still parses best-effort", () => {
     const msg = parseScript(loadScriptFixture("newrx-no-version.xml"));
     expect(msg.header.version).toBeUndefined();
-    expect(msg.warnings.map((w) => w.code)).toContain(SCRIPT_WARNING_CODES.VERSION_ABSENT);
+    expect(msg.warnings.map((w) => w.code)).toContain(
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT,
+    );
     expect(newRx(msg)?.medication?.description).toBe("Metformin 500 MG Oral Tablet");
   });
 
@@ -125,7 +133,7 @@ describe("parseScript: NewRx structural read", () => {
     const raw = '<Message version="2099001"><Body><NewRx/></Body></Message>';
     const msg = parseScript(raw);
     expect(msg.warnings.map((w) => w.code)).toContain(
-      SCRIPT_WARNING_CODES.UNSUPPORTED_VERSION_TOLERATED,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED,
     );
   });
 });
@@ -152,7 +160,7 @@ describe("parseScript: vendor variant shapes", () => {
 
     // No coded+explicit-strength collision here, so no such warning.
     expect(msg.warnings.map((w) => w.code)).not.toContain(
-      SCRIPT_WARNING_CODES.STRENGTH_CODED_AND_EXPLICIT,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT,
     );
   });
 });
@@ -187,7 +195,9 @@ describe("parseScript: non-NewRx transactions", () => {
       expect(msg.body.transaction).toBe("RxFill");
     }
     expect(newRx(msg)).toBeUndefined();
-    expect(msg.warnings.map((w) => w.code)).toContain(SCRIPT_WARNING_CODES.UNSUPPORTED_TRANSACTION);
+    expect(msg.warnings.map((w) => w.code)).toContain(
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION,
+    );
   });
 
   it("names an unmodeled transaction only from the closed SCRIPT vocabulary", () => {
@@ -205,7 +215,9 @@ describe("parseScript: non-NewRx transactions", () => {
     expect(msg.body.kind).toBe("unsupported");
     if (msg.body.kind === "unsupported") expect(msg.body.transaction).toBeUndefined();
     // The position stops at the body rather than descending into that name.
-    const w = msg.warnings.find((x) => x.code === SCRIPT_WARNING_CODES.UNSUPPORTED_TRANSACTION);
+    const w = msg.warnings.find(
+      (x) => x.code === SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION,
+    );
     expect(w?.position.path).toBe("/Message/Body");
     expect(`${w?.message ?? ""} ${w?.position.path ?? ""}`).not.toContain("SomeVendorExtension");
   });
@@ -225,7 +237,9 @@ describe("parseScript: non-NewRx transactions", () => {
     );
     for (const msg of [named, unnamed]) {
       expect(msg.body.kind).toBe("unsupported");
-      const w = msg.warnings.find((x) => x.code === SCRIPT_WARNING_CODES.UNSUPPORTED_TRANSACTION);
+      const w = msg.warnings.find(
+        (x) => x.code === SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION,
+      );
       expect(w).toBeDefined();
       expect(w?.position.path).toBe("/Message/Body");
     }
@@ -233,7 +247,7 @@ describe("parseScript: non-NewRx transactions", () => {
     const bodyless = parseScript("<Message/>");
     expect(bodyless.body.kind).toBe("unsupported");
     expect(bodyless.warnings.map((w) => w.code)).toContain(
-      SCRIPT_WARNING_CODES.UNSUPPORTED_TRANSACTION,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION,
     );
   });
 });

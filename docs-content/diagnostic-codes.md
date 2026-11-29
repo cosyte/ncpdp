@@ -26,7 +26,7 @@ a code is a breaking change. A message never carries any part of the input.
 
 | Code                               | Thrown when                                                                                                        |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `EMPTY_INPUT`                      | The input was empty or whitespace only.                                                                            |
+| `NCPDP_SCRIPT_EMPTY_INPUT`         | The input was empty or whitespace only.                                                                            |
 | `NCPDP_SCRIPT_NOT_XML`             | The input did not parse as XML, or carried a `<!DOCTYPE>` or `<!ENTITY>` (the XXE boundary).                       |
 | `NCPDP_SCRIPT_NO_MESSAGE_ROOT`     | The XML was well formed, but its root element is not `<Message>`.                                                  |
 | `NCPDP_SCRIPT_UNSUPPORTED_VERSION` | The declared version predates the XML-era SCRIPT this package decodes ([Conformance statement](./conformance.md)). |
@@ -35,7 +35,7 @@ a code is a breaking change. A message never carries any part of the input.
 
 | Code                                | Thrown when                                                                                                                                                         |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EMPTY_INPUT`                       | The input was empty.                                                                                                                                                |
+| `NCPDP_TELECOM_EMPTY_INPUT`         | The input was empty.                                                                                                                                                |
 | `NCPDP_TELECOM_NO_HEADER`           | The transmission is too short to hold the fixed Transaction Header.                                                                                                 |
 | `NCPDP_TELECOM_INVALID_FRAMING`     | A non-empty body carried no FS, GS, or RS framing bytes. A separator is never guessed.                                                                              |
 | `NCPDP_TELECOM_UNSUPPORTED_VERSION` | The version stamp is not one this package recognizes at the offset it read ([Conformance statement](./conformance.md), which gives the outcome for each direction). |

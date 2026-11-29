@@ -97,7 +97,9 @@ function serializeBody(segments: readonly TelecomSegment[]): string {
  */
 export function serializeTelecom(transaction: TelecomTransaction): string {
   if (transaction.transactions.length > 1) {
-    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.MULTI_TRANSACTION_EMIT);
+    throw new NcpdpTelecomBuildError(
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT,
+    );
   }
   const shared = transaction.transmissionSegments.length;
   const segments = transaction.segments;

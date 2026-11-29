@@ -78,7 +78,9 @@ export interface TelecomRequestInput {
 function buildHeader(input: TelecomHeaderInput): TelecomHeader {
   const transactionCode = input.transactionCode.trim();
   if (transactionCode === "") {
-    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.MISSING_TRANSACTION_CODE);
+    throw new NcpdpTelecomBuildError(
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE,
+    );
   }
 
   const header: TelecomHeader = {
@@ -96,10 +98,16 @@ function buildHeader(input: TelecomHeaderInput): TelecomHeader {
   for (const [name, width] of HEADER_WIDTHS) {
     const value = header[name];
     if (hasControlChar(value)) {
-      throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.EMBEDDED_CONTROL_CHARACTER, name);
+      throw new NcpdpTelecomBuildError(
+        TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER,
+        name,
+      );
     }
     if (value.length > width) {
-      throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.FIELD_TOO_LONG, name);
+      throw new NcpdpTelecomBuildError(
+        TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_FIELD_TOO_LONG,
+        name,
+      );
     }
   }
 
@@ -108,10 +116,12 @@ function buildHeader(input: TelecomHeaderInput): TelecomHeader {
 
 function buildField(input: TelecomFieldInput): TelecomField {
   if (input.id.length !== 2) {
-    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.INVALID_FIELD_ID);
+    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_FIELD_ID);
   }
   if (hasControlChar(input.id) || hasControlChar(input.value)) {
-    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.EMBEDDED_CONTROL_CHARACTER);
+    throw new NcpdpTelecomBuildError(
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER,
+    );
   }
   const name = FIELD_NAMES.get(input.id);
   const field: { id: string; value: string; name?: string; byteOffset: number } = {
@@ -125,16 +135,18 @@ function buildField(input: TelecomFieldInput): TelecomField {
 
 function buildSegment(input: TelecomSegmentInput): TelecomSegment {
   if (input.segmentId.trim() === "") {
-    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.MISSING_SEGMENT_ID);
+    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID);
   }
   if (hasControlChar(input.segmentId)) {
-    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.EMBEDDED_CONTROL_CHARACTER);
+    throw new NcpdpTelecomBuildError(
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER,
+    );
   }
   // The same 2-character bound the parser enforces on the read side. Without it
   // a builder-made transaction could carry an unbounded `segmentId`, and the
   // model documents that field as bounded without saying "only when parsed".
   if (input.segmentId.length !== SEGMENT_ID_LENGTH) {
-    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.INVALID_SEGMENT_ID);
+    throw new NcpdpTelecomBuildError(TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID);
   }
   const fields = Object.freeze(input.fields.map(buildField));
   const name = SEGMENT_NAMES.get(input.segmentId);

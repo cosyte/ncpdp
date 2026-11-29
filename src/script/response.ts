@@ -86,7 +86,7 @@ function assign<T, K extends keyof T>(target: Mutable<T>, key: K, value: T[K] | 
 /**
  * Extract a {@link ResponseBody} from its `<Status>` / `<Error>` / `<Verify>`
  * element. Lenient: a missing `<Code>` is surfaced as a
- * {@link "../common/warnings".SCRIPT_WARNING_CODES.MISSING_REQUIRED_ELEMENT}
+ * {@link "../common/warnings".SCRIPT_WARNING_CODES.NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT}
  * warning rather than a throw, and the body is still returned so the disposition
  * is never lost.
  *
@@ -116,7 +116,10 @@ export function extractResponse(
 
   if (fields.code === undefined) {
     warnings.push(
-      scriptWarning(SCRIPT_WARNING_CODES.MISSING_REQUIRED_ELEMENT, scriptPosition(path)),
+      scriptWarning(
+        SCRIPT_WARNING_CODES.NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT,
+        scriptPosition(path),
+      ),
     );
   }
 

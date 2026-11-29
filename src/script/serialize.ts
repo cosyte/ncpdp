@@ -341,7 +341,9 @@ function bodyNode(body: ScriptBody): XmlNode {
       // placeholder tag this used to emit is gone deliberately: a placeholder is
       // what made two different unrecognized transactions emit as the same
       // bytes, and stabilising that collision was the defect, not the remedy.
-      throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION);
+      throw new NcpdpScriptBuildError(
+        SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION,
+      );
   }
 }
 
@@ -381,7 +383,7 @@ function headerNode(header: ScriptHeader): XmlNode | undefined {
  * @param message - A parsed message from {@link "./parse".parseScript}.
  * @returns The canonical SCRIPT XML string.
  * @throws {NcpdpScriptBuildError} with
- *   {@link "../common/errors".SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION} when the
+ *   {@link "../common/errors".SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION} when the
  *   body is a transaction this library does not model. No string is returned.
  *
  * @example

@@ -94,7 +94,7 @@ describe("NcpdpScriptParseError", () => {
   });
 
   it("carries no snippet of the offending input on any own property", () => {
-    const err = new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NOT_XML, {
+    const err = new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML, {
       position: scriptPosition("/"),
     });
     expect(Object.keys(err).sort()).toEqual(["code", "name", "position"]);
@@ -102,9 +102,9 @@ describe("NcpdpScriptParseError", () => {
   });
 
   it("carries a stable code and is an Error", () => {
-    const err = new NcpdpScriptParseError(SCRIPT_FATAL_CODES.EMPTY_INPUT);
+    const err = new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_EMPTY_INPUT);
     expect(err).toBeInstanceOf(Error);
-    expect(err.code).toBe(SCRIPT_FATAL_CODES.EMPTY_INPUT);
+    expect(err.code).toBe(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_EMPTY_INPUT);
     expect(err.name).toBe("NcpdpScriptParseError");
   });
 });

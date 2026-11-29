@@ -102,7 +102,9 @@ describe("segments before the first Group Separator (request)", () => {
 
     expect(t.transactions).toHaveLength(1);
     expect(t.decodedTransactionCount).toBe(1);
-    expect(codes(t.warnings)).not.toContain(TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH);
+    expect(codes(t.warnings)).not.toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
+    );
     expect(t.warnings).toHaveLength(0);
   });
 
@@ -187,7 +189,9 @@ describe("segments before the first Group Separator (request)", () => {
     expect(t.decodedTransactionCount).toBe(0);
     expect(ids(t.transmissionSegments)).toEqual(["04", "01"]);
     expect(ids(t.segments)).toEqual(["04", "01"]);
-    expect(codes(t.warnings)).toEqual([TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH]);
+    expect(codes(t.warnings)).toEqual([
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
+    ]);
     expect(claim(t)).toBeUndefined();
   });
 
@@ -199,8 +203,8 @@ describe("segments before the first Group Separator (request)", () => {
     expect(t.transactions).toHaveLength(1);
     expect(t.transactions[0]?.warnings).toHaveLength(0);
     expect(codes(t.warnings)).toEqual([
-      TELECOM_WARNING_CODES.MALFORMED_FIELD,
-      TELECOM_WARNING_CODES.MISSING_SEGMENT_ID,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_FIELD,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MISSING_SEGMENT_ID,
     ]);
   });
 });
@@ -243,7 +247,9 @@ describe("a first transaction written without its Group Separator", () => {
     expect(t.transactionCount).toBe("2");
     expect(t.decodedTransactionCount).toBe(1);
     expect(t.transactions).toHaveLength(1);
-    expect(codes(t.warnings)).toEqual([TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH]);
+    expect(codes(t.warnings)).toEqual([
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
+    ]);
   });
 
   it("keeps the first group verbatim on transmissionSegments and drops no segment", () => {

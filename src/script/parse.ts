@@ -73,7 +73,7 @@ export interface ParseScriptOptions {
 export function parseScript(raw: string, options: ParseScriptOptions = {}): ScriptMessage {
   const root = loadScriptXml(raw);
   if (root.name !== "Message") {
-    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NO_MESSAGE_ROOT, {
+    throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NO_MESSAGE_ROOT, {
       position: scriptPosition("/"),
     });
   }
@@ -260,13 +260,17 @@ function classifyAndCheckVersion(root: XmlElement, warnings: NcpdpScriptWarning[
     case "known":
       return;
     case "absent":
-      warnings.push(scriptWarning(SCRIPT_WARNING_CODES.VERSION_ABSENT, pos));
+      warnings.push(scriptWarning(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT, pos));
       return;
     case "tolerated":
-      warnings.push(scriptWarning(SCRIPT_WARNING_CODES.UNSUPPORTED_VERSION_TOLERATED, pos));
+      warnings.push(
+        scriptWarning(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED, pos),
+      );
       return;
     case "unsupported":
-      throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.UNSUPPORTED_VERSION, { position: pos });
+      throw new NcpdpScriptParseError(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION, {
+        position: pos,
+      });
   }
 }
 
@@ -292,7 +296,7 @@ function extractBody(root: XmlElement, warnings: NcpdpScriptWarning[]): ScriptBo
   const transaction = detectTransactionName(bodyEl);
   warnings.push(
     scriptWarning(
-      SCRIPT_WARNING_CODES.UNSUPPORTED_TRANSACTION,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION,
       // The path stops at the body. Descending one more step would put a
       // sender-chosen element name into `position.path`, which is the same leak
       // as putting it in the message, one field along.
@@ -305,7 +309,7 @@ function extractBody(root: XmlElement, warnings: NcpdpScriptWarning[]): ScriptBo
 /**
  * Response transaction names, in **fail-safe precedence order**: `Error` first,
  * so that a co-present `Status` can never mask a failure (see
- * {@link "../common/warnings".SCRIPT_WARNING_CODES.RESPONSE_AMBIGUOUS_DISPOSITION}).
+ * {@link "../common/warnings".SCRIPT_WARNING_CODES.NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION}).
  */
 const RESPONSE_KINDS: readonly ResponseKind[] = ["Error", "Status", "Verify"];
 
@@ -326,7 +330,10 @@ function extractResponseBody(
 
   if (present.length > 1) {
     warnings.push(
-      scriptWarning(SCRIPT_WARNING_CODES.RESPONSE_AMBIGUOUS_DISPOSITION, scriptPosition(bodyPath)),
+      scriptWarning(
+        SCRIPT_WARNING_CODES.NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION,
+        scriptPosition(bodyPath),
+      ),
     );
   }
 

@@ -440,7 +440,7 @@ export function decodeTransmission(
  * warning sink, so a malformed transaction cannot cost the transmission the
  * transactions that decoded around it. No maximum is enforced: this reader has
  * no citable authority for one, so it reports what it decoded and never refuses
- * a count (see {@link "./warnings".TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH}).
+ * a count (see {@link "./warnings".TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH}).
  *
  * @param body - The raw message body (the portion after the fixed header).
  * @param base - The absolute offset of `body[0]` in the raw message.
@@ -561,7 +561,10 @@ function decodeSegment(
     const first = fields[0];
     if (first === undefined || first.id !== "AM") {
       warnings.push(
-        telecomWarning(TELECOM_WARNING_CODES.MISSING_SEGMENT_ID, telecomPosition(offset)),
+        telecomWarning(
+          TELECOM_WARNING_CODES.NCPDP_TELECOM_MISSING_SEGMENT_ID,
+          telecomPosition(offset),
+        ),
       );
     } else {
       // The AM field is present but its value is not a Segment Identification
@@ -571,7 +574,10 @@ function decodeSegment(
       // as the AM field, verbatim: nothing is dropped, and nothing unbounded is
       // promoted onto `segmentId`, which downstream packages read as a locus.
       warnings.push(
-        telecomWarning(TELECOM_WARNING_CODES.MALFORMED_SEGMENT_ID, telecomPosition(offset, "AM")),
+        telecomWarning(
+          TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_SEGMENT_ID,
+          telecomPosition(offset, "AM"),
+        ),
       );
     }
   }
@@ -579,7 +585,10 @@ function decodeSegment(
   const name = SEGMENT_NAMES.get(segmentId);
   if (segmentId !== "" && name === undefined) {
     warnings.push(
-      telecomWarning(TELECOM_WARNING_CODES.UNKNOWN_SEGMENT, telecomPosition(offset, "AM")),
+      telecomWarning(
+        TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
+        telecomPosition(offset, "AM"),
+      ),
     );
   }
 
@@ -608,7 +617,10 @@ function decodeField(
   const byteOffset = base + start;
   if (end - start < 2) {
     warnings.push(
-      telecomWarning(TELECOM_WARNING_CODES.MALFORMED_FIELD, telecomPosition(byteOffset)),
+      telecomWarning(
+        TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_FIELD,
+        telecomPosition(byteOffset),
+      ),
     );
     return Object.freeze({ id: "", value: text.slice(start, end), byteOffset });
   }

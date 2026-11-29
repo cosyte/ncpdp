@@ -268,7 +268,7 @@ export class ScriptMessage {
    *
    * @returns The canonical SCRIPT XML string.
    * @throws {NcpdpScriptBuildError} with
-   *   {@link "../common/errors".SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION} when
+   *   {@link "../common/errors".SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION} when
    *   `body.kind` is `"unsupported"`. No string is returned.
    *
    * @example

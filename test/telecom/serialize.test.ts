@@ -118,7 +118,7 @@ describe("Telecom builder: refuses invalid-by-construction transactions", () => 
   it("refuses a request with no transaction code", () => {
     expectBuildError(
       () => buildTelecomRequest({ header: { transactionCode: " " }, segments: [] }),
-      TELECOM_BUILD_CODES.MISSING_TRANSACTION_CODE,
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE,
     );
   });
 
@@ -129,7 +129,7 @@ describe("Telecom builder: refuses invalid-by-construction transactions", () => 
           header: { transactionCode: "B1" },
           segments: [{ segmentId: "", fields: [] }],
         }),
-      TELECOM_BUILD_CODES.MISSING_SEGMENT_ID,
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID,
     );
   });
 
@@ -146,7 +146,7 @@ describe("Telecom builder: refuses invalid-by-construction transactions", () => 
             header: { transactionCode: "B1" },
             segments: [{ segmentId, fields: [{ id: "D2", value: "RX0000001" }] }],
           }),
-        TELECOM_BUILD_CODES.INVALID_SEGMENT_ID,
+        TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID,
       );
     }
   });
@@ -158,7 +158,7 @@ describe("Telecom builder: refuses invalid-by-construction transactions", () => 
           header: { transactionCode: "B1" },
           segments: [{ segmentId: "07", fields: [{ id: "D", value: "x" }] }],
         }),
-      TELECOM_BUILD_CODES.INVALID_FIELD_ID,
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_FIELD_ID,
     );
   });
 
@@ -169,7 +169,7 @@ describe("Telecom builder: refuses invalid-by-construction transactions", () => 
           header: { transactionCode: "B1" },
           segments: [{ segmentId: "07", fields: [{ id: "D2", value: `RX${FS}1` }] }],
         }),
-      TELECOM_BUILD_CODES.EMBEDDED_CONTROL_CHARACTER,
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER,
     );
   });
 
@@ -180,7 +180,7 @@ describe("Telecom builder: refuses invalid-by-construction transactions", () => 
           header: { transactionCode: "B1", binNumber: "12345678" },
           segments: [{ segmentId: "07", fields: [{ id: "D2", value: "RX1" }] }],
         }),
-      TELECOM_BUILD_CODES.FIELD_TOO_LONG,
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_FIELD_TOO_LONG,
     );
   });
 
@@ -191,7 +191,7 @@ describe("Telecom builder: refuses invalid-by-construction transactions", () => 
           header: { transactionCode: "B1" },
           segments: [{ segmentId: `0${RS}7`, fields: [] }],
         }),
-      TELECOM_BUILD_CODES.EMBEDDED_CONTROL_CHARACTER,
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER,
     );
   });
 });
@@ -209,7 +209,7 @@ describe("Telecom builder: header refusals and unnamed fields", () => {
     }
     expect(caught).toBeInstanceOf(NcpdpTelecomBuildError);
     expect((caught as NcpdpTelecomBuildError).code).toBe(
-      TELECOM_BUILD_CODES.EMBEDDED_CONTROL_CHARACTER,
+      TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER,
     );
     expect((caught as NcpdpTelecomBuildError).headerField).toBe("binNumber");
   });

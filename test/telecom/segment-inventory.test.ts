@@ -534,7 +534,9 @@ describe("an unnamed segment is preserved verbatim and warned, never dropped", (
         ["ZB", "SYNTHVALUE2"],
         ["ZA", "SYNTHVALUE3"],
       ]);
-      expect(t.warnings.map((w) => w.code)).toEqual([TELECOM_WARNING_CODES.UNKNOWN_SEGMENT]);
+      expect(t.warnings.map((w) => w.code)).toEqual([
+        TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
+      ]);
       // Nothing was dropped or reordered, so the transmission still round-trips byte
       // for byte: the strongest available statement of "verbatim, in wire order".
       // The canonical form writes a lone transaction with no transmission-level
@@ -563,7 +565,9 @@ describe("an absent or malformed segment id consults no absence record", () => {
       ["D2", "RX0000010"],
       ["ZZ", "SYNTHTAIL"],
     ]);
-    expect(t.warnings.map((w) => w.code)).toEqual([TELECOM_WARNING_CODES.MISSING_SEGMENT_ID]);
+    expect(t.warnings.map((w) => w.code)).toEqual([
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MISSING_SEGMENT_ID,
+    ]);
     expect(serializeTelecom(t)).toBe(raw);
   });
 
@@ -575,8 +579,8 @@ describe("an absent or malformed segment id consults no absence record", () => {
     expect(t.segments[0]?.fields.map((f) => [f.id, f.value])).toEqual([["AM", "07D2RX0000011"]]);
     expect(t.segments[1]?.fields.map((f) => [f.id, f.value])).toEqual([["AM", "0"]]);
     expect(t.warnings.map((w) => w.code)).toEqual([
-      TELECOM_WARNING_CODES.MALFORMED_SEGMENT_ID,
-      TELECOM_WARNING_CODES.MALFORMED_SEGMENT_ID,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_SEGMENT_ID,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_SEGMENT_ID,
     ]);
     expect(serializeTelecom(t)).toBe(raw);
   });
@@ -591,8 +595,12 @@ describe("an absent or malformed segment id consults no absence record", () => {
     const warnings: NcpdpTelecomWarning[] = [];
     const segs = tokenizeBody(`AM${FS}D7SYNTH`, 56, warnings);
     expect(segs[0]?.fields.map((f) => f.value)).toEqual(["", "SYNTH"]);
-    expect(warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.MALFORMED_SEGMENT_ID);
-    expect(warnings.map((w) => w.code)).not.toContain(TELECOM_WARNING_CODES.UNKNOWN_SEGMENT);
+    expect(warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_SEGMENT_ID,
+    );
+    expect(warnings.map((w) => w.code)).not.toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
+    );
   });
 });
 

@@ -78,9 +78,11 @@ describe("structured SIG decode", () => {
     expect(sig.maximumDoseRestriction.provenance).toBe("absent");
 
     // The lossy decode is flagged once; no ambiguity here.
-    expect(codes).toContain(SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY);
-    expect(codes).not.toContain(SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE);
-    expect(codes.filter((c) => c === SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY)).toHaveLength(1);
+    expect(codes).toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY);
+    expect(codes).not.toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE);
+    expect(
+      codes.filter((c) => c === SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY),
+    ).toHaveLength(1);
   });
 
   it("never emits a confident dose from an ambiguous structured SIG", () => {
@@ -93,7 +95,7 @@ describe("structured SIG decode", () => {
     expect(sig.dose.provenance).toBe("absent");
     expect(sig.dose.text).toBeUndefined();
     expect(sig.dose.code).toBeUndefined();
-    expect(codes).toContain(SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE);
+    expect(codes).toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE);
 
     // Other unambiguous components still decode.
     expect(sig.route.provenance).toBe("coded");
@@ -132,8 +134,8 @@ describe("structured SIG decode", () => {
     for (const field of ALL_FIELDS) {
       expect((sig[field] as SigField).provenance).toBe("absent");
     }
-    expect(codes).not.toContain(SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY);
-    expect(codes).not.toContain(SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE);
+    expect(codes).not.toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY);
+    expect(codes).not.toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE);
   });
 
   it("every structured field is always tagged coded | derived | absent", () => {
@@ -159,7 +161,7 @@ describe("structured SIG decode", () => {
     expect(sig).toBeDefined();
     expect(sig?.hasStructuredData).toBe(false);
     expect(sig?.sigText).toBe("Take 1 capsule by mouth three times daily for 10 days.");
-    expect(codes).not.toContain(SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY);
+    expect(codes).not.toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY);
   });
 
   it("leaves sig undefined when the medication carries no <Sig>", () => {
@@ -187,10 +189,14 @@ describe("structured SIG decode", () => {
     for (const field of ALL_FIELDS) {
       expect(sig, `${String(field)} is no longer on StructuredSig`).toHaveProperty(String(field));
     }
-    expect(Object.keys(SCRIPT_WARNING_CODES)).toContain("SIG_STRUCTURED_LOSSY");
-    expect(Object.keys(SCRIPT_WARNING_CODES)).toContain("SIG_AMBIGUOUS_DOSE");
-    expect(SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY).toBe("NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY");
-    expect(SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE).toBe("NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE");
+    expect(Object.keys(SCRIPT_WARNING_CODES)).toContain("NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY");
+    expect(Object.keys(SCRIPT_WARNING_CODES)).toContain("NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE");
+    expect(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY).toBe(
+      "NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY",
+    );
+    expect(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE).toBe(
+      "NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE",
+    );
 
     // The provenance union is still exported: this line is the assertion, and
     // it fails at compile time if the type goes away.

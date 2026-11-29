@@ -1,3 +1,4 @@
+import { withShortKeys } from "./registry.js";
 import type { ScriptPosition } from "./position.js";
 import { SCRIPT_WARNING_MESSAGES, type ScriptWarningCode } from "./warnings.js";
 
@@ -7,22 +8,28 @@ import { SCRIPT_WARNING_MESSAGES, type ScriptWarningCode } from "./warnings.js";
  * SCRIPT message at all. Everything recoverable is a warning instead (see
  * {@link "./warnings".SCRIPT_WARNING_CODES}).
  *
+ * Each key equals its code. The short keys of earlier releases still read the same code,
+ * deprecated, until the next minor release.
+ *
  * @example
  * ```ts
  * import { SCRIPT_FATAL_CODES } from "@cosyte/ncpdp/common";
- * SCRIPT_FATAL_CODES.NOT_XML; // "NCPDP_SCRIPT_NOT_XML"
+ * SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML; // "NCPDP_SCRIPT_NOT_XML"
  * ```
  */
-export const SCRIPT_FATAL_CODES = {
-  /** Input is empty or whitespace-only. */
-  EMPTY_INPUT: "EMPTY_INPUT",
-  /** Input is not well-formed XML, or carries a forbidden DOCTYPE/ENTITY. */
-  NOT_XML: "NCPDP_SCRIPT_NOT_XML",
-  /** Well-formed XML, but the root element is not a SCRIPT `<Message>`. */
-  NO_MESSAGE_ROOT: "NCPDP_SCRIPT_NO_MESSAGE_ROOT",
-  /** The declared SCRIPT version predates the XML SCRIPT era and is unsupported. */
-  UNSUPPORTED_VERSION: "NCPDP_SCRIPT_UNSUPPORTED_VERSION",
-} as const;
+export const SCRIPT_FATAL_CODES = withShortKeys(
+  {
+    /** Input is empty or whitespace-only. */
+    NCPDP_SCRIPT_EMPTY_INPUT: "NCPDP_SCRIPT_EMPTY_INPUT",
+    /** Input is not well-formed XML, or carries a forbidden DOCTYPE/ENTITY. */
+    NCPDP_SCRIPT_NOT_XML: "NCPDP_SCRIPT_NOT_XML",
+    /** Well-formed XML, but the root element is not a SCRIPT `<Message>`. */
+    NCPDP_SCRIPT_NO_MESSAGE_ROOT: "NCPDP_SCRIPT_NO_MESSAGE_ROOT",
+    /** The declared SCRIPT version predates the XML SCRIPT era and is unsupported. */
+    NCPDP_SCRIPT_UNSUPPORTED_VERSION: "NCPDP_SCRIPT_UNSUPPORTED_VERSION",
+  } as const,
+  "NCPDP_SCRIPT_",
+);
 
 /** Union of the SCRIPT fatal error code string literals. */
 export type ScriptFatalCode = (typeof SCRIPT_FATAL_CODES)[keyof typeof SCRIPT_FATAL_CODES];
@@ -34,15 +41,15 @@ export type ScriptFatalCode = (typeof SCRIPT_FATAL_CODES)[keyof typeof SCRIPT_FA
  * @example
  * ```ts
  * import { SCRIPT_FATAL_CODES, SCRIPT_FATAL_MESSAGES } from "@cosyte/ncpdp/common";
- * SCRIPT_FATAL_MESSAGES[SCRIPT_FATAL_CODES.EMPTY_INPUT]; // "SCRIPT input is empty."
+ * SCRIPT_FATAL_MESSAGES[SCRIPT_FATAL_CODES.NCPDP_SCRIPT_EMPTY_INPUT]; // "SCRIPT input is empty."
  * ```
  */
 export const SCRIPT_FATAL_MESSAGES: Readonly<Record<ScriptFatalCode, string>> = Object.freeze({
-  [SCRIPT_FATAL_CODES.EMPTY_INPUT]: "SCRIPT input is empty.",
-  [SCRIPT_FATAL_CODES.NOT_XML]:
+  [SCRIPT_FATAL_CODES.NCPDP_SCRIPT_EMPTY_INPUT]: "SCRIPT input is empty.",
+  [SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML]:
     "SCRIPT input is not usable XML: it is not well-formed, carries no element, or carries a DOCTYPE/ENTITY declaration, which is refused.",
-  [SCRIPT_FATAL_CODES.NO_MESSAGE_ROOT]: "SCRIPT root element is not <Message>.",
-  [SCRIPT_FATAL_CODES.UNSUPPORTED_VERSION]:
+  [SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NO_MESSAGE_ROOT]: "SCRIPT root element is not <Message>.",
+  [SCRIPT_FATAL_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION]:
     "SCRIPT version predates the XML SCRIPT standard and is unsupported.",
 });
 
@@ -110,26 +117,32 @@ export class NcpdpScriptParseError extends Error {
  * the unmodeled-transaction case, XML that looks correct and is not. Distinct
  * from the parser's {@link SCRIPT_FATAL_CODES}.
  *
+ * Each key equals its code. The short keys of earlier releases still read the same code,
+ * deprecated, until the next minor release.
+ *
  * @example
  * ```ts
  * import { SCRIPT_BUILD_CODES } from "@cosyte/ncpdp/common";
- * SCRIPT_BUILD_CODES.MISSING_RESPONSE_CODE; // "NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"
+ * SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE; // "NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE"
  * ```
  */
-export const SCRIPT_BUILD_CODES = {
-  /** A `<Status>`/`<Error>`/`<Verify>` response was built without a `<Code>`. */
-  MISSING_RESPONSE_CODE: "NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE",
-  /** A NewRx was built with no prescribed medication (a drug description is required). */
-  MISSING_MEDICATION: "NCPDP_SCRIPT_BUILD_MISSING_MEDICATION",
-  /** A supplied value carries a character that is illegal in XML 1.0 text. */
-  INVALID_CHARACTER: "NCPDP_SCRIPT_BUILD_INVALID_CHARACTER",
-  /**
-   * Serializing was asked for a transaction this library does not model (an
-   * `unsupported` body). Nothing under such a transaction is modeled, so the
-   * only document emit could write is one with the transaction body deleted.
-   */
-  UNSUPPORTED_TRANSACTION: "NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION",
-} as const;
+export const SCRIPT_BUILD_CODES = withShortKeys(
+  {
+    /** A `<Status>`/`<Error>`/`<Verify>` response was built without a `<Code>`. */
+    NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE: "NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE",
+    /** A NewRx was built with no prescribed medication (a drug description is required). */
+    NCPDP_SCRIPT_BUILD_MISSING_MEDICATION: "NCPDP_SCRIPT_BUILD_MISSING_MEDICATION",
+    /** A supplied value carries a character that is illegal in XML 1.0 text. */
+    NCPDP_SCRIPT_BUILD_INVALID_CHARACTER: "NCPDP_SCRIPT_BUILD_INVALID_CHARACTER",
+    /**
+     * Serializing was asked for a transaction this library does not model (an
+     * `unsupported` body). Nothing under such a transaction is modeled, so the
+     * only document emit could write is one with the transaction body deleted.
+     */
+    NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION: "NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION",
+  } as const,
+  "NCPDP_SCRIPT_BUILD_",
+);
 
 /** Union of the SCRIPT builder error code string literals. */
 export type ScriptBuildCode = (typeof SCRIPT_BUILD_CODES)[keyof typeof SCRIPT_BUILD_CODES];
@@ -142,16 +155,17 @@ export type ScriptBuildCode = (typeof SCRIPT_BUILD_CODES)[keyof typeof SCRIPT_BU
  * @example
  * ```ts
  * import { SCRIPT_BUILD_CODES, SCRIPT_BUILD_MESSAGES } from "@cosyte/ncpdp/common";
- * SCRIPT_BUILD_MESSAGES[SCRIPT_BUILD_CODES.MISSING_MEDICATION];
+ * SCRIPT_BUILD_MESSAGES[SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_MEDICATION];
  * ```
  */
 export const SCRIPT_BUILD_MESSAGES: Readonly<Record<ScriptBuildCode, string>> = Object.freeze({
-  [SCRIPT_BUILD_CODES.MISSING_RESPONSE_CODE]: "A SCRIPT response requires a <Code>.",
-  [SCRIPT_BUILD_CODES.MISSING_MEDICATION]:
+  [SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE]:
+    "A SCRIPT response requires a <Code>.",
+  [SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_MEDICATION]:
     "A NewRx requires a prescribed medication with a drug description.",
-  [SCRIPT_BUILD_CODES.INVALID_CHARACTER]:
+  [SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_INVALID_CHARACTER]:
     "A supplied value carries a character that is illegal in XML 1.0 text.",
-  [SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION]:
+  [SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION]:
     "A SCRIPT transaction this library does not model cannot be emitted: emitting it would drop every element it carried.",
 });
 

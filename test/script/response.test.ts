@@ -79,7 +79,7 @@ describe("parseScript: response fail-safe behavior", () => {
     expect(error(msg)?.code).toBe("900");
 
     expect(msg.warnings.map((w) => w.code)).toContain(
-      SCRIPT_WARNING_CODES.RESPONSE_AMBIGUOUS_DISPOSITION,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION,
     );
   });
 
@@ -92,7 +92,7 @@ describe("parseScript: response fail-safe behavior", () => {
     expect(status(msg)?.description).toBe("Acknowledged without a status code.");
 
     expect(msg.warnings.map((w) => w.code)).toContain(
-      SCRIPT_WARNING_CODES.MISSING_REQUIRED_ELEMENT,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT,
     );
   });
 

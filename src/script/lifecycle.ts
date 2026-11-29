@@ -331,14 +331,20 @@ function detectOutcome(
   const first = present[0];
   if (first === undefined) {
     warnings.push(
-      scriptWarning(SCRIPT_WARNING_CODES.LIFECYCLE_OUTCOME_UNRECOGNIZED, scriptPosition(path)),
+      scriptWarning(
+        SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED,
+        scriptPosition(path),
+      ),
     );
     return { outcome: "unknown", outcomeEl: undefined };
   }
 
   if (present.length > 1) {
     warnings.push(
-      scriptWarning(SCRIPT_WARNING_CODES.LIFECYCLE_AMBIGUOUS_OUTCOME, scriptPosition(path)),
+      scriptWarning(
+        SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME,
+        scriptPosition(path),
+      ),
     );
   }
 

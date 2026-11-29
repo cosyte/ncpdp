@@ -207,7 +207,7 @@ export function collectCompoundWarnings(
   if (declared !== actual) {
     warnings.push(
       telecomWarning(
-        TELECOM_WARNING_CODES.COMPOUND_COUNT_MISMATCH,
+        TELECOM_WARNING_CODES.NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH,
         telecomPosition(seg.byteOffset, F_COMPONENT_COUNT),
       ),
     );

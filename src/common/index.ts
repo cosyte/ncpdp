@@ -38,3 +38,4 @@ export {
   codedValue,
 } from "./code-system.js";
 export { deepFreeze } from "./freeze.js";
+export type { DeprecatedShortKeys } from "./registry.js";

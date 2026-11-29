@@ -189,7 +189,7 @@ describe("SCRIPT conformance (archetype invariants)", () => {
   it("fatal-code surface is stable", () => {
     expect(sortedCodeSet(SCRIPT_FATAL_CODES)).toMatchInlineSnapshot(`
       [
-        "EMPTY_INPUT",
+        "NCPDP_SCRIPT_EMPTY_INPUT",
         "NCPDP_SCRIPT_NOT_XML",
         "NCPDP_SCRIPT_NO_MESSAGE_ROOT",
         "NCPDP_SCRIPT_UNSUPPORTED_VERSION",

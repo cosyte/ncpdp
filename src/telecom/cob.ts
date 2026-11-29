@@ -250,7 +250,7 @@ function checkCobCount(
   if (declared !== actual) {
     warnings.push(
       telecomWarning(
-        TELECOM_WARNING_CODES.COB_COUNT_MISMATCH,
+        TELECOM_WARNING_CODES.NCPDP_TELECOM_COB_COUNT_MISMATCH,
         telecomPosition(seg.byteOffset, countFieldId),
       ),
     );
