@@ -1,7 +1,7 @@
 /**
  * Error taxonomy for the `@cosyte/ncpdp` profile subsystem.
  *
- * `NcpdpProfileError` is thrown by `defineProfile()` when a profile definition
+ * `NcpdpProfileError` is thrown by `defineNcpdpProfile()` when a profile definition
  * is structurally invalid: a bad/missing name, an unknown option key, a bad
  * `standard`, or a quirk that breaks the fixture rule or the quirk shape (missing `fixture`,
  * unknown `effect`, an `expectedWarnings` code outside the combined registry).
@@ -11,7 +11,7 @@
 
 /**
  * The stable code every {@link NcpdpProfileError} carries, in a frozen registry whose keys equal
- * their values. A profile definition that `defineProfile()` refuses is the one case today, so the
+ * their values. A profile definition that `defineNcpdpProfile()` refuses is the one case today, so the
  * set holds one code; it may grow, so branch on `code` with a default.
  *
  * @example
@@ -28,15 +28,15 @@ export const PROFILE_ERROR_CODES = Object.freeze({
 export type NcpdpProfileErrorCode = (typeof PROFILE_ERROR_CODES)[keyof typeof PROFILE_ERROR_CODES];
 
 /**
- * Thrown by `defineProfile()` and profile-validation code when a profile
+ * Thrown by `defineNcpdpProfile()` and profile-validation code when a profile
  * definition is structurally invalid. Carries the offending profile name (when
  * known) so consumers can pinpoint which definition failed.
  *
  * @example
  * ```ts
- * import { defineProfile, NcpdpProfileError } from "@cosyte/ncpdp/profiles";
+ * import { defineNcpdpProfile, NcpdpProfileError } from "@cosyte/ncpdp/profiles";
  * try {
- *   defineProfile({ name: "" });
+ *   defineNcpdpProfile({ name: "" });
  * } catch (err) {
  *   if (err instanceof NcpdpProfileError) {
  *     err.code; // "NCPDP_PROFILE_INVALID"

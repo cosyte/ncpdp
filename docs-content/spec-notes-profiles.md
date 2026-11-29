@@ -19,7 +19,7 @@ paraphrased names.
 A profile is a **descriptive** bundle of trading-partner / companion-guide conventions. Profiles
 attach attribution and drive `partitionWarnings`. They do **not** change how a message parses.
 
-- **`defineProfile(spec)`**: validates the spec and returns a frozen `NcpdpProfile` with a structured
+- **`defineNcpdpProfile(spec)`**: validates the spec and returns a frozen `NcpdpProfile` with a structured
   `describe()`: the `relaxes` / `adds` / `requires` buckets (quirks in merged order), the `standards`
   the profile touches, and the sorted de-duplicated union of `expectedWarnings`. `extends` composes
   parents (lineage flattens + dedupes, quirks merge by id with the child winning on collision while
@@ -50,7 +50,7 @@ Every quirk MUST cite a committed `fixture` (a relative path under `test/fixture
 convention. This is enforced three independent ways:
 
 1. **Type**: `fixture` is a required field on `NcpdpProfileQuirk`.
-2. **Validation**: `defineProfile()` rejects a missing, absolute, or parent-escaping fixture path.
+2. **Validation**: `defineNcpdpProfile()` rejects a missing, absolute, or parent-escaping fixture path.
 3. **Demonstrator**: `builtins.test.ts` holds a per-quirk demonstrator keyed `${profile}/${quirk.id}`
    that loads the cited fixture, parses it on the right standard, and asserts the convention is
    **actually present**. A quirk with no demonstrator fails the suite, so a real-but-irrelevant fixture

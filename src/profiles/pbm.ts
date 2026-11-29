@@ -1,7 +1,7 @@
 /**
  * Built-in `pbm` profile: common PBM / pharmacy-claim-clearinghouse
  * conventions over the NCPDP Telecommunication standard (vD.0). Authored via
- * the public `defineProfile()` API; use via
+ * the public `defineNcpdpProfile()` API; use via
  * `parseTelecom(raw, { profile: profiles.pbm })`.
  *
  * Every quirk is grounded in a committed synthetic Telecom fixture under
@@ -14,7 +14,7 @@
  * alters the parse.
  */
 
-import { defineProfile } from "./define.js";
+import { defineNcpdpProfile } from "./define.js";
 
 /**
  * Built-in PBM / clearinghouse Telecom profile. See the file header for
@@ -28,7 +28,7 @@ import { defineProfile } from "./define.js";
  * const { unexpected } = partitionWarnings(tx.warnings, profiles.pbm);
  * ```
  */
-export const pbm = defineProfile({
+export const pbm = defineNcpdpProfile({
   name: "pbm",
   description:
     "PBM / clearinghouse Telecommunication (vD.0) claim conventions: Person Code, deeper reject-code taxonomy, response DUR/PPS",

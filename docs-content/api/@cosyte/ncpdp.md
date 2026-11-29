@@ -17,16 +17,16 @@ consumers lean.
 
 ### NcpdpProfileError
 
-Thrown by `defineProfile()` and profile-validation code when a profile
+Thrown by `defineNcpdpProfile()` and profile-validation code when a profile
 definition is structurally invalid. Carries the offending profile name (when
 known) so consumers can pinpoint which definition failed.
 
 #### Example
 
 ```ts
-import { defineProfile, NcpdpProfileError } from "@cosyte/ncpdp/profiles";
+import { defineNcpdpProfile, NcpdpProfileError } from "@cosyte/ncpdp/profiles";
 try {
-  defineProfile({ name: "" });
+  defineNcpdpProfile({ name: "" });
 } catch (err) {
   if (err instanceof NcpdpProfileError) {
     err.code; // "NCPDP_PROFILE_INVALID"
@@ -1148,7 +1148,7 @@ Written date, verbatim.
 
 ### NcpdpProfile
 
-A readonly, frozen profile produced by `defineProfile()`. Mirrors the
+A readonly, frozen profile produced by `defineNcpdpProfile()`. Mirrors the
 x12/hl7 shape (name / description / lineage) plus NCPDP's `standard`-tagged
 `quirks` axis and a structured `describe()`.
 
@@ -1323,14 +1323,14 @@ One-line human summary. NEVER contains PHI: describes structure only.
 
 ### NcpdpProfileSpec
 
-Input accepted by `defineProfile()`. Every field except `name` is optional;
+Input accepted by `defineNcpdpProfile()`. Every field except `name` is optional;
 `extends` composes parent profiles (lineage + quirks merge) the same way the
 x12/hl7 `extends` does.
 
 #### Example
 
 ```ts
-import { defineProfile, profiles, type NcpdpProfileSpec } from "@cosyte/ncpdp/profiles";
+import { defineNcpdpProfile, profiles, type NcpdpProfileSpec } from "@cosyte/ncpdp/profiles";
 const spec: NcpdpProfileSpec = {
   name: "my-regional-pbm",
   extends: profiles.pbm,
@@ -1345,7 +1345,7 @@ const spec: NcpdpProfileSpec = {
     },
   ],
 };
-const profile = defineProfile(spec);
+const profile = defineNcpdpProfile(spec);
 ```
 
 #### Properties
@@ -4096,6 +4096,36 @@ D0_HEADER_LENGTH; // 56: the fixed-width vD.0 request header
 
 ***
 
+### ~~defineProfile~~
+
+> `const` **defineProfile**: (`opts`) => [`NcpdpProfile`](#ncpdpprofile) = `defineNcpdpProfile`
+
+The earlier name of [defineNcpdpProfile](#definencpdpprofile), kept for one minor release so a caller can move
+at their own pace. It is the same function: a profile built through either name is identical.
+
+#### Parameters
+
+##### opts
+
+[`NcpdpProfileSpec`](#ncpdpprofilespec)
+
+#### Returns
+
+[`NcpdpProfile`](#ncpdpprofile)
+
+#### Deprecated
+
+Use [defineNcpdpProfile](#definencpdpprofile). This name is removed in the next minor release.
+
+#### Example
+
+```ts
+import { defineNcpdpProfile } from "@cosyte/ncpdp/profiles";
+const partner = defineNcpdpProfile({ name: "partner" });
+```
+
+***
+
 ### DUR\_REASON\_MEANINGS
 
 > `const` **DUR\_REASON\_MEANINGS**: `ReadonlyMap`\<`string`, `string`\>
@@ -4210,7 +4240,7 @@ KNOWN_SCRIPT_VERSIONS.includes("2023011"); // true
 > `const` **PROFILE\_ERROR\_CODES**: `Readonly`\<\{ `NCPDP_PROFILE_INVALID`: `"NCPDP_PROFILE_INVALID"`; \}\>
 
 The stable code every [NcpdpProfileError](#ncpdpprofileerror) carries, in a frozen registry whose keys equal
-their values. A profile definition that `defineProfile()` refuses is the one case today, so the
+their values. A profile definition that `defineNcpdpProfile()` refuses is the one case today, so the
 set holds one code; it may grow, so branch on `code` with a default.
 
 #### Example
@@ -5813,9 +5843,9 @@ Object.isFrozen(m.a); // true
 
 ***
 
-### defineProfile()
+### defineNcpdpProfile()
 
-> **defineProfile**(`opts`): [`NcpdpProfile`](#ncpdpprofile)
+> **defineNcpdpProfile**(`opts`): [`NcpdpProfile`](#ncpdpprofile)
 
 Build a readonly [NcpdpProfile](#ncpdpprofile) from a validated spec. Invalid input
 throws "./errors.js".NcpdpProfileError with an actionable message:
@@ -5840,8 +5870,8 @@ by id (child wins on collision, non-colliding parent quirks survive), and
 #### Example
 
 ```ts
-import { defineProfile } from "@cosyte/ncpdp/profiles";
-const pbm = defineProfile({
+import { defineNcpdpProfile } from "@cosyte/ncpdp/profiles";
+const pbm = defineNcpdpProfile({
   name: "pbm",
   description: "PBM / clearinghouse Telecom claim conventions",
   quirks: [

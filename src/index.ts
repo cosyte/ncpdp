@@ -236,6 +236,7 @@ export {
 // in a committed fixture that demonstrates it. Profiles are descriptive
 // (attribution + `partitionWarnings`); they never alter the parse.
 export {
+  defineNcpdpProfile,
   defineProfile,
   setDefaultProfile,
   getDefaultProfile,

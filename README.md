@@ -193,7 +193,7 @@ Six code entry points, plus `@cosyte/ncpdp/package.json` for tooling that reads 
 | `@cosyte/ncpdp/script`      | SCRIPT: `parseScript`, `newRx`, the response spine (`status` / `error` / `verify`), the lifecycle readers (`rxRenewalResponse` / `rxChangeResponse` / `cancelRxResponse`, `approvalOf`), `serializeScript`, `buildNewRx`, `buildScriptResponse` |
 | `@cosyte/ncpdp/telecom`     | Telecom: `parseTelecom`, `claim`, `adjudication`, `compound`, `cobOtherPayments`, `responseCob`, `requestDur`, `priorAuthorization`, `serializeTelecom`, `buildTelecomRequest`                                                                  |
 | `@cosyte/ncpdp/common`      | shared vocabulary: `ndcValue`, `decimalValue`, position helpers, and the warning and fatal code constants both formats share                                                                                                                    |
-| `@cosyte/ncpdp/profiles`    | `defineProfile`, `partitionWarnings`, and the built-in `profiles.surescripts` and `profiles.pbm`                                                                                                                                                |
+| `@cosyte/ncpdp/profiles`    | `defineNcpdpProfile`, `partitionWarnings`, and the built-in `profiles.surescripts` and `profiles.pbm`                                                                                                                                           |
 | `@cosyte/ncpdp/arbitraries` | `fast-check` generators for property tests: `scriptMessage`, `scriptHostileInput`, `telecomTransmission`, `telecomHostileInput`. It needs `fast-check`, an optional peer dependency, and the root does not load it                              |
 
 Signatures, return types, and per-field notes are on every public export as JSDoc, so an editor
@@ -310,7 +310,7 @@ once and only once, in the [conformance statement](https://github.com/cosyte/ncp
 deliberately not restated here, because a second copy is a copy that goes stale.
 
 **Vendor quirks.** Trading-partner and companion-guide differences are handled through the profile
-system: `defineProfile()` plus the built-in `profiles.surescripts` for SCRIPT and `profiles.pbm` for
+system: `defineNcpdpProfile()` plus the built-in `profiles.surescripts` for SCRIPT and `profiles.pbm` for
 Telecom, both authored through that same public API and grounded in real tolerance fixtures rather
 than in a guess. Attach one with
 `parseScript(xml, { profile })` or `parseTelecom(raw, { profile })`. Profiles are **descriptive**:

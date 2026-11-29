@@ -101,9 +101,9 @@ in full.
 
 **Profiles** (`NcpdpProfileError`, from `PROFILE_ERROR_CODES`):
 
-| Code                    | Refused because                                                                                 |
-| ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `NCPDP_PROFILE_INVALID` | `defineProfile()` was given a definition it cannot accept; the message says which part and why. |
+| Code                    | Refused because                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| `NCPDP_PROFILE_INVALID` | `defineNcpdpProfile()` was given a definition it cannot accept; the message says which part and why. |
 
 Reference: the registries are in the [API reference](./api/@cosyte/ncpdp.md#script_warning_codes).
 
