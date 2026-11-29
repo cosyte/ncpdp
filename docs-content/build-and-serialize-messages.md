@@ -75,13 +75,17 @@ const wire = serializeTelecom(
 wire.slice(0, 6); // => "999999"
 wire.slice(6, 10); // => "D0B1"
 
-// Canonical form: parsing and serializing again gives the same bytes.
+// Faithful by default: a parsed message serializes to the bytes it was read from.
 serializeTelecom(parseTelecom(wire)) === wire; // => true
+// The canonical form of a builder's output is that same output.
+serializeTelecom(parseTelecom(wire), { normalize: true }) === wire; // => true
 ```
 
-The version defaults to `D0`. Emit reproduces the **modeled** content, not the original bytes of a
-parsed message: `serialize(parse(serialize(x)))` is byte-identical to `serialize(x)`, while padding,
-whitespace, and duplicate separators of an original are not kept.
+The version defaults to `D0`. A message a parser returned serializes to the text it was read from,
+padding, whitespace, and duplicate separators included. A copy of it, a model you rebuild with an
+edited field, or `{ normalize: true }` gives the canonical form instead: the **modeled** content,
+with `serialize(parse(serialize(x, n)), n)` byte-identical to `serialize(x, n)` for
+`n = { normalize: true }`.
 
 ## Handle a refusal
 
@@ -112,24 +116,24 @@ try {
 code; // => "NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER"
 ```
 
-The SCRIPT serializer also refuses one model: a message whose body is a transaction this library
-does not model (`body.kind === "unsupported"`). Nothing under it is modeled, so the only document it
-could write is one with the body deleted. Branch on `body.kind` first and relay the original bytes:
+The SCRIPT serializer also refuses one model in canonical form: a message whose body is a
+transaction this library does not model (`body.kind === "unsupported"`). Nothing under it is
+modeled, so the only canonical document it could write is one with the body deleted. A parsed one is
+written back as it was read:
 
 ```ts runnable
-import { parseScript } from "@cosyte/ncpdp/script";
+import { parseScript, serializeScript } from "@cosyte/ncpdp/script";
 
 const original = '<Message version="2017071"><Body><RxFill/></Body></Message>';
 const msg = parseScript(original);
 
 msg.body.kind; // => "unsupported"
-const out = msg.body.kind === "unsupported" ? original : msg.toString();
-out === original; // => true
+serializeScript(msg) === original; // => true
 ```
 
-Calling `serializeScript(msg)` or `msg.toString()` on it throws `NcpdpScriptBuildError` with
-`NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION`, and that includes an implicit string conversion in a
-template literal or a log line.
+Calling `serializeScript(msg, { normalize: true })`, or serializing a copy or a built message with
+that body, throws `NcpdpScriptBuildError` with `NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION`, and that
+includes an implicit string conversion in a template literal or a log line.
 
 [Diagnostic codes](./diagnostic-codes.md#build-codes) lists every refusal. Reference:
 [`buildNewRx`](./api/@cosyte/ncpdp.md#buildnewrx),

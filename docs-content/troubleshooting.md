@@ -102,10 +102,12 @@ warnings it does not predict. See [Triage warnings with a profile](./triage-warn
 ## An emit is refused
 
 - **`NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION`** from `serializeScript` or `toString()`, including
-  from a template literal or a log line: the body is a transaction this library does not model.
-  Branch on `body.kind === "unsupported"` and relay the original bytes.
-- **`NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`**: the model holds more than one decoded
-  transaction, and the serializer writes one per transmission. Serialize one transaction at a time.
+  from a template literal or a log line: the canonical form was asked for (a built or copied
+  message, or `normalize: true`) and the body is a transaction this library does not model.
+  Serialize the parsed message itself, with no option, to relay it as it was read.
+- **`NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`**: the canonical form was asked for and the model
+  holds more than one decoded transaction, and the canonical writer writes one per transmission.
+  Serialize the parsed model itself to relay every transaction, or one transaction at a time.
 - Any other build code names the input rule broken; see
   [Diagnostic codes](./diagnostic-codes.md#build-codes).
 

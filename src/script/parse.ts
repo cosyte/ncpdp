@@ -15,7 +15,7 @@ import {
   type RxRenewalRequest,
   type RxRenewalResponse,
 } from "./lifecycle.js";
-import { ScriptMessage, type ScriptBody } from "./message.js";
+import { parsedScriptMessage, type ScriptBody, type ScriptMessage } from "./message.js";
 import { extractNewRx, type NewRx } from "./newrx.js";
 import { firstChild } from "./nav.js";
 import {
@@ -90,12 +90,15 @@ export function parseScript(raw: string, options: ParseScriptOptions = {}): Scri
     throw new NcpdpScriptParseError(first.code, { position: first.position });
   }
 
-  return new ScriptMessage({
-    header,
-    body,
-    warnings,
-    ...(profile !== undefined ? { profile } : {}),
-  });
+  return parsedScriptMessage(
+    {
+      header,
+      body,
+      warnings,
+      ...(profile !== undefined ? { profile } : {}),
+    },
+    raw,
+  );
 }
 
 /**

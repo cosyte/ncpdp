@@ -155,9 +155,10 @@ is dropped.
   [Compound, COB, and DUR depth](./spec-notes-telecom-compound-cob.md).
 - No serializer/builder (emit), parse only. What emit writes back, and what it refuses to write, is
   in [Serializers and builders](./spec-notes-serialize-build.md).
-- No multi-transaction **emit**. Every transaction is read; `serializeTelecom` writes one transaction
-  per transmission and refuses a model carrying more
-  (`NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`) rather than dropping the rest.
+- No multi-transaction **canonical emit**. Every transaction is read, and a parsed model is written
+  back as it was read; in canonical form `serializeTelecom` writes one transaction per transmission
+  and refuses a model carrying more (`NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`) rather than
+  dropping the rest.
 - No maximum transaction count. The declared count is reported against the decoded count; a count is
   never called illegal.
 

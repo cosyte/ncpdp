@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 
+import { recordSource } from "../common/source.js";
 import { ClaimSegments, readClaim, type TelecomClaim } from "./claim.js";
 import { collectCobWarnings } from "./cob.js";
 import { collectCompoundWarnings } from "./compound.js";
@@ -376,12 +377,13 @@ export function parseTelecom(
       : Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength).toString(
           options.encoding ?? "latin1",
         );
-  const transaction = readTelecom(text, resolveProfile(options.profile));
-  const first = transaction.warnings[0];
+  const read = readTelecom(text, resolveProfile(options.profile));
+  const first = read.warnings[0];
   if (options.strict === true && first !== undefined) {
     throw new NcpdpTelecomParseError(first.code, { position: first.position });
   }
-  return transaction;
+  // The read text rides on the returned model, so serializing it gives back what was read.
+  return Object.freeze(recordSource({ ...read }, text));
 }
 
 /** The lenient read of a decoded transmission's text: every warning collected, none thrown. */

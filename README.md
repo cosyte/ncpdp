@@ -41,7 +41,7 @@ real input arrives, and then a vendor quirk is an exception thrown in the middle
 off-by-one offset is a wrong field, and a currency amount parsed with `parseFloat` is a wrong paid
 amount. This package is the other choice: a lenient reader that turns quirks into positioned
 warnings instead of failures, builders that refuse a message that is invalid by construction instead
-of writing it, a serializer that writes the modeled content back in canonical form, and quantities
+of writing it, a serializer that gives back the text it read unless asked to normalize it, and quantities
 and money handled string-wise so binary floating point can never corrupt a value.
 
 ## Status
@@ -227,13 +227,15 @@ shows them inline. The caveats that bite, and that no signature can show you, ar
   reconciled against the structured view; where the two disagree, both are surfaced as-is. Every
   component is tagged `coded`, `derived`, or `absent`, an absent one is never inferred from the free
   text, and an ambiguous dose reads `absent` rather than being guessed.
-- **Emit is canonical form, not byte identity.** The read is lossy, so emit reproduces the modeled
-  content: `serialize(parse(serialize(x)))` is byte-identical to `serialize(x)` and
-  `parse(serialize(x))` is structurally equal to `x`. The builders refuse a message that is invalid
+- **Emit is faithful by default.** Serializing a message a parser returned gives back the text it
+  was read from, quirks included. A copy, an edited rebuild, a built message, or
+  `{ normalize: true }` gives the canonical form instead: the read is lossy, so that form reproduces
+  the modeled content, `serialize(parse(serialize(x, n)), n)` is byte-identical to
+  `serialize(x, n)`, and `parse(serialize(x, n))` is structurally equal to `x`. The builders refuse a message that is invalid
   by construction with a typed error rather than emitting something malformed, and the offending
-  value is never echoed in the error. Serializing a SCRIPT transaction the package does not model
-  throws rather than writing a document with the body deleted: test `body.kind` first and relay the
-  original bytes.
+  value is never echoed in the error. The canonical form of a SCRIPT transaction the package does
+  not model throws rather than writing a document with the body deleted; the parsed message itself,
+  with no option, is relayed as it was read.
 - **Only structural corruption throws.** Empty input, non-XML, a missing message root, a pre-XML
   legacy version, absent framing bytes, and an unsupported version stamp are typed fatal errors.
   Everything else is a warning with a stable code and a position.

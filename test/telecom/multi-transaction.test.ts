@@ -326,11 +326,18 @@ describe("single-transaction and empty transmissions are unchanged", () => {
 });
 
 describe("the emit boundary refuses rather than dropping a transaction", () => {
-  it("refuses to serialize a model carrying more than one decoded transaction", () => {
+  it("gives back every transaction of a parsed multi-transaction model, as it was read", () => {
+    const raw = syntheticMultiTransactionRequest();
+    expect(serializeTelecom(parseTelecom(raw))).toBe(raw);
+    const response = syntheticMultiTransactionResponse();
+    expect(serializeTelecom(parseTelecom(response))).toBe(response);
+  });
+
+  it("refuses the canonical form of a model carrying more than one decoded transaction", () => {
     const t = parseTelecom(syntheticMultiTransactionRequest());
 
     try {
-      serializeTelecom(t);
+      serializeTelecom(t, { normalize: true });
       expect.unreachable("serializing a multi-transaction model must not succeed");
     } catch (err) {
       expect(err).toBeInstanceOf(NcpdpTelecomBuildError);
@@ -342,7 +349,8 @@ describe("the emit boundary refuses rather than dropping a transaction", () => {
 
   it("refuses a multi-transaction response model the same way", () => {
     const t = parseTelecom(syntheticMultiTransactionResponse());
-    expect(() => serializeTelecom(t)).toThrowError(
+    // A copy carries no read text, so it is written in canonical form and refused too.
+    expect(() => serializeTelecom({ ...t })).toThrowError(
       expect.objectContaining({
         code: TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT,
       }),

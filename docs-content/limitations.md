@@ -87,20 +87,21 @@ Which versions are decoded, and until when, is stated once, in the
 
 ## Writing
 
-- **Telecom emit is one transaction per transmission.** A model holding more than one decoded
-  transaction is refused with `NcpdpTelecomBuildError`
-  `NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`, and the later transactions are never dropped
-  silently. Serialize one transaction at a time; a transmission-level segment alongside one
-  transaction is written, not refused.
+- **Canonical Telecom emit is one transaction per transmission.** A parsed model is written back as
+  it was read, every transaction included. In canonical form (a built or copied model, or
+  `normalize: true`), a model holding more than one decoded transaction is refused with
+  `NcpdpTelecomBuildError` `NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`, and the later transactions
+  are never dropped silently. Serialize one transaction at a time; a transmission-level segment
+  alongside one transaction is written, not refused.
 - **The Telecom builder writes no transmission-level segments.** `buildTelecomRequest` puts every
   segment it is given in one transaction, so its output has no Group Separator.
-- **An unmodeled SCRIPT transaction cannot be emitted.** `serializeScript` and
-  `ScriptMessage#toString()` throw `NcpdpScriptBuildError`
+- **An unmodeled SCRIPT transaction has no canonical form.** A parsed message is written back as it
+  was read. In canonical form (a built or copied message, or `normalize: true`), `serializeScript`
+  and `ScriptMessage#toString()` throw `NcpdpScriptBuildError`
   `NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION`, including from a template literal or a log line.
-  Branch on `message.body.kind === "unsupported"` and relay the original bytes. Reading still
-  works and raises `NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION`. The transaction's raw markup is not
-  carried on the model to make it round-trip, because that would hand every downstream package an
-  unbounded, sender-chosen string.
+  Reading still works and raises `NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION`. The transaction's markup
+  is not carried on any enumerable field of the model, because that would hand every downstream
+  package an unbounded, sender-chosen string.
 - **Fields the parser does not model are not reproduced.** Serializing reflects the model, not
   the original document.
 

@@ -2,7 +2,7 @@
 
 Our public, MIT-licensed TypeScript parser, serializer, and builder for NCPDP Telecom pharmacy
 claims (`@cosyte/ncpdp/telecom`) and SCRIPT XML ePrescribing (`@cosyte/ncpdp/script`), with shared
-vocabulary in `/common`. Lenient on parse, with stable warning codes; spec-clean on emit.
+vocabulary in `/common`. Lenient on parse, with stable warning codes; faithful on emit by default.
 
 @AGENTS.md
 

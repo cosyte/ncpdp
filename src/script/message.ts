@@ -1,4 +1,5 @@
 import { deepFreeze } from "../common/freeze.js";
+import { recordSource } from "../common/source.js";
 import type { NcpdpScriptWarning } from "../common/warnings.js";
 import type { NcpdpProfile } from "../profiles/types.js";
 import type { ScriptHeader } from "./header.js";
@@ -45,6 +46,39 @@ export type ScriptBody =
   NewRx | ResponseBody | LifecycleRequest | LifecycleResponse | UnsupportedBody;
 
 /**
+ * The text the next {@link ScriptMessage} was read from, set by {@link parsedScriptMessage} for
+ * the one constructor call it makes and cleared by that call. Construction is synchronous, so no
+ * other message can be built in between.
+ */
+let pendingSource: string | undefined;
+
+/**
+ * Construct the {@link ScriptMessage} `parseScript` returns, carrying the text it was read from so
+ * that serializing it gives that text back. Internal: a message built with `new ScriptMessage`
+ * carries no read text and serializes in canonical form.
+ *
+ * @param init - What the constructor takes.
+ * @param source - The text the message was read from.
+ * @returns The frozen message.
+ *
+ * @example
+ * ```ts
+ * parsedScriptMessage({ header, body, warnings }, xml);
+ * ```
+ */
+export function parsedScriptMessage(
+  init: ConstructorParameters<typeof ScriptMessage>[0],
+  source: string,
+): ScriptMessage {
+  pendingSource = source;
+  try {
+    return new ScriptMessage(init);
+  } finally {
+    pendingSource = undefined;
+  }
+}
+
+/**
  * An immutable parsed SCRIPT message: routing header, the typed body, and any
  * non-fatal warnings raised while parsing. Construct via
  * {@link "./parse".parseScript}: instances are deeply frozen.
@@ -84,6 +118,7 @@ export class ScriptMessage {
     this.body = deepFreeze(init.body);
     this.warnings = Object.freeze(init.warnings.slice());
     if (init.profile !== undefined) this.profile = init.profile;
+    if (pendingSource !== undefined) recordSource(this, pendingSource);
     Object.freeze(this);
   }
 
@@ -254,26 +289,26 @@ export class ScriptMessage {
   }
 
   /**
-   * Serialize this message back to canonical NCPDP SCRIPT XML. Equivalent to
-   * {@link "./serialize".serializeScript}; only the modeled fields are emitted, so
-   * the result is canonical (idempotent under re-parse) rather than byte-identical
-   * to any original input.
+   * Serialize this message to NCPDP SCRIPT XML. Equivalent to
+   * {@link "./serialize".serializeScript} with no options: a message
+   * `parseScript` returned gives back the text it was read from, and any other
+   * message is written in canonical form from its modeled fields.
    *
    * Because this is the object's own string conversion, it also runs on implicit
-   * coercion (a template literal, string concatenation, a log line). When the body
-   * is a transaction this library does not model it **throws** rather than
-   * returning a document with the transaction body deleted, so check
-   * `message.body.kind !== "unsupported"` before coercing a message you did not
-   * build yourself.
+   * coercion (a template literal, string concatenation, a log line). When the
+   * canonical form is written and the body is a transaction this library does not
+   * model it **throws** rather than returning a document with the transaction
+   * body deleted, so check `message.body.kind !== "unsupported"` before coercing a
+   * message you built or copied.
    *
-   * @returns The canonical SCRIPT XML string.
+   * @returns The SCRIPT XML string.
    * @throws {NcpdpScriptBuildError} with
    *   {@link "../common/errors".SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION} when
-   *   `body.kind` is `"unsupported"`. No string is returned.
+   *   the canonical form is written and `body.kind` is `"unsupported"`. No string is returned.
    *
    * @example
    * ```ts
-   * parseScript(raw).toString(); // canonical XML
+   * parseScript(raw).toString() === raw; // true: what was read
    * ```
    */
   toString(): string {

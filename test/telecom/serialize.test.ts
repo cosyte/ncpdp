@@ -50,6 +50,9 @@ const syntheticResponse = buildResponseTransmission({ transactionCode: "B1" }, [
   },
 ]);
 
+/** The option that asks for the canonical form in place of the text read. */
+const NORMALIZE = { normalize: true } as const;
+
 const rawCorpus: ReadonlyArray<readonly [string, string]> = [
   ["B1 claim", syntheticB1()],
   ["compound claim", syntheticCompoundClaim()],
@@ -58,25 +61,31 @@ const rawCorpus: ReadonlyArray<readonly [string, string]> = [
 ];
 
 describe("Telecom serializer: golden round-trip over the synthetic corpus", () => {
+  it.each(rawCorpus)("serializes the %s back to the text it was read from", (_label, raw) => {
+    expect(serializeTelecom(parseTelecom(raw))).toBe(raw);
+  });
+
   it.each(rawCorpus)("round-trips the %s to a stable canonical form", (_label, raw) => {
     const original = parseTelecom(raw);
-    const once = serializeTelecom(original);
+    const once = serializeTelecom(original, NORMALIZE);
     const reparsed = parseTelecom(once);
-    const twice = serializeTelecom(reparsed);
+    const twice = serializeTelecom(reparsed, NORMALIZE);
 
     expect(twice).toBe(once);
-    expect(serializeTelecom(reparsed)).toBe(serializeTelecom(original));
+    expect(serializeTelecom(reparsed, NORMALIZE)).toBe(serializeTelecom(original, NORMALIZE));
+    // A copy carries no read text, so it serializes in canonical form with no option.
+    expect(serializeTelecom({ ...original })).toBe(once);
   });
 
   it("emits a request as the 56-byte header immediately followed by the framed body", () => {
-    const wire = serializeTelecom(parseTelecom(syntheticB1()));
+    const wire = serializeTelecom(parseTelecom(syntheticB1()), NORMALIZE);
     expect(wire.slice(0, 56)).toHaveLength(56);
     expect(wire.slice(6, 8)).toBe("D0");
     expect(wire.slice(56).startsWith("AM")).toBe(true);
   });
 
   it("emits a response as the response header, a Group Separator, then the body", () => {
-    const wire = serializeTelecom(parseTelecom(syntheticResponse));
+    const wire = serializeTelecom(parseTelecom(syntheticResponse), NORMALIZE);
     expect(wire.slice(0, 2)).toBe("D0");
     expect(wire).toContain(GS);
     expect(wire.indexOf(GS)).toBeLessThan(wire.indexOf("AM21"));
@@ -87,9 +96,9 @@ describe("Telecom serializer: golden round-trip over the synthetic corpus", () =
       arbitrary: fc
         .constantFrom(...rawCorpus.map(([, raw]) => raw))
         .map((raw) => parseTelecom(raw)),
-      serialize: (t) => serializeTelecom(t),
+      serialize: (t) => serializeTelecom(t, NORMALIZE),
       parse: (raw) => parseTelecom(raw),
-      equals: (a, b) => serializeTelecom(a) === serializeTelecom(b),
+      equals: (a, b) => serializeTelecom(a, NORMALIZE) === serializeTelecom(b, NORMALIZE),
     });
   });
 });

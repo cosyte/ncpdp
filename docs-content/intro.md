@@ -11,7 +11,7 @@ description: "What @cosyte/ncpdp reads and writes, how its subpath exports split
 pharmacy system meets: **SCRIPT**, the XML ePrescribing standard, and **Telecommunication**, the
 fixed-field pharmacy claim standard. It reads real-world, vendor-quirky messages into an immutable
 model you can pull fields from in one line, without reading the purchased implementation guides,
-and it writes spec-clean messages back.
+and it writes messages back: a parsed one as it was read, a built one spec-clean.
 
 It is for developers building pharmacy, prescribing, and claims software in Node.js. It is not a
 switch, a claims clearinghouse, or a terminology service: it reads and writes messages, and leaves
@@ -50,8 +50,9 @@ restated on this page.
 ## How it reads and writes
 
 The parser is **lenient by default**: vendor quirks become stable-coded `warnings` with positional
-context (a byte offset for Telecom, an XPath for SCRIPT), not failures. The serializer always emits
-spec-clean output. Only unrecoverable structural corruption throws a typed error. Safety-critical
+context (a byte offset for Telecom, an XPath for SCRIPT), not failures. The serializer gives a
+parsed message back as it was read unless asked to normalize it, and the builders write spec-clean
+output. Only unrecoverable structural corruption throws a typed error. Safety-critical
 dispositions are **fail-safe**: a failure is never quietly read as a success, and money is never a
 float. [How the parser reads safely](./fail-safe-reading.md) explains each of those rules.
 

@@ -539,10 +539,12 @@ describe("an unnamed segment is preserved verbatim and warned, never dropped", (
       ]);
       // Nothing was dropped or reordered, so the transmission still round-trips byte
       // for byte: the strongest available statement of "verbatim, in wire order".
-      // The canonical form writes a lone transaction with no transmission-level
+      // Emit is faithful by default, so it gives back exactly what was read. The
+      // canonical form writes a lone transaction with no transmission-level
       // segments without the Group Separator that introduced it, so that one byte
-      // is the only difference.
-      expect(serializeTelecom(t)).toBe(raw.replace(GS, ""));
+      // is the only difference there.
+      expect(serializeTelecom(t)).toBe(raw);
+      expect(serializeTelecom(t, { normalize: true })).toBe(raw.replace(GS, ""));
     });
   }
 

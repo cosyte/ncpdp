@@ -1,3 +1,4 @@
+import { sourceOf } from "../common/source.js";
 import { NcpdpTelecomBuildError, TELECOM_BUILD_CODES } from "./errors.js";
 import { D0_HEADER_FIELDS, type TelecomHeader } from "./header.js";
 import type { TelecomTransaction } from "./parse.js";
@@ -49,18 +50,37 @@ function serializeBody(segments: readonly TelecomSegment[]): string {
 }
 
 /**
- * Serialize a {@link TelecomTransaction} back to its canonical NCPDP
- * Telecommunication vD.0 wire form. The conservative (emit) half of Postel's Law:
- * it walks the model faithfully and never warns: a model produced by
- * {@link "./parse".parseTelecom} or {@link "./builder".buildTelecomRequest} is
- * trusted as valid by construction.
+ * Options for {@link serializeTelecom}. Every field is optional, and
+ * `serializeTelecom(t)` is the faithful emit.
+ */
+export interface TelecomSerializeOptions {
+  /**
+   * Write the canonical form even for a model {@link "./parse".parseTelecom}
+   * returned, in place of the text it was read from: header fields re-padded to
+   * their fixed widths and segments re-joined with single FS/GS/RS control
+   * characters. Defaults to `false`.
+   */
+  readonly normalize?: boolean;
+}
+
+/**
+ * Serialize a {@link TelecomTransaction} to NCPDP Telecommunication vD.0 wire form.
+ * It never warns.
  *
- * The output is **canonical**, not byte-identical to a quirky input: header
- * fields are re-padded to their fixed widths and segments are re-joined with
- * single FS/GS/RS control characters. Serializing is idempotent:
- * `serialize(parse(serialize(t)))` equals `serialize(t)`, which is the
- * round-trip contract this library guarantees (a normalizing serializer cannot
- * reproduce arbitrary whitespace or duplicate separators).
+ * **Faithful by default.** A model {@link "./parse".parseTelecom} returned
+ * serializes to the text it was read from, character for character: a quirky
+ * header, a doubled separator, a trailing byte, an F6 transmission this reader
+ * does not decode, and every transaction of a multi-transaction transmission all
+ * come back as they arrived. Only that very object does: a copy of it, or a model
+ * rebuilt with an edited field (a de-identifier's output, say), carries no read
+ * text and is written in canonical form from what it holds, as is a model from
+ * {@link "./builder".buildTelecomRequest}.
+ *
+ * **Canonical form**, for any other model or with `normalize: true`: header
+ * fields re-padded to their fixed widths and segments re-joined with single
+ * FS/GS/RS control characters. Canonical emit is idempotent: with
+ * `n = { normalize: true }`, `serialize(parse(serialize(t, n)), n)` equals
+ * `serialize(t, n)`.
  *
  * A request emits the 56-byte fixed header immediately followed by the framed
  * body; a response emits the fixed response header, a Group Separator, then the
@@ -75,27 +95,37 @@ function serializeBody(segments: readonly TelecomSegment[]): string {
  * a consumer that rewrites `segments` (a de-identifier, say) is never undone by a
  * stale copy of the transmission level riding along on the model.
  *
- * **Emit is one transaction per transmission, and says so.** The reader decodes
- * every group-separated transaction a message carries, but multi-transaction emit
- * is not built: rather than write the first transaction and silently drop the
- * rest, a model carrying more than one decoded transaction is **refused** with
- * `NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`. Serialize one transaction at a
- * time (each `transactions[n]` carries its own segments) if you need wire output
+ * **Canonical emit is one transaction per transmission, and says so.** The
+ * reader decodes every group-separated transaction a message carries, but
+ * multi-transaction canonical emit is not built: rather than write the first
+ * transaction and silently drop the rest, a model carrying more than one decoded
+ * transaction is **refused** with `NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`
+ * whenever the canonical form is written. Serialize one transaction at a time
+ * (each `transactions[n]` carries its own segments) if you need canonical output
  * for a later transaction.
  *
  * @param transaction - A transmission from `parseTelecom` or `buildTelecomRequest`.
- * @returns The canonical wire string.
- * @throws {NcpdpTelecomBuildError} when the model carries more than one decoded
- *   transaction, which this serializer cannot express without dropping data.
+ * @param options - Optional {@link TelecomSerializeOptions}.
+ * @returns The wire string: the text read, or the canonical form.
+ * @throws {NcpdpTelecomBuildError} when the canonical form is written for a model
+ *   carrying more than one decoded transaction, which it cannot express without
+ *   dropping data.
  *
  * @example
  * ```ts
  * import { parseTelecom, serializeTelecom } from "@cosyte/ncpdp/telecom";
- * const wire = serializeTelecom(parseTelecom(raw));
- * parseTelecom(wire); // re-parses cleanly
+ * serializeTelecom(parseTelecom(raw)) === raw; // true: what was read
+ * serializeTelecom(parseTelecom(raw), { normalize: true }); // the canonical form
  * ```
  */
-export function serializeTelecom(transaction: TelecomTransaction): string {
+export function serializeTelecom(
+  transaction: TelecomTransaction,
+  options: TelecomSerializeOptions = {},
+): string {
+  if (options.normalize !== true) {
+    const source = sourceOf(transaction);
+    if (source !== undefined) return source;
+  }
   if (transaction.transactions.length > 1) {
     throw new NcpdpTelecomBuildError(
       TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT,

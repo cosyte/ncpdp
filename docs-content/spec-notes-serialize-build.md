@@ -1,11 +1,11 @@
 ---
 id: spec-notes-serialize-build
-title: "Spec notes: spec-clean serializers, builders, and the round trip"
+title: "Spec notes: serializers, builders, and the round trip"
 sidebar_label: Serializers and builders
-description: "What the emit side writes for both standards, the canonical-form round-trip contract, and the inputs the builders refuse outright."
+description: "What the emit side writes for both standards: the text read by default, the canonical form on request, and the inputs the builders refuse outright."
 ---
 
-# Spec notes: spec-clean serializers, builders, and the round trip
+# Spec notes: serializers, builders, and the round trip
 
 These notes record exactly what the **emit** side does for both NCPDP standards (the SCRIPT XML
 serializer + message builder and the Telecom FS/GS/RS serializer + transaction builder), where the
@@ -17,30 +17,51 @@ the SCRIPT Standard (paywalled), recorded against our own paraphrased names.
 ## What the emit side does
 
 Closes the parse↔emit loop. Every parser already produced an immutable model; the emit side turns a
-model back into spec-clean wire form and lets a caller construct one from scratch:
+model back into wire form and lets a caller construct one from scratch:
 
-- **`serializeScript(message)` / `ScriptMessage#toString()`**: a parsed (or built) SCRIPT message →
+- **`serializeScript(message, options)` / `ScriptMessage#toString()`**: a parsed SCRIPT message →
+  the text it was read from; a built or copied message, or any message with `normalize: true` →
   canonical SCRIPT XML, or a typed refusal when the body is a transaction this library does not
   model (see the refusals below).
 - **`buildNewRx(input)` / `buildScriptResponse(input)`**: construct a SCRIPT NewRx or a
   `<Status>`/`<Error>`/`<Verify>` response from a structured input.
-- **`serializeTelecom(transaction)`**: a parsed (or built) Telecom transaction → canonical vD.0 wire
-  form (fixed header + FS/GS/RS-framed body).
+- **`serializeTelecom(transaction, options)`**: a parsed Telecom transaction → the text it was read
+  from; a built or copied one, or any with `normalize: true` → canonical vD.0 wire form (fixed
+  header + FS/GS/RS-framed body).
 - **`buildTelecomRequest(input)`**: construct a vD.0 request transaction (fixed header + segments).
 
 This is the conservative (emit) half of Postel's Law: the serializer **never warns** on a valid model,
 and the builder **refuses** a message that is invalid by construction with a typed error rather than
 emitting malformed output a downstream system would reject.
 
-## Canonical form, not byte-identity
+## Faithful by default, canonical on request
 
-The read is **lossy** by design (only the modeled fields are surfaced) so emit reproduces the
-_modeled_ content, not the original bytes. The contract is **canonical-form idempotence**:
+Serializing a model a parser returned gives back the text it was read from, character for
+character: `serializeScript(parseScript(xml))` is `xml` and `serializeTelecom(parseTelecom(raw))` is
+`raw`, quirks included. The text rides on that model object only. A copy (a spread, a
+`structuredClone`, a model rebuilt with an edited field, as a de-identifier does) and a built model
+carry none, so they are written in canonical form from what they hold. Pass `{ normalize: true }` to
+get the canonical form of a parsed model too.
 
-- `serialize(parse(serialize(x)))` is byte-identical to `serialize(x)`. Once a value is in canonical
-  serialized form, re-parsing and re-serializing is a no-op.
-- `parse(serialize(x))` is structurally equal to `x` (compared by canonical form, since the model has
-  no byte-offset identity to compare).
+```ts runnable
+import { parseTelecom, serializeTelecom } from "@cosyte/ncpdp/telecom";
+
+const header = "999999D0B1PCN000000010112345678901234520260629SW00000000";
+const raw = `${header}AM07\x1cD2RX0000001\x1e`; // a trailing Segment Separator
+const t = parseTelecom(raw);
+
+serializeTelecom(t) === raw; // => true
+serializeTelecom(t, { normalize: true }) === `${header}AM07\x1cD2RX0000001`; // => true
+```
+
+The read is **lossy** by design (only the modeled fields are surfaced), so the canonical form
+reproduces the _modeled_ content, not the original bytes. Its contract is **canonical-form
+idempotence**, with `n = { normalize: true }`:
+
+- `serialize(parse(serialize(x, n)), n)` is byte-identical to `serialize(x, n)`. Once a value is in
+  canonical serialized form, re-parsing and re-serializing is a no-op.
+- `parse(serialize(x, n))` is structurally equal to `x` (compared by canonical form, since the model
+  has no byte-offset identity to compare).
 
 What canonicalization normalizes:
 
@@ -70,34 +91,38 @@ SCRIPT (`NcpdpScriptBuildError`):
   one field the parser itself flags as required).
 - `NCPDP_SCRIPT_BUILD_INVALID_CHARACTER`: any supplied value carrying an XML-illegal control char.
 - `NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION`: a message whose body is a transaction this library
-  does not model (`body.kind === "unsupported"`). This one is raised by the **serializer**, not the
-  builder, and it is the only refusal on that side: nothing under such a transaction is modeled, so
-  the only document emit could write is a well-formed, re-parseable one with the transaction body
-  deleted. It refuses instead, on every publicly reachable route, and returns no string.
+  does not model (`body.kind === "unsupported"`), when the canonical form is asked for. This one is
+  raised by the **serializer**, not the builder, and it is the only refusal on that side: nothing
+  under such a transaction is modeled, so the only canonical document emit could write is a
+  well-formed, re-parseable one with the transaction body deleted. It refuses instead, on every
+  publicly reachable route to the canonical form, and returns no string. A parsed message, written
+  faithfully, is relayed as it was read.
 
 The first three are the builder refusing input that is invalid by construction. The fourth is emit
-refusing a model it cannot render honestly, and it applies to `serializeScript(message)` and to
-`ScriptMessage#toString()` alike. Because `toString()` is the message object's own string conversion,
-it also runs on implicit coercion, so the refusal can surface from a template literal or a log line
-where the calling code contains no visible serialize call. Branch on the discriminant first: it is
-public, typed, and never throws.
+refusing a model it cannot render honestly, and it applies to `serializeScript(message, options)`
+and to `ScriptMessage#toString()` alike. Because `toString()` is the message object's own string
+conversion, it also runs on implicit coercion, so the refusal can surface from a template literal or
+a log line where the calling code contains no visible serialize call. Branch on the discriminant
+first: it is public, typed, and never throws.
 
 ```ts runnable
-import { parseScript } from "@cosyte/ncpdp/script";
+import { parseScript, serializeScript } from "@cosyte/ncpdp/script";
 
-const msg = parseScript('<Message version="2017071"><Body><SomeVendorExtension/></Body></Message>');
+const xml = '<Message version="2017071"><Body><SomeVendorExtension/></Body></Message>';
+const msg = parseScript(xml);
 msg.body.kind; // => "unsupported"
-// Relay the original bytes for a transaction this library does not model.
-const wire = msg.body.kind === "unsupported" ? "the original document" : msg.toString();
-wire; // => "the original document"
+// The default emit relays a transaction this library does not model as it was read.
+serializeScript(msg) === xml; // => true
 ```
 
 ```ts runnable throws
 import { parseScript, serializeScript } from "@cosyte/ncpdp/script";
 
-// A transaction this library does not model. No string comes back: the only
-// document emit could write is one with the transaction body deleted.
-serializeScript(parseScript('<Message version="2017071"><Body><RxFill/></Body></Message>'));
+// A transaction this library does not model, in canonical form. No string comes
+// back: the only document emit could write is one with the transaction body deleted.
+serializeScript(parseScript('<Message version="2017071"><Body><RxFill/></Body></Message>'), {
+  normalize: true,
+});
 // throws NcpdpScriptBuildError (NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION)
 ```
 

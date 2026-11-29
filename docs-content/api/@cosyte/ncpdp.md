@@ -605,34 +605,34 @@ parseScript(xml).asVerify()?.code;
 
 > **toString**(): `string`
 
-Serialize this message back to canonical NCPDP SCRIPT XML. Equivalent to
-"./serialize".serializeScript; only the modeled fields are emitted, so
-the result is canonical (idempotent under re-parse) rather than byte-identical
-to any original input.
+Serialize this message to NCPDP SCRIPT XML. Equivalent to
+"./serialize".serializeScript with no options: a message
+`parseScript` returned gives back the text it was read from, and any other
+message is written in canonical form from its modeled fields.
 
 Because this is the object's own string conversion, it also runs on implicit
-coercion (a template literal, string concatenation, a log line). When the body
-is a transaction this library does not model it **throws** rather than
-returning a document with the transaction body deleted, so check
-`message.body.kind !== "unsupported"` before coercing a message you did not
-build yourself.
+coercion (a template literal, string concatenation, a log line). When the
+canonical form is written and the body is a transaction this library does not
+model it **throws** rather than returning a document with the transaction
+body deleted, so check `message.body.kind !== "unsupported"` before coercing a
+message you built or copied.
 
 ###### Returns
 
 `string`
 
-The canonical SCRIPT XML string.
+The SCRIPT XML string.
 
 ###### Throws
 
 with
   "../common/errors".SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION when
-  `body.kind` is `"unsupported"`. No string is returned.
+  the canonical form is written and `body.kind` is `"unsupported"`. No string is returned.
 
 ###### Example
 
 ```ts
-parseScript(raw).toString(); // canonical XML
+parseScript(raw).toString() === raw; // true: what was read
 ```
 
 ## Interfaces
@@ -2196,6 +2196,24 @@ Last code in the range, 2 characters, inclusive.
 
 ***
 
+### SerializeScriptOptions
+
+Options for [serializeScript](#serializescript). Every field is optional, and
+`serializeScript(m)` is the faithful emit.
+
+#### Properties
+
+##### normalize?
+
+> `readonly` `optional` **normalize?**: `boolean`
+
+Write the canonical form even for a message "./parse".parseScript
+returned, in place of the text it was read from: only the modeled fields,
+with namespace prefixes and flattened wrappers dropped and indentation
+normalized. Defaults to `false`.
+
+***
+
 ### SigField
 
 One decoded component of a structured SIG, always carrying its
@@ -3534,6 +3552,24 @@ The segment's data fields, in wire order.
 > `readonly` **segmentId**: `string`
 
 The Segment Identification (111-AM) code, e.g. `"07"`.
+
+***
+
+### TelecomSerializeOptions
+
+Options for [serializeTelecom](#serializetelecom). Every field is optional, and
+`serializeTelecom(t)` is the faithful emit.
+
+#### Properties
+
+##### normalize?
+
+> `readonly` `optional` **normalize?**: `boolean`
+
+Write the canonical form even for a model "./parse".parseTelecom
+returned, in place of the text it was read from: header fields re-padded to
+their fixed widths and segments re-joined with single FS/GS/RS control
+characters. Defaults to `false`.
 
 ***
 
@@ -6935,28 +6971,32 @@ scriptWarning(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT, scriptPosition("
 
 ### serializeScript()
 
-> **serializeScript**(`message`): `string`
+> **serializeScript**(`message`, `options?`): `string`
 
-Serialize a parsed [ScriptMessage](#scriptmessage) back to canonical NCPDP SCRIPT XML.
-The conservative (emit) half of Postel's Law: it walks the model faithfully and
-never warns. Only the **modeled** fields are emitted: SCRIPT is a lossy
-structural read, so a value the parser does not surface cannot be reproduced;
-this is the honest round-trip contract.
+Serialize a [ScriptMessage](#scriptmessage) to NCPDP SCRIPT XML. It never warns.
 
-The output is **canonical**, not byte-identical to the input: namespace
-prefixes and wrapper elements the parser flattens (e.g. `<HumanPatient>`) are
-dropped, and indentation is normalized. Serializing is idempotent:
-`serialize(parse(serialize(m)))` equals `serialize(m)`. Values are XML-escaped;
-because the XXE-safe loader does not resolve entities, a value carrying a raw
-`<`, `>`, or `&` survives only when it was entity-free to begin with (the
-synthetic corpus is).
+**Faithful by default.** A message "./parse".parseScript returned
+serializes to the text it was read from, character for character: every
+element, attribute, namespace prefix and byte of whitespace the parser does not
+model comes back as it arrived, and so does a transaction this library does
+not model. Only that very object does: a message built with
+`new ScriptMessage`, by a builder, or rebuilt from a parsed one with an edited
+field carries no read text and is written in canonical form.
 
-A message whose body is a transaction this library does not model
-(`message.body.kind === "unsupported"`) is **refused**, not emitted: nothing
-under such a transaction is modeled, so any document written for it would be a
-well-formed one with the transaction body deleted. Branch on
-`message.body.kind` before serializing, and relay the original bytes for a
-transaction this library does not model.
+**Canonical form**, for any other message or with `normalize: true`: only the
+**modeled** fields are emitted, since SCRIPT is a lossy structural read.
+Namespace prefixes and wrapper elements the parser flattens (e.g.
+`<HumanPatient>`) are dropped, and indentation is normalized. Canonical emit is
+idempotent: with `n = { normalize: true }`,
+`serialize(parse(serialize(m, n)), n)` equals `serialize(m, n)`. Values are
+XML-escaped; because the XXE-safe loader does not resolve entities, a value
+carrying a raw `<`, `>`, or `&` survives only when it was entity-free to begin
+with (the synthetic corpus is).
+
+When the canonical form is written for a message whose body is a transaction
+this library does not model (`message.body.kind === "unsupported"`), emit is
+**refused**: nothing under such a transaction is modeled, so any document
+written for it would be a well-formed one with the transaction body deleted.
 
 #### Parameters
 
@@ -6964,46 +7004,58 @@ transaction this library does not model.
 
 [`ScriptMessage`](#scriptmessage)
 
-A parsed message from "./parse".parseScript.
+A message from "./parse".parseScript, a builder, or `new ScriptMessage`.
+
+##### options?
+
+[`SerializeScriptOptions`](#serializescriptoptions) = `{}`
+
+Optional [SerializeScriptOptions](#serializescriptoptions).
 
 #### Returns
 
 `string`
 
-The canonical SCRIPT XML string.
+The SCRIPT XML string: the text read, or the canonical form.
 
 #### Throws
 
 with
-  "../common/errors".SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION when the
-  body is a transaction this library does not model. No string is returned.
+  "../common/errors".SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION when
+  the canonical form is written and the body is a transaction this library does
+  not model. No string is returned.
 
 #### Example
 
 ```ts
 import { parseScript, serializeScript } from "@cosyte/ncpdp/script";
-const xml = serializeScript(parseScript(raw));
-parseScript(xml); // re-parses cleanly
+serializeScript(parseScript(raw)) === raw; // true: what was read
+serializeScript(parseScript(raw), { normalize: true }); // the canonical form
 ```
 
 ***
 
 ### serializeTelecom()
 
-> **serializeTelecom**(`transaction`): `string`
+> **serializeTelecom**(`transaction`, `options?`): `string`
 
-Serialize a [TelecomTransaction](#telecomtransaction) back to its canonical NCPDP
-Telecommunication vD.0 wire form. The conservative (emit) half of Postel's Law:
-it walks the model faithfully and never warns: a model produced by
-"./parse".parseTelecom or "./builder".buildTelecomRequest is
-trusted as valid by construction.
+Serialize a [TelecomTransaction](#telecomtransaction) to NCPDP Telecommunication vD.0 wire form.
+It never warns.
 
-The output is **canonical**, not byte-identical to a quirky input: header
-fields are re-padded to their fixed widths and segments are re-joined with
-single FS/GS/RS control characters. Serializing is idempotent:
-`serialize(parse(serialize(t)))` equals `serialize(t)`, which is the
-round-trip contract this library guarantees (a normalizing serializer cannot
-reproduce arbitrary whitespace or duplicate separators).
+**Faithful by default.** A model "./parse".parseTelecom returned
+serializes to the text it was read from, character for character: a quirky
+header, a doubled separator, a trailing byte, an F6 transmission this reader
+does not decode, and every transaction of a multi-transaction transmission all
+come back as they arrived. Only that very object does: a copy of it, or a model
+rebuilt with an edited field (a de-identifier's output, say), carries no read
+text and is written in canonical form from what it holds, as is a model from
+"./builder".buildTelecomRequest.
+
+**Canonical form**, for any other model or with `normalize: true`: header
+fields re-padded to their fixed widths and segments re-joined with single
+FS/GS/RS control characters. Canonical emit is idempotent: with
+`n = { normalize: true }`, `serialize(parse(serialize(t, n)), n)` equals
+`serialize(t, n)`.
 
 A request emits the 56-byte fixed header immediately followed by the framed
 body; a response emits the fixed response header, a Group Separator, then the
@@ -7018,12 +7070,13 @@ introduced by a Segment Separator after the header). The bytes always come from
 a consumer that rewrites `segments` (a de-identifier, say) is never undone by a
 stale copy of the transmission level riding along on the model.
 
-**Emit is one transaction per transmission, and says so.** The reader decodes
-every group-separated transaction a message carries, but multi-transaction emit
-is not built: rather than write the first transaction and silently drop the
-rest, a model carrying more than one decoded transaction is **refused** with
-`NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`. Serialize one transaction at a
-time (each `transactions[n]` carries its own segments) if you need wire output
+**Canonical emit is one transaction per transmission, and says so.** The
+reader decodes every group-separated transaction a message carries, but
+multi-transaction canonical emit is not built: rather than write the first
+transaction and silently drop the rest, a model carrying more than one decoded
+transaction is **refused** with `NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT`
+whenever the canonical form is written. Serialize one transaction at a time
+(each `transactions[n]` carries its own segments) if you need canonical output
 for a later transaction.
 
 #### Parameters
@@ -7034,23 +7087,30 @@ for a later transaction.
 
 A transmission from `parseTelecom` or `buildTelecomRequest`.
 
+##### options?
+
+[`TelecomSerializeOptions`](#telecomserializeoptions) = `{}`
+
+Optional [TelecomSerializeOptions](#telecomserializeoptions).
+
 #### Returns
 
 `string`
 
-The canonical wire string.
+The wire string: the text read, or the canonical form.
 
 #### Throws
 
-when the model carries more than one decoded
-  transaction, which this serializer cannot express without dropping data.
+when the canonical form is written for a model
+  carrying more than one decoded transaction, which it cannot express without
+  dropping data.
 
 #### Example
 
 ```ts
 import { parseTelecom, serializeTelecom } from "@cosyte/ncpdp/telecom";
-const wire = serializeTelecom(parseTelecom(raw));
-parseTelecom(wire); // re-parses cleanly
+serializeTelecom(parseTelecom(raw)) === raw; // true: what was read
+serializeTelecom(parseTelecom(raw), { normalize: true }); // the canonical form
 ```
 
 ***
