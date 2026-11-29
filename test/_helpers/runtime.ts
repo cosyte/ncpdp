@@ -50,7 +50,7 @@ function tsxCli(): string {
  * itself, it is the `.bin/tsx` shim, as before.
  *
  * @example
- * const [command, argv] = tsx(["scripts/phi-scan.ts", "--staged"]);
+ * const [command, argv] = tsx(["scripts/check-changeset-bumps.ts"]);
  * spawnSync(command, argv, { encoding: "utf8" });
  */
 export function tsx(args: readonly string[]): [string, string[]] {
