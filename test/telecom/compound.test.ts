@@ -64,13 +64,15 @@ describe("compound: every ingredient surfaced, none dropped", () => {
     ]);
     const t = parseTelecom(raw);
     expect(compound(t)?.ingredients).toHaveLength(1);
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.COMPOUND_COUNT_MISMATCH);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH,
+    );
   });
 
   it("does not warn when the declared count matches", () => {
     const t = parseTelecom(syntheticCompoundClaim());
     expect(t.warnings.map((w) => w.code)).not.toContain(
-      TELECOM_WARNING_CODES.COMPOUND_COUNT_MISMATCH,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH,
     );
   });
 });
@@ -119,7 +121,7 @@ describe("compound: basis of cost, unmodeled fields and a non-numeric count", ()
     expect(compound(t)?.declaredIngredientCount).toBe("X");
     expect(compound(t)?.ingredients).toHaveLength(2);
     expect(t.warnings.map((w) => w.code)).not.toContain(
-      TELECOM_WARNING_CODES.COMPOUND_COUNT_MISMATCH,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH,
     );
   });
 });

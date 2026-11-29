@@ -1,5 +1,5 @@
 /**
- * `defineProfile()` validation + composition, the `describe()` shape, and the
+ * `defineNcpdpProfile()` validation + composition, the `describe()` shape, and the
  * `partitionWarnings` / default-profile / `resolveProfile` behavioural hooks.
  * The locked hard rule (every quirk MUST cite a `fixture`) is exercised here at
  * the API level; `builtins.test.ts` proves the shipped fixtures actually
@@ -9,6 +9,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
+  defineNcpdpProfile,
   defineProfile,
   getDefaultProfile,
   PROFILE_ERROR_CODES,
@@ -36,9 +37,16 @@ afterEach(() => {
   setDefaultProfile(null);
 });
 
-describe("defineProfile: happy path", () => {
+describe("defineProfile: the deprecated earlier name", () => {
+  it("is the same function as defineNcpdpProfile", () => {
+    expect(defineProfile).toBe(defineNcpdpProfile);
+    expect(defineProfile({ name: "alias" }).lineage).toEqual(["alias"]);
+  });
+});
+
+describe("defineNcpdpProfile: happy path", () => {
   it("builds a frozen profile with lineage = [name] and a structured describe()", () => {
-    const p = defineProfile({ name: "demo", quirks: [validQuirk] });
+    const p = defineNcpdpProfile({ name: "demo", quirks: [validQuirk] });
     expect(p.name).toBe("demo");
     expect(p.lineage).toEqual(["demo"]);
     expect(Object.isFrozen(p)).toBe(true);
@@ -50,7 +58,7 @@ describe("defineProfile: happy path", () => {
   });
 
   it("collects sorted, de-duplicated expectedWarnings across quirks", () => {
-    const p = defineProfile({
+    const p = defineNcpdpProfile({
       name: "warny",
       quirks: [
         {
@@ -71,12 +79,12 @@ describe("defineProfile: happy path", () => {
   });
 
   it("buckets a SCRIPT quirk and reports the script standard", () => {
-    const p = defineProfile({
+    const p = defineNcpdpProfile({
       name: "ss",
       quirks: [
         {
           // Test-local spec, not a shipped quirk: this suite exercises
-          // defineProfile's bucketing only. `defineProfile` validates the
+          // defineNcpdpProfile's bucketing only. `defineNcpdpProfile` validates the
           // fixture path's SHAPE and never opens the file; a built-in
           // additionally has to satisfy the per-quirk demonstrator in
           // builtins.test.ts, which is what actually ties a claim to evidence.
@@ -109,17 +117,17 @@ describe("defineProfile: happy path", () => {
   });
 });
 
-describe("defineProfile: validation throws NcpdpProfileError", () => {
+describe("defineNcpdpProfile: validation throws NcpdpProfileError", () => {
   it("rejects a missing name", () => {
     const noName = {};
-    expect(() => defineProfile(noName as never)).toThrow(NcpdpProfileError);
+    expect(() => defineNcpdpProfile(noName as never)).toThrow(NcpdpProfileError);
   });
 
   it("carries the code NCPDP_PROFILE_INVALID on every refusal", () => {
     for (const bad of [{}, { name: "   " }, { name: "x", quriks: [] }]) {
       let caught: unknown;
       try {
-        defineProfile(bad as never);
+        defineNcpdpProfile(bad as never);
       } catch (err) {
         caught = err;
       }
@@ -135,30 +143,30 @@ describe("defineProfile: validation throws NcpdpProfileError", () => {
   });
 
   it("rejects an empty name", () => {
-    expect(() => defineProfile({ name: "   " })).toThrow(/non-empty string/u);
+    expect(() => defineNcpdpProfile({ name: "   " })).toThrow(/non-empty string/u);
   });
 
   it("rejects an unknown option key with a Levenshtein hint", () => {
     const typo = { name: "x", quriks: [] };
-    expect(() => defineProfile(typo as never)).toThrow(/Did you mean 'quirks'/u);
+    expect(() => defineNcpdpProfile(typo as never)).toThrow(/Did you mean 'quirks'/u);
   });
 
   it("enforces the hard rule: a quirk without a fixture is forbidden", () => {
     const { fixture: _omitted, ...noFixture } = validQuirk;
-    expect(() => defineProfile({ name: "x", quirks: [noFixture as NcpdpProfileQuirk] })).toThrow(
-      /must cite a 'fixture'/u,
-    );
+    expect(() =>
+      defineNcpdpProfile({ name: "x", quirks: [noFixture as NcpdpProfileQuirk] }),
+    ).toThrow(/must cite a 'fixture'/u);
   });
 
   it("rejects an absolute / escaping fixture path", () => {
     expect(() =>
-      defineProfile({ name: "x", quirks: [{ ...validQuirk, fixture: "/etc/passwd" }] }),
+      defineNcpdpProfile({ name: "x", quirks: [{ ...validQuirk, fixture: "/etc/passwd" }] }),
     ).toThrow(NcpdpProfileError);
   });
 
   it("rejects an unknown standard", () => {
     expect(() =>
-      defineProfile({
+      defineNcpdpProfile({
         name: "x",
         quirks: [{ ...validQuirk, standard: "fhir" as never }],
       }),
@@ -167,25 +175,25 @@ describe("defineProfile: validation throws NcpdpProfileError", () => {
 
   it("rejects an unknown effect", () => {
     expect(() =>
-      defineProfile({ name: "x", quirks: [{ ...validQuirk, effect: "mutates" as never }] }),
+      defineNcpdpProfile({ name: "x", quirks: [{ ...validQuirk, effect: "mutates" as never }] }),
     ).toThrow(/invalid effect/u);
   });
 
   it("rejects a non-kebab quirk id", () => {
-    expect(() => defineProfile({ name: "x", quirks: [{ ...validQuirk, id: "Bad_Id" }] })).toThrow(
-      /kebab-case/u,
-    );
+    expect(() =>
+      defineNcpdpProfile({ name: "x", quirks: [{ ...validQuirk, id: "Bad_Id" }] }),
+    ).toThrow(/kebab-case/u);
   });
 
   it("rejects duplicate quirk ids", () => {
-    expect(() => defineProfile({ name: "x", quirks: [validQuirk, { ...validQuirk }] })).toThrow(
-      /duplicate quirk id/u,
-    );
+    expect(() =>
+      defineNcpdpProfile({ name: "x", quirks: [validQuirk, { ...validQuirk }] }),
+    ).toThrow(/duplicate quirk id/u);
   });
 
   it("rejects an unknown expected warning code", () => {
     expect(() =>
-      defineProfile({
+      defineNcpdpProfile({
         name: "x",
         quirks: [{ ...validQuirk, expectedWarnings: ["NOT_A_REAL_CODE" as never] }],
       }),
@@ -194,7 +202,7 @@ describe("defineProfile: validation throws NcpdpProfileError", () => {
 
   it("carries the offending profile name on the error", () => {
     try {
-      defineProfile({ name: "named", quirks: [{ ...validQuirk, id: "BAD" }] });
+      defineNcpdpProfile({ name: "named", quirks: [{ ...validQuirk, id: "BAD" }] });
       expect.unreachable();
     } catch (err) {
       expect(err).toBeInstanceOf(NcpdpProfileError);
@@ -203,14 +211,14 @@ describe("defineProfile: validation throws NcpdpProfileError", () => {
   });
 });
 
-describe("defineProfile: extends composition", () => {
+describe("defineNcpdpProfile: extends composition", () => {
   it("flattens lineage, merges quirks (child wins on id), keeps first-seen position", () => {
-    const parent = defineProfile({
+    const parent = defineNcpdpProfile({
       name: "base",
       description: "base desc",
       quirks: [validQuirk, { ...validQuirk, id: "reject-depth", effect: "adds" }],
     });
-    const child = defineProfile({
+    const child = defineNcpdpProfile({
       name: "child",
       extends: parent,
       quirks: [{ ...validQuirk, id: "reject-depth", effect: "adds", summary: "child override." }],
@@ -223,12 +231,12 @@ describe("defineProfile: extends composition", () => {
   });
 
   it("accepts an array of parents and inherits the LAST described parent", () => {
-    const a = defineProfile({ name: "a", description: "a desc", quirks: [validQuirk] });
-    const b = defineProfile({
+    const a = defineNcpdpProfile({ name: "a", description: "a desc", quirks: [validQuirk] });
+    const b = defineNcpdpProfile({
       name: "b",
       quirks: [{ ...validQuirk, id: "reject-depth", effect: "adds" }],
     });
-    const child = defineProfile({ name: "c", extends: [a, b] });
+    const child = defineNcpdpProfile({ name: "c", extends: [a, b] });
     expect(child.lineage).toEqual(["a", "b", "c"]);
     expect(child.quirks.map((q) => q.id)).toEqual(["person-code-required", "reject-depth"]);
     // b (last parent) has no description, so the inherited value is a's.
@@ -236,61 +244,65 @@ describe("defineProfile: extends composition", () => {
   });
 });
 
-describe("defineProfile: additional happy + validation coverage", () => {
+describe("defineNcpdpProfile: additional happy + validation coverage", () => {
   it("builds a quirk-less profile (quirks omitted defaults to [])", () => {
-    const p = defineProfile({ name: "bare" });
+    const p = defineNcpdpProfile({ name: "bare" });
     expect(p.quirks).toEqual([]);
     expect(p.lineage).toEqual(["bare"]);
     expect(p.describe().standards).toEqual([]);
   });
 
   it("describe() surfaces the profile description when present", () => {
-    const p = defineProfile({ name: "named", description: "has a desc", quirks: [validQuirk] });
+    const p = defineNcpdpProfile({
+      name: "named",
+      description: "has a desc",
+      quirks: [validQuirk],
+    });
     expect(p.describe().description).toBe("has a desc");
   });
 
   it("rejects null options", () => {
     const nullOpts = null;
-    expect(() => defineProfile(nullOpts as never)).toThrow(/options is required/u);
+    expect(() => defineNcpdpProfile(nullOpts as never)).toThrow(/options is required/u);
   });
 
   it("rejects a non-object quirk entry", () => {
-    expect(() => defineProfile({ name: "x", quirks: [null as never] })).toThrow(
+    expect(() => defineNcpdpProfile({ name: "x", quirks: [null as never] })).toThrow(
       /must be an object/u,
     );
   });
 
   it("rejects a quirk with an empty summary", () => {
-    expect(() => defineProfile({ name: "x", quirks: [{ ...validQuirk, summary: "  " }] })).toThrow(
-      /non-empty summary/u,
-    );
+    expect(() =>
+      defineNcpdpProfile({ name: "x", quirks: [{ ...validQuirk, summary: "  " }] }),
+    ).toThrow(/non-empty summary/u);
   });
 
   it("rejects a quirk with an empty sourceCategory", () => {
     expect(() =>
-      defineProfile({ name: "x", quirks: [{ ...validQuirk, sourceCategory: "" }] }),
+      defineNcpdpProfile({ name: "x", quirks: [{ ...validQuirk, sourceCategory: "" }] }),
     ).toThrow(/non-empty sourceCategory/u);
   });
 
   it("rejects an unknown option key with NO close match (no hint)", () => {
     const farKey = { name: "x", zzzzzzzzz: true };
-    expect(() => defineProfile(farKey as never)).toThrow(/unknown option key 'zzzzzzzzz'/u);
-    expect(() => defineProfile(farKey as never)).not.toThrow(/Did you mean/u);
+    expect(() => defineNcpdpProfile(farKey as never)).toThrow(/unknown option key 'zzzzzzzzz'/u);
+    expect(() => defineNcpdpProfile(farKey as never)).not.toThrow(/Did you mean/u);
   });
 
   it("dedupes a shared ancestor name across a diamond lineage", () => {
-    const grand = defineProfile({ name: "grand", quirks: [validQuirk] });
-    const left = defineProfile({
+    const grand = defineNcpdpProfile({ name: "grand", quirks: [validQuirk] });
+    const left = defineNcpdpProfile({
       name: "left",
       extends: grand,
       quirks: [{ ...validQuirk, id: "reject-depth", effect: "adds" }],
     });
-    const right = defineProfile({
+    const right = defineNcpdpProfile({
       name: "right",
       extends: grand,
       quirks: [{ ...validQuirk, id: "dur", effect: "adds" }],
     });
-    const child = defineProfile({ name: "child", extends: [left, right] });
+    const child = defineNcpdpProfile({ name: "child", extends: [left, right] });
     // "grand" appears in both parents' lineages: deduped to a single entry.
     expect(child.lineage).toEqual(["grand", "left", "right", "child"]);
   });
@@ -298,7 +310,7 @@ describe("defineProfile: additional happy + validation coverage", () => {
 
 describe("partitionWarnings", () => {
   it("splits warnings into expected vs unexpected by the profile's union", () => {
-    const profile = defineProfile({
+    const profile = defineNcpdpProfile({
       name: "p",
       quirks: [
         {
@@ -339,30 +351,30 @@ describe("default profile + resolveProfile precedence", () => {
   });
 });
 
-describe("defineProfile: edge inputs a JavaScript caller can pass", () => {
+describe("defineNcpdpProfile: edge inputs a JavaScript caller can pass", () => {
   it("rejects an empty-string option key with no hint and names it", () => {
     const emptyKey = { name: "x", "": true };
-    expect(() => defineProfile(emptyKey as never)).toThrow(NcpdpProfileError);
-    expect(() => defineProfile(emptyKey as never)).toThrow(/unknown option key ''/u);
-    expect(() => defineProfile(emptyKey as never)).not.toThrow(/Did you mean/u);
+    expect(() => defineNcpdpProfile(emptyKey as never)).toThrow(NcpdpProfileError);
+    expect(() => defineNcpdpProfile(emptyKey as never)).toThrow(/unknown option key ''/u);
+    expect(() => defineNcpdpProfile(emptyKey as never)).not.toThrow(/Did you mean/u);
   });
 
   it("uses a hand-built parent's name when its lineage is empty", () => {
-    // Built without defineProfile(), so nothing filled in its lineage.
+    // Built without defineNcpdpProfile(), so nothing filled in its lineage.
     const handBuilt = { name: "hand-built", lineage: [], quirks: [] } as unknown as NcpdpProfile;
-    const child = defineProfile({ name: "child", extends: handBuilt });
+    const child = defineNcpdpProfile({ name: "child", extends: handBuilt });
     expect(child.lineage).toEqual(["hand-built", "child"]);
   });
 
   it("does not repeat its own name when a parent's lineage already holds it", () => {
-    const base = defineProfile({ name: "same", quirks: [validQuirk] });
-    const child = defineProfile({ name: "same", extends: base });
+    const base = defineNcpdpProfile({ name: "same", quirks: [validQuirk] });
+    const child = defineNcpdpProfile({ name: "same", extends: base });
     expect(child.lineage).toEqual(["same"]);
     expect(child.quirks.map((q) => q.id)).toEqual(["person-code-required"]);
   });
 
   it("describe() sorts several standards and several expected warnings", () => {
-    const p = defineProfile({
+    const p = defineNcpdpProfile({
       name: "both",
       quirks: [
         {

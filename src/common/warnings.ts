@@ -1,3 +1,4 @@
+import { withShortKeys } from "./registry.js";
 import { type ScriptPosition } from "./position.js";
 
 /**
@@ -6,57 +7,63 @@ import { type ScriptPosition } from "./position.js";
  * than throwing. Codes are part of the public contract: renaming one is a
  * breaking change.
  *
+ * Each key equals its code. The short keys of earlier releases still read the same code,
+ * deprecated, until the next minor release.
+ *
  * @example
  * ```ts
  * import { SCRIPT_WARNING_CODES } from "@cosyte/ncpdp/common";
- * SCRIPT_WARNING_CODES.VERSION_ABSENT; // "NCPDP_SCRIPT_VERSION_ABSENT"
+ * SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT; // "NCPDP_SCRIPT_VERSION_ABSENT"
  * ```
  */
-export const SCRIPT_WARNING_CODES = {
-  /** No version could be determined from the message; parsed best-effort. */
-  VERSION_ABSENT: "NCPDP_SCRIPT_VERSION_ABSENT",
-  /** Version is a plausible SCRIPT release we don't explicitly support; tolerated. */
-  UNSUPPORTED_VERSION_TOLERATED: "NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED",
-  /** The transaction body is a SCRIPT type this parser does not model; surfaced as unsupported. */
-  UNSUPPORTED_TRANSACTION: "NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION",
-  /** A required element for the detected transaction was missing; left undefined. */
-  MISSING_REQUIRED_ELEMENT: "NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT",
-  /** A coded drug and an explicit Strength were both present; both surfaced, never reconciled. */
-  STRENGTH_CODED_AND_EXPLICIT: "NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT",
-  /**
-   * More than one response transaction (`<Status>`/`<Error>`/`<Verify>`) was
-   * present in one body; the most conservative disposition (error first) is
-   * reported so a failure is never masked by a co-present success.
-   */
-  RESPONSE_AMBIGUOUS_DISPOSITION: "NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION",
-  /**
-   * A lifecycle response (`RxRenewalResponse`/`RxChangeResponse`/`CancelRxResponse`)
-   * carried more than one outcome choice (e.g. both `<Approved>` and `<Denied>`);
-   * the most conservative outcome (a denial before an approval) is reported so an
-   * approval can never mask a denial.
-   */
-  LIFECYCLE_AMBIGUOUS_OUTCOME: "NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME",
-  /**
-   * A lifecycle response carried no recognized outcome choice; the outcome is
-   * surfaced as `"unknown"` rather than being assumed to be an approval.
-   */
-  LIFECYCLE_OUTCOME_UNRECOGNIZED: "NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED",
-  /**
-   * A structured `<Sig>` was decoded into typed dosing components. The decode is
-   * **best-effort and lossy**; the free-text `SigText` remains the source of
-   * truth and is preserved verbatim. Raised once per medication carrying any
-   * structured component so a consumer never mistakes the additive structured
-   * view for an authoritative one.
-   */
-  SIG_STRUCTURED_LOSSY: "NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY",
-  /**
-   * A structured dose element was present but no unambiguous dose quantity could
-   * be derived from it. The dose is surfaced as **absent** (provenance
-   * `"absent"`) rather than a guessed value, so an ambiguous SIG never yields a
-   * confident dose.
-   */
-  SIG_AMBIGUOUS_DOSE: "NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE",
-} as const;
+export const SCRIPT_WARNING_CODES = withShortKeys(
+  {
+    /** No version could be determined from the message; parsed best-effort. */
+    NCPDP_SCRIPT_VERSION_ABSENT: "NCPDP_SCRIPT_VERSION_ABSENT",
+    /** Version is a plausible SCRIPT release we don't explicitly support; tolerated. */
+    NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED: "NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED",
+    /** The transaction body is a SCRIPT type this parser does not model; surfaced as unsupported. */
+    NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION: "NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION",
+    /** A required element for the detected transaction was missing; left undefined. */
+    NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT: "NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT",
+    /** A coded drug and an explicit Strength were both present; both surfaced, never reconciled. */
+    NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT: "NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT",
+    /**
+     * More than one response transaction (`<Status>`/`<Error>`/`<Verify>`) was
+     * present in one body; the most conservative disposition (error first) is
+     * reported so a failure is never masked by a co-present success.
+     */
+    NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION: "NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION",
+    /**
+     * A lifecycle response (`RxRenewalResponse`/`RxChangeResponse`/`CancelRxResponse`)
+     * carried more than one outcome choice (e.g. both `<Approved>` and `<Denied>`);
+     * the most conservative outcome (a denial before an approval) is reported so an
+     * approval can never mask a denial.
+     */
+    NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME: "NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME",
+    /**
+     * A lifecycle response carried no recognized outcome choice; the outcome is
+     * surfaced as `"unknown"` rather than being assumed to be an approval.
+     */
+    NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED: "NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED",
+    /**
+     * A structured `<Sig>` was decoded into typed dosing components. The decode is
+     * **best-effort and lossy**; the free-text `SigText` remains the source of
+     * truth and is preserved verbatim. Raised once per medication carrying any
+     * structured component so a consumer never mistakes the additive structured
+     * view for an authoritative one.
+     */
+    NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY: "NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY",
+    /**
+     * A structured dose element was present but no unambiguous dose quantity could
+     * be derived from it. The dose is surfaced as **absent** (provenance
+     * `"absent"`) rather than a guessed value, so an ambiguous SIG never yields a
+     * confident dose.
+     */
+    NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE: "NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE",
+  } as const,
+  "NCPDP_SCRIPT_",
+);
 
 /** Union of the SCRIPT warning code string literals. */
 export type ScriptWarningCode = (typeof SCRIPT_WARNING_CODES)[keyof typeof SCRIPT_WARNING_CODES];
@@ -75,29 +82,30 @@ export type ScriptWarningCode = (typeof SCRIPT_WARNING_CODES)[keyof typeof SCRIP
  * @example
  * ```ts
  * import { SCRIPT_WARNING_CODES, SCRIPT_WARNING_MESSAGES } from "@cosyte/ncpdp/common";
- * SCRIPT_WARNING_MESSAGES[SCRIPT_WARNING_CODES.VERSION_ABSENT];
+ * SCRIPT_WARNING_MESSAGES[SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT];
  * // "No SCRIPT version declared; parsed best-effort."
  * ```
  */
 export const SCRIPT_WARNING_MESSAGES: Readonly<Record<ScriptWarningCode, string>> = Object.freeze({
-  [SCRIPT_WARNING_CODES.VERSION_ABSENT]: "No SCRIPT version declared; parsed best-effort.",
-  [SCRIPT_WARNING_CODES.UNSUPPORTED_VERSION_TOLERATED]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT]:
+    "No SCRIPT version declared; parsed best-effort.",
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED]:
     "SCRIPT version is not explicitly supported; parsed best-effort.",
-  [SCRIPT_WARNING_CODES.UNSUPPORTED_TRANSACTION]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION]:
     "The transaction at this location is not modeled by this parser; surfaced as unsupported.",
-  [SCRIPT_WARNING_CODES.MISSING_REQUIRED_ELEMENT]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT]:
     "A required element for the detected transaction is missing; left undefined.",
-  [SCRIPT_WARNING_CODES.STRENGTH_CODED_AND_EXPLICIT]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT]:
     "Both a coded drug and an explicit Strength are present; both are surfaced and are not reconciled.",
-  [SCRIPT_WARNING_CODES.RESPONSE_AMBIGUOUS_DISPOSITION]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION]:
     "More than one response transaction is present; reporting the most conservative disposition.",
-  [SCRIPT_WARNING_CODES.LIFECYCLE_AMBIGUOUS_OUTCOME]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME]:
     "More than one lifecycle response outcome is present; reporting by fail-safe precedence (a denial is never masked by a co-present approval).",
-  [SCRIPT_WARNING_CODES.LIFECYCLE_OUTCOME_UNRECOGNIZED]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED]:
     "This lifecycle response carried no recognized outcome; surfaced as unknown rather than approved.",
-  [SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY]:
     "Structured SIG decoded as a best-effort, lossy view; the free-text SigText is authoritative and preserved verbatim.",
-  [SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE]:
+  [SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE]:
     "A structured dose element was present but no unambiguous quantity could be read; surfaced as absent, not guessed.",
 });
 
@@ -135,7 +143,7 @@ export interface NcpdpScriptWarning {
  *
  * @example
  * ```ts
- * scriptWarning(SCRIPT_WARNING_CODES.VERSION_ABSENT, scriptPosition("/Message"));
+ * scriptWarning(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT, scriptPosition("/Message"));
  * ```
  */
 export function scriptWarning(

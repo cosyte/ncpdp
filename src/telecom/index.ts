@@ -5,8 +5,8 @@
  * Header, tokenizes the field-id-keyed variable segments, and lifts the B1/B2/B3
  * request view, the response adjudication (status, pricing, DUR), and the
  * request-side depth (compound, coordination of benefits, DUR, prior
- * authorization). Emitting: serializes a transaction back to spec-clean wire form
- * and builds one from scratch. Liberal on parse (quirks become stable-coded
+ * authorization). Emitting: serializes a parsed transaction back as it was read
+ * (or in canonical form on request) and builds a spec-clean one from scratch. Liberal on parse (quirks become stable-coded
  * warnings with byte-offset context); only structurally unrecoverable input throws
  * a Telecom fatal. Conservative on emit.
  *
@@ -14,7 +14,7 @@
  * @module @cosyte/ncpdp/telecom
  */
 export { parseTelecom, claim, type TelecomParseOptions, type TelecomTransaction } from "./parse.js";
-export { serializeTelecom } from "./serialize.js";
+export { serializeTelecom, type TelecomSerializeOptions } from "./serialize.js";
 export {
   buildTelecomRequest,
   type TelecomRequestInput,

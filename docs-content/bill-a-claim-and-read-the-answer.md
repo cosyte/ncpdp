@@ -53,7 +53,7 @@ c?.cardholderId; // => "SYNTHCARD09"
 c?.product?.id; // => "99999999999"
 c?.quantityDispensed?.impliedDecimal; // => "30.000"
 
-// Emit is canonical: the parsed claim serializes to the same bytes.
+// Emit is faithful: the parsed claim serializes to the bytes it was read from.
 serializeTelecom(t) === wire; // => true
 ```
 

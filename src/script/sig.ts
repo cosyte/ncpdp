@@ -44,11 +44,11 @@ export interface SigField {
  *
  * **Safety contract.** The free-text {@link sigText} is the source of truth and
  * is preserved **verbatim**; the structured view is **additive** and clearly
- * flagged lossy (see {@link "../common/warnings".SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY}).
+ * flagged lossy (see {@link "../common/warnings".SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY}).
  * The two are **never reconciled**: when structured dosing and the free text
  * disagree, both are surfaced as-is. An ambiguous structured dose is never
  * collapsed into a confident value (see
- * {@link "../common/warnings".SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE}).
+ * {@link "../common/warnings".SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE}).
  *
  * **A component only decodes when its element name is grounded.** A slot whose
  * name this release cannot trace to a published field label always reads
@@ -282,7 +282,7 @@ const DOSE_QUANTITY_NAMES = SIG_COMPONENT_NAMES.dose;
  * Lenient and lossy by construction: every component is read independently and
  * tagged with its provenance; unrecoverable ambiguity downgrades a field to
  * `"absent"` and warns rather than guessing. The free-text `<SigText>` is always
- * preserved verbatim. Raises {@link "../common/warnings".SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY}
+ * preserved verbatim. Raises {@link "../common/warnings".SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY}
  * once when any structured component is decoded.
  *
  * @param medEl - The `<MedicationPrescribed>` (or equivalent) element.
@@ -338,7 +338,10 @@ export function extractStructuredSig(
 
   if (hasStructuredData) {
     warnings.push(
-      scriptWarning(SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY, scriptPosition(sigPath)),
+      scriptWarning(
+        SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY,
+        scriptPosition(sigPath),
+      ),
     );
   }
 
@@ -348,7 +351,7 @@ export function extractStructuredSig(
 /**
  * Read the dose quantity, with the never-confident-dose fail-safe: when a dose
  * structure is present but no unambiguous quantity can be read, the dose is left
- * `"absent"` and {@link SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE} is raised.
+ * `"absent"` and {@link SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE} is raised.
  */
 function readDose(sigEl: XmlElement, sigPath: string, warnings: NcpdpScriptWarning[]): SigField {
   const doseEl = firstNamed(sigEl, DOSE_QUANTITY_NAMES);
@@ -361,7 +364,7 @@ function readDose(sigEl: XmlElement, sigPath: string, warnings: NcpdpScriptWarni
   // Surface it as absent rather than guessing, and flag it.
   warnings.push(
     scriptWarning(
-      SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE,
       // `doseEl.name` comes from the closed DOSE_QUANTITY_NAMES list, so it is
       // safe here; it is spelled out because a future widening of that list to
       // "whatever the element was called" would silently make it unsafe.

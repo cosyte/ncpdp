@@ -79,7 +79,9 @@ describe("cobOtherPayments: request COB (05)", () => {
     ]);
     const t = parseTelecom(raw);
     expect(cobOtherPayments(t)).toHaveLength(1);
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.COB_COUNT_MISMATCH);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_COB_COUNT_MISMATCH,
+    );
   });
 });
 
@@ -165,6 +167,8 @@ describe("cobOtherPayments: rows and counts a sender left incomplete", () => {
     ]);
     const t = parseTelecom(raw);
     expect(cobOtherPayments(t).map((p) => p.coverageType)).toEqual(["01", "02"]);
-    expect(t.warnings.map((w) => w.code)).not.toContain(TELECOM_WARNING_CODES.COB_COUNT_MISMATCH);
+    expect(t.warnings.map((w) => w.code)).not.toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_COB_COUNT_MISMATCH,
+    );
   });
 });

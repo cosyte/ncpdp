@@ -65,7 +65,7 @@ describe("parseScript with strict: true", () => {
 
   it("still throws a fatal code for input that is not a SCRIPT message", () => {
     const err = caught(() => parseScript("not xml", { strict: true }));
-    expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NOT_XML);
+    expect((err as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
   });
 
   it("throws even when a profile is attached", () => {
@@ -118,6 +118,8 @@ describe("parseTelecom with strict: true", () => {
 
   it("still throws a fatal code for empty input", () => {
     const err = caught(() => parseTelecom("", { strict: true }));
-    expect((err as NcpdpTelecomParseError).code).toBe(TELECOM_FATAL_CODES.EMPTY_INPUT);
+    expect((err as NcpdpTelecomParseError).code).toBe(
+      TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT,
+    );
   });
 });

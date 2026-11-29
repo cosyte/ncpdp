@@ -9,6 +9,10 @@
  * position, a typed read, a built or serialized text, an error's class, code or message, or whether
  * a returned object is frozen) changes a digest.
  *
+ * Serialized text is recorded in canonical form (`normalize: true`), so the canonical writer stays
+ * held to the base. The default emit gives back the text read; a SCRIPT message's `toString()`,
+ * recorded as it is, shows that default, and the faithful default has its own tests.
+ *
  * Every message is synthetic: this package's own fixtures, the benchmark shapes at small sizes,
  * messages written here for the paths the work touches (a note that carries markup, CDATA, a
  * comment, a processing instruction or a stray `<`; repeated segments and fields; transmission-level
@@ -295,7 +299,7 @@ function observeMessage(obs: Observation, label: string, message: ScriptMessage)
   );
   obs.add(
     `${label}:serialize`,
-    attempt(() => serializeScript(message)),
+    attempt(() => serializeScript(message, { normalize: true })),
   );
   obs.add(
     `${label}:partition`,
@@ -323,7 +327,9 @@ export function observeScript(raw: string): string {
   if (parsed !== undefined) {
     observeMessage(obs, "plain", parsed);
     const message = parsed;
-    const reparsed = attempt(() => observeScriptText(serializeScript(message)));
+    const reparsed = attempt(() =>
+      observeScriptText(serializeScript(message, { normalize: true })),
+    );
     obs.add("reparse", reparsed);
   }
   obs.add(
@@ -423,7 +429,7 @@ function observeTransmission(obs: Observation, label: string, t: TelecomTransact
   });
   obs.add(
     `${label}:serialize`,
-    attempt(() => serializeTelecom(t)),
+    attempt(() => serializeTelecom(t, { normalize: true })),
   );
   obs.add(
     `${label}:partition`,

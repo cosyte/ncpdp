@@ -68,14 +68,14 @@ getDefaultProfile(); // => undefined
 
 ## Define your own profile
 
-`defineProfile` validates a profile and returns it frozen. A profile can extend others; each quirk
+`defineNcpdpProfile` validates a profile and returns it frozen. A profile can extend others; each quirk
 names the standard, its effect (`relaxes`, `adds`, or `requires`), a summary, where the convention is
 documented, the warnings it predicts, and the fixture in your own test corpus that shows it.
 
 ```ts runnable
-import { defineProfile, profiles } from "@cosyte/ncpdp/profiles";
+import { defineNcpdpProfile, profiles } from "@cosyte/ncpdp/profiles";
 
-const partner = defineProfile({
+const partner = defineNcpdpProfile({
   name: "synthetic-switch",
   description: "A synthetic switch that also forwards unmodeled response statuses.",
   extends: profiles.pbm,
@@ -96,13 +96,13 @@ partner.lineage; // => ["pbm", "synthetic-switch"]
 partner.describe().expectedWarnings; // => ["NCPDP_TELECOM_UNKNOWN_REJECT_CODE", "NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS"]
 ```
 
-`defineProfile` throws `NcpdpProfileError` for a profile it cannot accept: a missing name, an
+`defineNcpdpProfile` throws `NcpdpProfileError` for a profile it cannot accept: a missing name, an
 unknown option, or a quirk with no fixture path, an unknown standard or effect, or a warning code
 outside the package's registries. It checks that the fixture path is relative and well formed; it
 does not read the file.
 
 Reference: [`partitionWarnings`](./api/@cosyte/ncpdp.md#partitionwarnings),
-[`defineProfile`](./api/@cosyte/ncpdp.md#defineprofile),
+[`defineNcpdpProfile`](./api/@cosyte/ncpdp.md#definencpdpprofile),
 [`setDefaultProfile`](./api/@cosyte/ncpdp.md#setdefaultprofile), and
 [`profiles`](./api/@cosyte/ncpdp/profiles.md#profiles).
 

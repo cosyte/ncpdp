@@ -1,7 +1,7 @@
 /**
  * Public barrel for the `@cosyte/ncpdp` profile subsystem. Assembles
  * the `profiles` namespace object and re-exports the public profile API:
- * `defineProfile`, `setDefaultProfile`, `getDefaultProfile`,
+ * `defineNcpdpProfile`, `setDefaultProfile`, `getDefaultProfile`,
  * `partitionWarnings`, the `NcpdpProfileError` class, and the supporting types.
  *
  * Contract (mirrors x12/hl7): individual built-ins are NOT top-level named
@@ -21,7 +21,7 @@
  * @module @cosyte/ncpdp/profiles
  */
 
-export { defineProfile } from "./define.js";
+export { defineNcpdpProfile, defineProfile } from "./define.js";
 export { setDefaultProfile, getDefaultProfile } from "./default.js";
 export { partitionWarnings } from "./apply.js";
 export type { NcpdpWarningPartition } from "./apply.js";
@@ -42,7 +42,7 @@ import { surescripts } from "./surescripts.js";
 
 /**
  * Namespace object exposing the shipped built-in profiles, one per NCPDP
- * standard. Each is authored via the public `defineProfile()` API and grounded
+ * standard. Each is authored via the public `defineNcpdpProfile()` API and grounded
  * in a committed fixture that demonstrates it.
  *
  * @example

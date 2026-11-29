@@ -168,17 +168,17 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
   {
     name: "/<root> (root element local name)",
     plant: (m) => `<${m} version="2017071">${SYNTH_HEADER}<Body/></${m}>`,
-    expectCode: SCRIPT_FATAL_CODES.NO_MESSAGE_ROOT,
+    expectCode: SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NO_MESSAGE_ROOT,
   },
   {
     name: "/Message/Body/<transaction> (unmodeled transaction element name)",
     plant: (m) => scriptMessage(`<${m}><Note>synthetic</Note></${m}>`),
-    expectCode: SCRIPT_WARNING_CODES.UNSUPPORTED_TRANSACTION,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_TRANSACTION,
   },
   {
     name: "/Message/Body/Status/<child> (element name inside a response)",
     plant: (m) => scriptMessage(`<Status><${m}>synthetic</${m}></Status>`),
-    expectCode: SCRIPT_WARNING_CODES.MISSING_REQUIRED_ELEMENT,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_MISSING_REQUIRED_ELEMENT,
   },
   {
     name: "/Message/Body/RxRenewalResponse/Response/<child> (unrecognized outcome element name)",
@@ -186,7 +186,7 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
       scriptMessage(
         `<RxRenewalResponse><Response><${m}>synthetic</${m}></Response></RxRenewalResponse>`,
       ),
-    expectCode: SCRIPT_WARNING_CODES.LIFECYCLE_OUTCOME_UNRECOGNIZED,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED,
   },
   {
     name: "/Message/Body/NewRx/MedicationPrescribed/Sig//<child> (SIG component element name)",
@@ -206,19 +206,19 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
           `</DoseAdministration></Instruction></Sig>` +
           `</MedicationPrescribed></NewRx>`,
       ),
-    expectCode: SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE,
   },
 
   // --- attribute values ------------------------------------------------
   {
     name: "/Message/@version (root version attribute)",
     plant: (m) => scriptMessage(newRxWithSig({}), m),
-    expectCode: SCRIPT_WARNING_CODES.UNSUPPORTED_VERSION_TOLERATED,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED,
   },
   {
     name: "/Message/Body/NewRx/MedicationPrescribed/@SchemaVersion (arbitrary attribute value)",
     plant: (m) => scriptMessage(newRxWithSig({ medAttr: m })),
-    expectCode: SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY,
   },
   {
     name: "/Message/Body/NewRx//ProductCode/@Qualifier (code-system qualifier attribute)",
@@ -226,7 +226,7 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
       scriptMessage(
         newRxWithSig({ productCode: "00000000001", productQualifier: m, strength: true }),
       ),
-    expectCode: SCRIPT_WARNING_CODES.STRENGTH_CODED_AND_EXPLICIT,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT,
   },
 
   // --- element values, including the ones that really are PHI ----------
@@ -234,17 +234,17 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
     name: "/Message/Body/Status/Code (response <Code> value)",
     plant: (m) =>
       scriptMessage(`<Error><Code>900</Code></Error><Status><Code>${m}</Code></Status>`),
-    expectCode: SCRIPT_WARNING_CODES.RESPONSE_AMBIGUOUS_DISPOSITION,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_RESPONSE_AMBIGUOUS_DISPOSITION,
   },
   {
     name: "/Message/Body/NewRx//ProductCode (drug product code / NDC slot)",
     plant: (m) => scriptMessage(newRxWithSig({ productCode: m, strength: true })),
-    expectCode: SCRIPT_WARNING_CODES.STRENGTH_CODED_AND_EXPLICIT,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT,
   },
   {
     name: "/Message/Body/NewRx//DrugDescription (drug description value)",
     plant: (m) => scriptMessage(newRxWithSig({ drugDescription: m })),
-    expectCode: SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY,
   },
   {
     name: "/Message/Header/MessageID (routing identifier value)",
@@ -252,7 +252,7 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
       `<?xml version="1.0" encoding="UTF-8"?><Message>` +
       `<Header><MessageID>${m}</MessageID></Header>` +
       `<Body>${newRxWithSig({})}</Body></Message>`,
-    expectCode: SCRIPT_WARNING_CODES.VERSION_ABSENT,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_VERSION_ABSENT,
   },
   {
     name: "/Message/Body/RxRenewalResponse//RequestReferenceNumber (Rx reference value)",
@@ -261,7 +261,7 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
         `<RxRenewalResponse><RequestReferenceNumber>${m}</RequestReferenceNumber>` +
           `<Response><Approved/><Denied/></Response></RxRenewalResponse>`,
       ),
-    expectCode: SCRIPT_WARNING_CODES.LIFECYCLE_AMBIGUOUS_OUTCOME,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME,
   },
 
   {
@@ -273,7 +273,7 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
           newRxWithSig({}).replace(/^<NewRx>|<\/NewRx>$/g, "") +
           `</NewRx>`,
       ),
-    expectCode: SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY,
   },
   {
     name: "/Message/Header/Version (version carried as an element, not an attribute)",
@@ -281,19 +281,19 @@ export const SCRIPT_SLOTS: DiagnosticSlot<string>[] = [
       `<?xml version="1.0" encoding="UTF-8"?><Message>` +
       `<Header><MessageID>SYNTH-MSG-0001</MessageID><Version>${m}</Version></Header>` +
       `<Body>${newRxWithSig({})}</Body></Message>`,
-    expectCode: SCRIPT_WARNING_CODES.UNSUPPORTED_VERSION_TOLERATED,
+    expectCode: SCRIPT_WARNING_CODES.NCPDP_SCRIPT_UNSUPPORTED_VERSION_TOLERATED,
   },
 
   // --- the whole document, when it is not XML at all --------------------
   {
     name: "raw input (no XML element at all)",
     plant: (m) => m,
-    expectCode: SCRIPT_FATAL_CODES.NOT_XML,
+    expectCode: SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML,
   },
   {
     name: "raw input (DOCTYPE / ENTITY declaration refused)",
     plant: (m) => `<!DOCTYPE Message [<!ENTITY x "${m}">]><Message/>`,
-    expectCode: SCRIPT_FATAL_CODES.NOT_XML,
+    expectCode: SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML,
   },
 ];
 
@@ -369,12 +369,12 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
   {
     name: "Segment Identification 111-AM (segment id value)",
     plant: (m) => requestTransmission({}, [segment("07", [["D2", "RX0000001"]]), segment(m, [])]),
-    expectCode: TELECOM_WARNING_CODES.MALFORMED_SEGMENT_ID,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_SEGMENT_ID,
   },
   {
     name: "field token with an unmodeled 2-char id and a long value",
     plant: (m) => requestTransmission({}, [segment("99", [["ZZ", m]])]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     // Transmission-level segments, ahead of the first Group Separator, are decoded
@@ -385,44 +385,44 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
       segment(m, [["C4", "19800101"]]) +
       GS +
       segment("07", [["D2", "RX0000001"]]),
-    expectCode: TELECOM_WARNING_CODES.MALFORMED_SEGMENT_ID,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_SEGMENT_ID,
   },
   {
     name: "first field of a segment is not AM (segment id unreadable)",
     plant: (m) => requestTransmission({}, [[`D2${m}`, "ZZSYNTH"].join(FS)]),
-    expectCode: TELECOM_WARNING_CODES.MISSING_SEGMENT_ID,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_MISSING_SEGMENT_ID,
   },
   {
     name: "field token too short to carry an id (malformed field)",
     plant: (m) => requestTransmission({}, [rawSegment("99", ["X", `ZZ${m}`])]),
-    expectCode: TELECOM_WARNING_CODES.MALFORMED_FIELD,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_FIELD,
   },
 
   // --- fixed Transaction Header slots ----------------------------------
   {
     name: "Processor Control Number 104-A4 (fixed header)",
     plant: (m) => requestTransmission({ pcn: m }, [UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "BIN Number 101-A1 (fixed header, 6 chars wide)",
     plant: (m) => requestTransmission({ bin: m }, [UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Date of Service 401-D1 (fixed header)",
     plant: (m) => requestTransmission({ dateOfService: m }, [UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Service Provider ID 201-B1 (fixed header)",
     plant: (m) => requestTransmission({ providerId: m }, [UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Software Vendor / Certification ID 110-AK (fixed header)",
     plant: (m) => requestTransmission({ softwareId: m }, [UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
 
   // --- request-side value slots ----------------------------------------
@@ -437,32 +437,32 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
         ]),
         UNKNOWN_SEGMENT_99,
       ]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Prescription / Service Reference Number 402-D2 (Rx number slot)",
     plant: (m) => requestTransmission({}, [segment("07", [["D2", m]]), UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Cardholder ID 302-C2 (member id slot)",
     plant: (m) => requestTransmission({}, [segment("04", [["C2", m]]), UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Group ID 301-C1 (group id slot)",
     plant: (m) => requestTransmission({}, [segment("04", [["C1", m]]), UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Prescriber ID 411-DB (prescriber slot)",
     plant: (m) => requestTransmission({}, [segment("03", [["DB", m]]), UNKNOWN_SEGMENT_99]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     name: "Reason For Service Code 439-E4 (request DUR)",
     plant: (m) => requestTransmission({}, [segment("08", [["E4", m]])]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_DUR_REASON,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_DUR_REASON,
   },
   {
     name: "Compound Product ID 489-TE, with a declared/decoded count mismatch",
@@ -475,7 +475,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
           ["ED", "0010000"],
         ]),
       ]),
-    expectCode: TELECOM_WARNING_CODES.COMPOUND_COUNT_MISMATCH,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_COMPOUND_COUNT_MISMATCH,
   },
   {
     name: "Other Payer ID 340-7C, with a declared/decoded COB count mismatch",
@@ -488,7 +488,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
           ["DV", "0004000"],
         ]),
       ]),
-    expectCode: TELECOM_WARNING_CODES.COB_COUNT_MISMATCH,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_COB_COUNT_MISMATCH,
   },
   {
     name: "Other Payer Processor Control Number 991-MH, on a COB count mismatch",
@@ -501,7 +501,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
           ["MH", m],
         ]),
       ]),
-    expectCode: TELECOM_WARNING_CODES.COB_COUNT_MISMATCH,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_COB_COUNT_MISMATCH,
   },
   {
     name: "Other Payer Group ID 992-MJ, on a COB count mismatch",
@@ -514,7 +514,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
           ["MJ", m],
         ]),
       ]),
-    expectCode: TELECOM_WARNING_CODES.COB_COUNT_MISMATCH,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_COB_COUNT_MISMATCH,
   },
   {
     name: "Prior Authorization Number Submitted 462-EV",
@@ -526,7 +526,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
         ]),
         UNKNOWN_SEGMENT_99,
       ]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_SEGMENT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
   },
   {
     // The second transaction is fully decoded now, so the marker rides on a
@@ -540,7 +540,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
       segment("07", [["D2", "RX0000001"]]) +
       GS +
       segment("07", [["D2", m]]),
-    expectCode: TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
   },
   {
     // 109-A9 is one byte wide, so whatever is planted here reaches the header
@@ -553,14 +553,14 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
       Array.from({ length: 10 }, (_unused, i) => GS + segment("07", [["D2", `RX000004${i}`]])).join(
         "",
       ),
-    expectCode: TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
   },
 
   // --- response-side value slots ---------------------------------------
   {
     name: "Transaction Response Status 112-AN (unmodeled status value)",
     plant: (m) => responseTransmission([segment("21", [["AN", m]])]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_RESPONSE_STATUS,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS,
   },
   {
     name: "Reject Code 511-FB (unrecognized reject value)",
@@ -571,7 +571,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
           ["FB", m],
         ]),
       ]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_REJECT_CODE,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_REJECT_CODE,
   },
   {
     name: "Additional Message Information 526-FQ, on a status/reject conflict",
@@ -583,7 +583,7 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
           ["FQ", m],
         ]),
       ]),
-    expectCode: TELECOM_WARNING_CODES.STATUS_CONFLICT,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_STATUS_CONFLICT,
   },
   {
     name: "DUR Free Text Message 544-FY (response DUR)",
@@ -595,29 +595,29 @@ export const TELECOM_SLOTS: DiagnosticSlot<string>[] = [
           ["FY", m],
         ]),
       ]),
-    expectCode: TELECOM_WARNING_CODES.UNKNOWN_RESPONSE_STATUS,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS,
   },
 
   // --- fatal paths -------------------------------------------------------
   {
     name: "raw input shorter than the fixed Transaction Header",
     plant: (m) => m.slice(0, 20),
-    expectCode: TELECOM_FATAL_CODES.NO_HEADER,
+    expectCode: TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER,
   },
   {
     name: "raw input with an unrecognizable version stamp",
     plant: (m) => `999999ZZ${m}`.padEnd(60, "0"),
-    expectCode: TELECOM_FATAL_CODES.UNSUPPORTED_VERSION,
+    expectCode: TELECOM_FATAL_CODES.NCPDP_TELECOM_UNSUPPORTED_VERSION,
   },
   {
     name: "raw input carrying a body with no FS/GS/RS framing at all",
     plant: (m) => requestHeader({}) + m,
-    expectCode: TELECOM_FATAL_CODES.INVALID_FRAMING,
+    expectCode: TELECOM_FATAL_CODES.NCPDP_TELECOM_INVALID_FRAMING,
   },
   {
     name: "F6 version stamp (recognized, not decoded)",
     plant: (m) => `999999F6B1${m}`.padEnd(60, "0") + FS + m,
-    expectCode: TELECOM_WARNING_CODES.VF6_NOT_DECODED,
+    expectCode: TELECOM_WARNING_CODES.NCPDP_TELECOM_VF6_NOT_DECODED,
   },
 ];
 

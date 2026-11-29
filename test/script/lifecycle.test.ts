@@ -160,7 +160,7 @@ describe("parseScript: lifecycle outcome fail-safe behavior", () => {
     expect(body.outcome).toBe("denied");
     expect(approvalOf(body.outcome)).toBe("negative");
     expect(msg.warnings.map((w) => w.code)).toContain(
-      SCRIPT_WARNING_CODES.LIFECYCLE_AMBIGUOUS_OUTCOME,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_AMBIGUOUS_OUTCOME,
     );
   });
 
@@ -173,7 +173,7 @@ describe("parseScript: lifecycle outcome fail-safe behavior", () => {
     expect(approvalOf(body.outcome)).toBe("indeterminate");
     expect(approvalOf(body.outcome)).not.toBe("affirmative");
     expect(msg.warnings.map((w) => w.code)).toContain(
-      SCRIPT_WARNING_CODES.LIFECYCLE_OUTCOME_UNRECOGNIZED,
+      SCRIPT_WARNING_CODES.NCPDP_SCRIPT_LIFECYCLE_OUTCOME_UNRECOGNIZED,
     );
   });
 });

@@ -1,3 +1,4 @@
+import { withShortKeys } from "../common/registry.js";
 import type { TelecomHeader } from "./header.js";
 import type { TelecomPosition } from "./position.js";
 import { TELECOM_WARNING_MESSAGES, type TelecomWarningCode } from "./warnings.js";
@@ -9,29 +10,35 @@ import { TELECOM_WARNING_MESSAGES, type TelecomWarningCode } from "./warnings.js
  * or a version whose byte layout this reader cannot trust. Everything
  * recoverable is a warning instead (see {@link "./warnings".TELECOM_WARNING_CODES}).
  *
+ * Each key equals its code. The short keys of earlier releases still read the same code,
+ * deprecated, until the next minor release.
+ *
  * @example
  * ```ts
  * import { TELECOM_FATAL_CODES } from "@cosyte/ncpdp/telecom";
- * TELECOM_FATAL_CODES.NO_HEADER; // "NCPDP_TELECOM_NO_HEADER"
+ * TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER; // "NCPDP_TELECOM_NO_HEADER"
  * ```
  */
-export const TELECOM_FATAL_CODES = {
-  /** Input is empty or whitespace-only. */
-  EMPTY_INPUT: "EMPTY_INPUT",
-  /** Input is too short to contain the fixed Transaction Header. */
-  NO_HEADER: "NCPDP_TELECOM_NO_HEADER",
-  /**
-   * The message body carries content but none of the framing control characters
-   * needed to tokenize it into segments and fields; a separator is never guessed.
-   */
-  INVALID_FRAMING: "NCPDP_TELECOM_INVALID_FRAMING",
-  /**
-   * A version stamp is present but is neither the supported D.0 nor a recognized
-   * future stamp (e.g. F6); the fixed-header byte layout cannot be trusted, so
-   * the message is refused rather than decoded against the wrong offsets.
-   */
-  UNSUPPORTED_VERSION: "NCPDP_TELECOM_UNSUPPORTED_VERSION",
-} as const;
+export const TELECOM_FATAL_CODES = withShortKeys(
+  {
+    /** Input is empty or whitespace-only. */
+    NCPDP_TELECOM_EMPTY_INPUT: "NCPDP_TELECOM_EMPTY_INPUT",
+    /** Input is too short to contain the fixed Transaction Header. */
+    NCPDP_TELECOM_NO_HEADER: "NCPDP_TELECOM_NO_HEADER",
+    /**
+     * The message body carries content but none of the framing control characters
+     * needed to tokenize it into segments and fields; a separator is never guessed.
+     */
+    NCPDP_TELECOM_INVALID_FRAMING: "NCPDP_TELECOM_INVALID_FRAMING",
+    /**
+     * A version stamp is present but is neither the supported D.0 nor a recognized
+     * future stamp (e.g. F6); the fixed-header byte layout cannot be trusted, so
+     * the message is refused rather than decoded against the wrong offsets.
+     */
+    NCPDP_TELECOM_UNSUPPORTED_VERSION: "NCPDP_TELECOM_UNSUPPORTED_VERSION",
+  } as const,
+  "NCPDP_TELECOM_",
+);
 
 /** Union of the Telecom fatal error code string literals. */
 export type TelecomFatalCode = (typeof TELECOM_FATAL_CODES)[keyof typeof TELECOM_FATAL_CODES];
@@ -49,16 +56,16 @@ export type TelecomFatalCode = (typeof TELECOM_FATAL_CODES)[keyof typeof TELECOM
  * @example
  * ```ts
  * import { TELECOM_FATAL_CODES, TELECOM_FATAL_MESSAGES } from "@cosyte/ncpdp/telecom";
- * TELECOM_FATAL_MESSAGES[TELECOM_FATAL_CODES.EMPTY_INPUT]; // "Input is empty."
+ * TELECOM_FATAL_MESSAGES[TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT]; // "Input is empty."
  * ```
  */
 export const TELECOM_FATAL_MESSAGES: Readonly<Record<TelecomFatalCode, string>> = Object.freeze({
-  [TELECOM_FATAL_CODES.EMPTY_INPUT]: "Input is empty.",
-  [TELECOM_FATAL_CODES.NO_HEADER]:
+  [TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT]: "Input is empty.",
+  [TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER]:
     "Input is too short to contain the fixed Transaction Header (56 bytes for a D.0 request, 23 for a D.0 response).",
-  [TELECOM_FATAL_CODES.INVALID_FRAMING]:
+  [TELECOM_FATAL_CODES.NCPDP_TELECOM_INVALID_FRAMING]:
     "Message body carries content but none of the FS/GS/RS framing control characters; a separator is never guessed.",
-  [TELECOM_FATAL_CODES.UNSUPPORTED_VERSION]:
+  [TELECOM_FATAL_CODES.NCPDP_TELECOM_UNSUPPORTED_VERSION]:
     "Version stamp is neither the supported D.0 nor a recognized future stamp; byte layout cannot be trusted.",
 });
 
@@ -83,7 +90,7 @@ function isTelecomFatalCode(code: string): code is TelecomFatalCode {
  *   parseTelecom("");
  * } catch (err) {
  *   if (err instanceof NcpdpTelecomParseError) {
- *     err.code; // "EMPTY_INPUT"
+ *     err.code; // "NCPDP_TELECOM_EMPTY_INPUT"
  *   }
  * }
  * ```
@@ -120,41 +127,48 @@ export class NcpdpTelecomParseError extends Error {
  * than producing malformed wire output that a downstream system would have to
  * reject. These are distinct from the parser's {@link TELECOM_FATAL_CODES}.
  *
+ * Each key equals its code. The short keys of earlier releases still read the same code,
+ * deprecated, until the next minor release.
+ *
  * @example
  * ```ts
  * import { TELECOM_BUILD_CODES } from "@cosyte/ncpdp/telecom";
- * TELECOM_BUILD_CODES.MISSING_TRANSACTION_CODE; // "NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"
+ * TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE; // "NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE"
  * ```
  */
-export const TELECOM_BUILD_CODES = {
-  /** No Transaction Code (103-A3) was supplied; a request cannot be routed without one. */
-  MISSING_TRANSACTION_CODE: "NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE",
-  /** A field separator / group separator / segment separator appeared inside supplied data. */
-  EMBEDDED_CONTROL_CHARACTER: "NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER",
-  /** A segment was supplied with no Segment Identification code. */
-  MISSING_SEGMENT_ID: "NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID",
-  /** A data field was supplied without a 2-character field identifier. */
-  INVALID_FIELD_ID: "NCPDP_TELECOM_BUILD_INVALID_FIELD_ID",
-  /**
-   * A segment was supplied with a Segment Identification (111-AM) code that is
-   * not exactly 2 characters. The builder refuses it for the same reason the
-   * parser refuses to promote one: 111-AM is 2 characters on the wire, and a
-   * longer value would put unbounded caller data on `segment.segmentId`, which
-   * the model documents as bounded and safe for a consumer to interpolate.
-   */
-  INVALID_SEGMENT_ID: "NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID",
-  /** A fixed-width header field was supplied with a value longer than its wire width. */
-  FIELD_TOO_LONG: "NCPDP_TELECOM_BUILD_FIELD_TOO_LONG",
-  /**
-   * A model carrying more than one decoded transaction was handed to the
-   * serializer. Emit is whole-message, one transaction per transmission, so the
-   * only two honest answers are to write every transaction or to refuse: writing
-   * the first and dropping the rest would turn a complete read into a silently
-   * partial message. The reader decodes them all; the writer says it cannot yet
-   * express them all.
-   */
-  MULTI_TRANSACTION_EMIT: "NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT",
-} as const;
+export const TELECOM_BUILD_CODES = withShortKeys(
+  {
+    /** No Transaction Code (103-A3) was supplied; a request cannot be routed without one. */
+    NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE: "NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE",
+    /** A field separator / group separator / segment separator appeared inside supplied data. */
+    NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER:
+      "NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER",
+    /** A segment was supplied with no Segment Identification code. */
+    NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID: "NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID",
+    /** A data field was supplied without a 2-character field identifier. */
+    NCPDP_TELECOM_BUILD_INVALID_FIELD_ID: "NCPDP_TELECOM_BUILD_INVALID_FIELD_ID",
+    /**
+     * A segment was supplied with a Segment Identification (111-AM) code that is
+     * not exactly 2 characters. The builder refuses it for the same reason the
+     * parser refuses to promote one: 111-AM is 2 characters on the wire, and a
+     * longer value would put unbounded caller data on `segment.segmentId`, which
+     * the model documents as bounded and safe for a consumer to interpolate.
+     */
+    NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID: "NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID",
+    /** A fixed-width header field was supplied with a value longer than its wire width. */
+    NCPDP_TELECOM_BUILD_FIELD_TOO_LONG: "NCPDP_TELECOM_BUILD_FIELD_TOO_LONG",
+    /**
+     * A model carrying more than one decoded transaction was handed to the
+     * serializer. Emit is whole-message, one transaction per transmission, so the
+     * only two honest answers are to write every transaction or to refuse: writing
+     * the first and dropping the rest would turn a complete read into a silently
+     * partial message. The reader decodes them all; the writer says it cannot yet
+     * express them all.
+     */
+    NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT: "NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT",
+  } as const,
+  "NCPDP_TELECOM_BUILD_",
+);
 
 /** Union of the Telecom builder error code string literals. */
 export type TelecomBuildCode = (typeof TELECOM_BUILD_CODES)[keyof typeof TELECOM_BUILD_CODES];
@@ -171,22 +185,23 @@ export type TelecomBuildCode = (typeof TELECOM_BUILD_CODES)[keyof typeof TELECOM
  * @example
  * ```ts
  * import { TELECOM_BUILD_CODES, TELECOM_BUILD_MESSAGES } from "@cosyte/ncpdp/telecom";
- * TELECOM_BUILD_MESSAGES[TELECOM_BUILD_CODES.INVALID_FIELD_ID];
+ * TELECOM_BUILD_MESSAGES[TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_FIELD_ID];
  * ```
  */
 export const TELECOM_BUILD_MESSAGES: Readonly<Record<TelecomBuildCode, string>> = Object.freeze({
-  [TELECOM_BUILD_CODES.MISSING_TRANSACTION_CODE]:
+  [TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_TRANSACTION_CODE]:
     "A Transaction Code (103-A3) is required to build a request.",
-  [TELECOM_BUILD_CODES.EMBEDDED_CONTROL_CHARACTER]:
+  [TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_EMBEDDED_CONTROL_CHARACTER]:
     "A supplied header field, field id, or field value carries an FS/GS/RS control character, which would corrupt the framing.",
-  [TELECOM_BUILD_CODES.MISSING_SEGMENT_ID]:
+  [TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MISSING_SEGMENT_ID]:
     "A segment must carry a Segment Identification (111-AM) code.",
-  [TELECOM_BUILD_CODES.INVALID_FIELD_ID]: "A data field id must be exactly 2 characters.",
-  [TELECOM_BUILD_CODES.INVALID_SEGMENT_ID]:
+  [TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_FIELD_ID]:
+    "A data field id must be exactly 2 characters.",
+  [TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_INVALID_SEGMENT_ID]:
     "A Segment Identification (111-AM) code must be exactly 2 characters.",
-  [TELECOM_BUILD_CODES.FIELD_TOO_LONG]:
+  [TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_FIELD_TOO_LONG]:
     "A supplied fixed-width header field is longer than its wire width.",
-  [TELECOM_BUILD_CODES.MULTI_TRANSACTION_EMIT]:
+  [TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT]:
     "This serializer emits one transaction per transmission; a model carrying more than one decoded transaction is refused rather than emitted with the others dropped.",
 });
 

@@ -55,7 +55,7 @@ export interface DrugCoded {
 /**
  * Explicit `<Strength>`. Surfaced independently of any strength implied by a
  * coded product: the two are **never reconciled** (see
- * {@link "../common/warnings".SCRIPT_WARNING_CODES.STRENGTH_CODED_AND_EXPLICIT}).
+ * {@link "../common/warnings".SCRIPT_WARNING_CODES.NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT}).
  */
 export interface Strength {
   readonly value?: string;
@@ -282,7 +282,10 @@ function extractMedication(
 
   if (coded !== undefined && strength !== undefined) {
     warnings.push(
-      scriptWarning(SCRIPT_WARNING_CODES.STRENGTH_CODED_AND_EXPLICIT, scriptPosition(path)),
+      scriptWarning(
+        SCRIPT_WARNING_CODES.NCPDP_SCRIPT_STRENGTH_CODED_AND_EXPLICIT,
+        scriptPosition(path),
+      ),
     );
   }
 

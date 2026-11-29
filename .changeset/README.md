@@ -63,7 +63,10 @@ statement of the change and of what to edit is not optional.
 
 `pnpm check:changeset-bumps` (run locally; no CI job runs it) enforces three things. Every
 changeset names `@cosyte/ncpdp` and no other package. Every changeset declares `patch`: `minor`,
-`major` and `none` are refused, and so is a file whose frontmatter it cannot read. And the marker,
+`major` and `none` are refused, and so is a file whose frontmatter it cannot read. The one exception
+is a release approved off the patch line, named by its changeset file, its bump and the version it
+moves from in `APPROVED_BUMPS` in `scripts/changeset-bumps.ts`; any other file, bump or version is
+refused as before. And the marker,
 outside a fenced code block: `What a caller must change:` opens its own paragraph and has text after
 it that is not "nothing", the older label `What to do:` is refused, and a summary whose first word
 is `Breaking` or `Narrowing` (in any case, behind any bold, italic, heading, quote or list marker)

@@ -17,6 +17,13 @@
  * The parsed structures are untouched by any of this. `header.dateOfService`,
  * `claim.dateOfBirth`, `patient.dateOfBirth` and every other date field are
  * still the verbatim strings they have always been; decoding one is opt-in.
+ *
+ * Its `year`, `month` and `day` are a day-precision `DateParts` as `@cosyte/dates`
+ * defines it, so a `DateValue` is passed to that package's conversions as it is
+ * (`toISO`, `toTemporal`, `toInstant`); they read the components and ignore
+ * `source`. That package accepts a year from 1000 to 9999 and throws a coded
+ * error for any other, so a year this decoder keeps as stated (`0050`) is
+ * refused there rather than converted.
  */
 export interface DateValue {
   /** The date exactly as it appeared on the wire. */

@@ -17,7 +17,7 @@ function notXml(raw: string): void {
     loadScriptXml(raw);
   } catch (error) {
     expect(error).toBeInstanceOf(NcpdpScriptParseError);
-    expect((error as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NOT_XML);
+    expect((error as NcpdpScriptParseError).code).toBe(SCRIPT_FATAL_CODES.NCPDP_SCRIPT_NOT_XML);
     return;
   }
   throw new Error("expected NOT_XML");

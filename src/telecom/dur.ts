@@ -158,7 +158,7 @@ export function collectDurWarnings(
     if (field.id === F_REASON && field.value !== "" && !DUR_REASON_MEANINGS.has(field.value)) {
       warnings.push(
         telecomWarning(
-          TELECOM_WARNING_CODES.UNKNOWN_DUR_REASON,
+          TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_DUR_REASON,
           telecomPosition(seg.byteOffset, F_REASON),
         ),
       );

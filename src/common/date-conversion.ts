@@ -9,19 +9,22 @@ import { daysInMonth, type DateValue } from "./date.js";
  * components and the value's precision is recoverable from it. There is no
  * `precision` key, no `source` key and no `isValid` key.
  *
- * This shape is shared verbatim with the sibling `@cosyte/*` parsers, so all
- * eight components are declared here even though this package can populate only
- * three of them. The one wire form decoded is `CCYYMMDD`, a whole calendar day,
- * so `year`, `month` and `day` are always present together and `hour`,
- * `minute`, `second`, `millisecond` and `offsetMinutes` are never present at
- * all. They are declared so that a consumer moving between two `@cosyte/*`
- * parsers reads one declaration rather than two.
+ * This is the shape of `DateParts` in `@cosyte/dates`, sub-second digits held
+ * as `fraction`, so all eight components are declared here even though this
+ * package can populate only three of them. The one wire form decoded is
+ * `CCYYMMDD`, a whole calendar day, so `year`, `month` and `day` are always
+ * present together and `hour`, `minute`, `second`, `fraction` and
+ * `offsetMinutes` are never present at all.
  *
  * Deleting `offsetMinutes` leaves an object that `Temporal.PlainDate.from` and
  * luxon's `DateTime.fromObject` accept with no key rename and no value
  * adjustment: `month` is spec-native 1 to 12 and the names are singular. That
  * compatibility is the reason for the shape. Neither library is a dependency of
  * this package and neither is imported here.
+ *
+ * @deprecated Use `DateParts` from `@cosyte/dates`, which has this shape. A
+ *   {@link "./date".DateValue} can be passed to `@cosyte/dates` as it is. This
+ *   name is removed in the next minor release.
  */
 export interface DateParts {
   /** Four-digit calendar year, as stated (`0050` is year 50, never 1950). */
@@ -36,13 +39,18 @@ export interface DateParts {
   readonly minute?: number;
   /** Second of minute, 0 to 59. Never populated by this package. */
   readonly second?: number;
-  /** Millisecond, 0 to 999. Never populated by this package. */
-  readonly millisecond?: number;
+  /** Sub-second precision as a fraction of one second, `0 <= fraction < 1`. Never populated by this package. */
+  readonly fraction?: number;
   /** Signed minutes east of UTC. Never populated by this package. */
   readonly offsetMinutes?: number;
 }
 
-/** The one option {@link toDate} takes, and the only key it carries. */
+/**
+ * The one option {@link toDate} takes, and the only key it carries.
+ *
+ * @deprecated Use `toInstant` from `@cosyte/dates` with its `offsetMinutes` or
+ *   `timeZone` option. This name is removed in the next minor release.
+ */
 export interface ToDateOptions {
   /**
    * The UTC offset, in signed minutes east of UTC, to assume for a value that
@@ -105,6 +113,10 @@ function pad(n: number, width: number): string {
  * usable components at all, and for a value whose components do not name a real
  * calendar day (February 30, month 13, day 0). Never throws, for any input.
  *
+ * @deprecated A {@link "./date".DateValue} already carries its components, and
+ *   `@cosyte/dates` accepts it as it is. This function is removed in the next
+ *   minor release.
+ *
  * @param value - A parsed date from {@link "./date".dateValue}.
  * @returns The stated components, or `undefined`.
  *
@@ -135,6 +147,10 @@ export function toObject(value: DateValue | null | undefined): DateParts | undef
  * calendar day: the string this returns always names a day that exists, so it
  * reads back as itself rather than being silently moved. Never throws, for any
  * input.
+ *
+ * @deprecated Use `toISO` from `@cosyte/dates`, which throws a coded
+ *   `DatePartsError` where this returns `undefined`. This function is removed in
+ *   the next minor release.
  *
  * @param value - A parsed date from {@link "./date".dateValue}.
  * @returns The ISO-8601 rendering, or `undefined`.
@@ -175,6 +191,10 @@ export function toISO(value: DateValue | null | undefined): string | undefined {
  * impossible day over into the following month. Never an `Invalid Date` either:
  * a partial answer wearing the shape of an instant is the one shape a caller
  * cannot tell from a real one.
+ *
+ * @deprecated Use `toInstant` from `@cosyte/dates`, which takes the zone as
+ *   `offsetMinutes` or `timeZone` and throws a coded error where this returns
+ *   `undefined`. This function is removed in the next minor release.
  *
  * @param value - A parsed date from {@link "./date".dateValue}.
  * @param options - The zone to assume; see {@link ToDateOptions}.

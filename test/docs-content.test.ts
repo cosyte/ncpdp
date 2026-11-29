@@ -241,9 +241,8 @@ describe("every sample on a hand-written page", () => {
  *
  *  - **The reverse coverage direction is keyed on the code PREFIXES the package ships**
  *    (`NCPDP_SCRIPT`, `NCPDP_TELECOM`, derived from the registries, not written here). A code
- *    with no such prefix is invisible to it: `EMPTY_INPUT` is shared between the two standards and
- *    is the one shipped code in that position, so were it retired while a page still named it,
- *    this rule would not say so. Widening the scan to every SCREAMING_SNAKE token was measured and
+ *    with no such prefix is invisible to it. Every shipped code carries one today, so the blind
+ *    spot holds no shipped code, but a future code without the prefix would not be seen. Widening the scan to every SCREAMING_SNAKE token was measured and
  *    refused: the pages legitimately name exported constants (`SCRIPT_WARNING_MESSAGES`,
  *    `KNOWN_SCRIPT_VERSIONS`, `SEGMENT_CODE_RANGES`) that are not diagnostic codes at all.
  *  - **"Named on a page" is a token match, not a claim that the page explains the code.** A page

@@ -24,7 +24,7 @@ export {
   type ParseScriptOptions,
 } from "./parse.js";
 export { ScriptMessage, type ScriptBody, type UnsupportedBody } from "./message.js";
-export { serializeScript } from "./serialize.js";
+export { serializeScript, type SerializeScriptOptions } from "./serialize.js";
 export {
   buildNewRx,
   buildScriptResponse,

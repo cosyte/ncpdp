@@ -1,8 +1,8 @@
 /**
- * Validation helpers for `defineProfile()`. Every validator returns `void` on
+ * Validation helpers for `defineNcpdpProfile()`. Every validator returns `void` on
  * success and throws {@link "./errors.js".NcpdpProfileError} on failure.
  *
- * The name validator is split out so `defineProfile()` can call it FIRST and
+ * The name validator is split out so `defineNcpdpProfile()` can call it FIRST and
  * pass `opts.name` to every subsequent throw site (fail-fast: a caller who hits
  * a quirk error should see their own profile flagged by name).
  *
@@ -19,7 +19,7 @@ import { NcpdpProfileError } from "./errors.js";
 import type { NcpdpProfileQuirk, NcpdpProfileSpec, NcpdpWarningCode } from "./types.js";
 
 /**
- * Known top-level option keys accepted by `defineProfile()`. Any key outside
+ * Known top-level option keys accepted by `defineNcpdpProfile()`. Any key outside
  * this list throws with an optional Levenshtein "did you mean?" hint.
  *
  * @internal
@@ -104,18 +104,18 @@ function levenshtein(a: string, b: string): number {
 export function validateProfileName(opts: NcpdpProfileSpec): void {
   if (opts === null || opts === undefined) {
     throw new NcpdpProfileError(
-      `defineProfile: options is required and must be an object. Received: ${String(opts)}.`,
+      `defineNcpdpProfile: options is required and must be an object. Received: ${String(opts)}.`,
     );
   }
   if (typeof opts.name !== "string") {
     throw new NcpdpProfileError(
-      "defineProfile: 'name' is required and must be a non-empty string. " +
+      "defineNcpdpProfile: 'name' is required and must be a non-empty string. " +
         `Received: ${JSON.stringify((opts as { name?: unknown }).name)}.`,
     );
   }
   if (opts.name.trim().length === 0) {
     throw new NcpdpProfileError(
-      "defineProfile: 'name' is required and must be a non-empty string. " +
+      "defineNcpdpProfile: 'name' is required and must be a non-empty string. " +
         `Received: ${JSON.stringify(opts.name)}.`,
       opts.name,
     );

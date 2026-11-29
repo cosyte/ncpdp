@@ -96,13 +96,18 @@ const ids = (segments: readonly { readonly segmentId: string }[]): string[] =>
   segments.map((s) => s.segmentId);
 const codes = (warnings: readonly NcpdpTelecomWarning[]): string[] => warnings.map((w) => w.code);
 
+/** The option that asks for the canonical form in place of the text read. */
+const NORMALIZE = { normalize: true } as const;
+
 describe("segments before the first Group Separator (request)", () => {
   it("decodes one transaction, with no count mismatch, when Insurance and Patient lead", () => {
     const t = parseTelecom(oneClaim());
 
     expect(t.transactions).toHaveLength(1);
     expect(t.decodedTransactionCount).toBe(1);
-    expect(codes(t.warnings)).not.toContain(TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH);
+    expect(codes(t.warnings)).not.toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
+    );
     expect(t.warnings).toHaveLength(0);
   });
 
@@ -187,7 +192,9 @@ describe("segments before the first Group Separator (request)", () => {
     expect(t.decodedTransactionCount).toBe(0);
     expect(ids(t.transmissionSegments)).toEqual(["04", "01"]);
     expect(ids(t.segments)).toEqual(["04", "01"]);
-    expect(codes(t.warnings)).toEqual([TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH]);
+    expect(codes(t.warnings)).toEqual([
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
+    ]);
     expect(claim(t)).toBeUndefined();
   });
 
@@ -199,8 +206,8 @@ describe("segments before the first Group Separator (request)", () => {
     expect(t.transactions).toHaveLength(1);
     expect(t.transactions[0]?.warnings).toHaveLength(0);
     expect(codes(t.warnings)).toEqual([
-      TELECOM_WARNING_CODES.MALFORMED_FIELD,
-      TELECOM_WARNING_CODES.MISSING_SEGMENT_ID,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_FIELD,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MISSING_SEGMENT_ID,
     ]);
   });
 });
@@ -243,7 +250,9 @@ describe("a first transaction written without its Group Separator", () => {
     expect(t.transactionCount).toBe("2");
     expect(t.decodedTransactionCount).toBe(1);
     expect(t.transactions).toHaveLength(1);
-    expect(codes(t.warnings)).toEqual([TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH]);
+    expect(codes(t.warnings)).toEqual([
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
+    ]);
   });
 
   it("keeps the first group verbatim on transmissionSegments and drops no segment", () => {
@@ -258,7 +267,7 @@ describe("a first transaction written without its Group Separator", () => {
   });
 
   it("writes every segment back, and the result re-reads the same way", () => {
-    const wire = serializeTelecom(parseTelecom(firstWithoutGroupSeparator()));
+    const wire = serializeTelecom(parseTelecom(firstWithoutGroupSeparator()), NORMALIZE);
     const again = parseTelecom(wire);
 
     expect(wire).toContain("RX0000041");
@@ -300,13 +309,13 @@ describe("segments before the first Group Separator (response)", () => {
 describe("the serializer writes transmission-level segments back in front of the Group Separator", () => {
   it("writes a request it used to refuse, and the result re-parses to the same split", () => {
     const t = parseTelecom(oneClaim());
-    const wire = serializeTelecom(t);
+    const wire = serializeTelecom(t, NORMALIZE);
     const again = parseTelecom(wire);
 
     expect(wire).toBe(oneClaim());
     expect(ids(again.transmissionSegments)).toEqual(["04", "01"]);
     expect(ids(again.transactions[0]?.segments ?? [])).toEqual(["07", "03"]);
-    expect(serializeTelecom(again)).toBe(wire);
+    expect(serializeTelecom(again, NORMALIZE)).toBe(wire);
   });
 
   it("writes a response with a transmission-level segment, and re-reads it the same way", () => {
@@ -316,7 +325,7 @@ describe("the serializer writes transmission-level segments back in front of the
       buildSegment({ id: "20", fields: [["F4", "SYNTHETIC NOTE"]] }) +
       GS +
       buildSegment({ id: "21", fields: [["AN", "P"]] });
-    const wire = serializeTelecom(parseTelecom(raw));
+    const wire = serializeTelecom(parseTelecom(raw), NORMALIZE);
     const again = parseTelecom(wire);
 
     expect(wire).toBe(raw);
@@ -326,10 +335,10 @@ describe("the serializer writes transmission-level segments back in front of the
 
   it("writes transmission-level segments with no transaction behind them, idempotently", () => {
     const raw = buildHeader({ transactionCode: "B1" }) + [INSURANCE, PATIENT].join(RS) + GS;
-    const wire = serializeTelecom(parseTelecom(raw));
+    const wire = serializeTelecom(parseTelecom(raw), NORMALIZE);
 
     expect(wire).toBe(raw);
-    expect(serializeTelecom(parseTelecom(wire))).toBe(wire);
+    expect(serializeTelecom(parseTelecom(wire), NORMALIZE)).toBe(wire);
   });
 
   it("emits the bytes it is handed on segments, never a second copy of the transmission part", () => {

@@ -45,6 +45,7 @@ export {
   type ScriptBody,
   type UnsupportedBody,
   serializeScript,
+  type SerializeScriptOptions,
   buildNewRx,
   buildScriptResponse,
   type NewRxInput,
@@ -132,6 +133,7 @@ export {
   recognizeCodeSystem,
   codedValue,
   deepFreeze,
+  type DeprecatedShortKeys,
 } from "./common/index.js";
 
 export {
@@ -140,6 +142,7 @@ export {
   type TelecomParseOptions,
   type TelecomTransaction,
   serializeTelecom,
+  type TelecomSerializeOptions,
   buildTelecomRequest,
   type TelecomRequestInput,
   type TelecomHeaderInput,
@@ -236,6 +239,7 @@ export {
 // in a committed fixture that demonstrates it. Profiles are descriptive
 // (attribution + `partitionWarnings`); they never alter the parse.
 export {
+  defineNcpdpProfile,
   defineProfile,
   setDefaultProfile,
   getDefaultProfile,

@@ -1,6 +1,7 @@
 import type { CodedValue } from "../common/code-system.js";
 import type { DecimalValue } from "../common/decimal.js";
 import { NcpdpScriptBuildError, SCRIPT_BUILD_CODES } from "../common/errors.js";
+import { sourceOf } from "../common/source.js";
 import type { ScriptHeader } from "./header.js";
 import type {
   LifecycleRequest,
@@ -341,7 +342,9 @@ function bodyNode(body: ScriptBody): XmlNode {
       // placeholder tag this used to emit is gone deliberately: a placeholder is
       // what made two different unrecognized transactions emit as the same
       // bytes, and stabilising that collision was the defect, not the remedy.
-      throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION);
+      throw new NcpdpScriptBuildError(
+        SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION,
+      );
   }
 }
 
@@ -357,41 +360,68 @@ function headerNode(header: ScriptHeader): XmlNode | undefined {
 }
 
 /**
- * Serialize a parsed {@link ScriptMessage} back to canonical NCPDP SCRIPT XML.
- * The conservative (emit) half of Postel's Law: it walks the model faithfully and
- * never warns. Only the **modeled** fields are emitted: SCRIPT is a lossy
- * structural read, so a value the parser does not surface cannot be reproduced;
- * this is the honest round-trip contract.
+ * Options for {@link serializeScript}. Every field is optional, and
+ * `serializeScript(m)` is the faithful emit.
+ */
+export interface SerializeScriptOptions {
+  /**
+   * Write the canonical form even for a message {@link "./parse".parseScript}
+   * returned, in place of the text it was read from: only the modeled fields,
+   * with namespace prefixes and flattened wrappers dropped and indentation
+   * normalized. Defaults to `false`.
+   */
+  readonly normalize?: boolean;
+}
+
+/**
+ * Serialize a {@link ScriptMessage} to NCPDP SCRIPT XML. It never warns.
  *
- * The output is **canonical**, not byte-identical to the input: namespace
- * prefixes and wrapper elements the parser flattens (e.g. `<HumanPatient>`) are
- * dropped, and indentation is normalized. Serializing is idempotent:
- * `serialize(parse(serialize(m)))` equals `serialize(m)`. Values are XML-escaped;
- * because the XXE-safe loader does not resolve entities, a value carrying a raw
- * `<`, `>`, or `&` survives only when it was entity-free to begin with (the
- * synthetic corpus is).
+ * **Faithful by default.** A message {@link "./parse".parseScript} returned
+ * serializes to the text it was read from, character for character: every
+ * element, attribute, namespace prefix and byte of whitespace the parser does not
+ * model comes back as it arrived, and so does a transaction this library does
+ * not model. Only that very object does: a message built with
+ * `new ScriptMessage`, by a builder, or rebuilt from a parsed one with an edited
+ * field carries no read text and is written in canonical form.
  *
- * A message whose body is a transaction this library does not model
- * (`message.body.kind === "unsupported"`) is **refused**, not emitted: nothing
- * under such a transaction is modeled, so any document written for it would be a
- * well-formed one with the transaction body deleted. Branch on
- * `message.body.kind` before serializing, and relay the original bytes for a
- * transaction this library does not model.
+ * **Canonical form**, for any other message or with `normalize: true`: only the
+ * **modeled** fields are emitted, since SCRIPT is a lossy structural read.
+ * Namespace prefixes and wrapper elements the parser flattens (e.g.
+ * `<HumanPatient>`) are dropped, and indentation is normalized. Canonical emit is
+ * idempotent: with `n = { normalize: true }`,
+ * `serialize(parse(serialize(m, n)), n)` equals `serialize(m, n)`. Values are
+ * XML-escaped; because the XXE-safe loader does not resolve entities, a value
+ * carrying a raw `<`, `>`, or `&` survives only when it was entity-free to begin
+ * with (the synthetic corpus is).
  *
- * @param message - A parsed message from {@link "./parse".parseScript}.
- * @returns The canonical SCRIPT XML string.
+ * When the canonical form is written for a message whose body is a transaction
+ * this library does not model (`message.body.kind === "unsupported"`), emit is
+ * **refused**: nothing under such a transaction is modeled, so any document
+ * written for it would be a well-formed one with the transaction body deleted.
+ *
+ * @param message - A message from {@link "./parse".parseScript}, a builder, or `new ScriptMessage`.
+ * @param options - Optional {@link SerializeScriptOptions}.
+ * @returns The SCRIPT XML string: the text read, or the canonical form.
  * @throws {NcpdpScriptBuildError} with
- *   {@link "../common/errors".SCRIPT_BUILD_CODES.UNSUPPORTED_TRANSACTION} when the
- *   body is a transaction this library does not model. No string is returned.
+ *   {@link "../common/errors".SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_UNSUPPORTED_TRANSACTION} when
+ *   the canonical form is written and the body is a transaction this library does
+ *   not model. No string is returned.
  *
  * @example
  * ```ts
  * import { parseScript, serializeScript } from "@cosyte/ncpdp/script";
- * const xml = serializeScript(parseScript(raw));
- * parseScript(xml); // re-parses cleanly
+ * serializeScript(parseScript(raw)) === raw; // true: what was read
+ * serializeScript(parseScript(raw), { normalize: true }); // the canonical form
  * ```
  */
-export function serializeScript(message: ScriptMessage): string {
+export function serializeScript(
+  message: ScriptMessage,
+  options: SerializeScriptOptions = {},
+): string {
+  if (options.normalize !== true) {
+    const source = sourceOf(message);
+    if (source !== undefined) return source;
+  }
   const version = message.header.version;
   const attrs = version === undefined ? undefined : { version };
   const children = [

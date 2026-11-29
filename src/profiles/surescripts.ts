@@ -1,7 +1,7 @@
 /**
  * Built-in `surescripts` profile: common SCRIPT ePrescribing conventions seen
  * on the Surescripts routing network, which carries the vast majority of US
- * ePrescribing traffic. Authored via the public `defineProfile()` API; use via
+ * ePrescribing traffic. Authored via the public `defineNcpdpProfile()` API; use via
  * `parseScript(xml, { profile: profiles.surescripts })`.
  *
  * Every quirk is grounded in a committed synthetic SCRIPT fixture under
@@ -11,7 +11,7 @@
  * The profile is descriptive: attaching it NEVER alters the parse.
  */
 
-import { defineProfile } from "./define.js";
+import { defineNcpdpProfile } from "./define.js";
 
 /**
  * Built-in Surescripts SCRIPT profile. See the file header for grounding; use
@@ -25,7 +25,7 @@ import { defineProfile } from "./define.js";
  * msg.profile?.describe().adds.map((q) => q.id);
  * ```
  */
-export const surescripts = defineProfile({
+export const surescripts = defineNcpdpProfile({
   name: "surescripts",
   description: "Surescripts SCRIPT ePrescribing conventions: routing identifiers",
   quirks: [

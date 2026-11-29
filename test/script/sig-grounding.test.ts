@@ -94,10 +94,10 @@ describe("a component with no grounded element name decodes absent", () => {
   it("reports no structured data, and raises no lossy warning, when nothing decoded", () => {
     const { sig, codes } = sigOf("newrx-sig-unrecognized-names.xml");
     expect(sig?.hasStructuredData).toBe(false);
-    expect(codes).not.toContain(SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY);
+    expect(codes).not.toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY);
     // No element was matched as the dose quantity, so there is no ambiguity to
     // report either: the message simply carried nothing this release can read.
-    expect(codes).not.toContain(SCRIPT_WARNING_CODES.SIG_AMBIGUOUS_DOSE);
+    expect(codes).not.toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_AMBIGUOUS_DOSE);
   });
 
   it("still decodes the components whose names ARE grounded", () => {
@@ -114,6 +114,6 @@ describe("a component with no grounded element name decodes absent", () => {
     expect(sig.siteOfAdministration.code?.value).toBe("123851003");
     expect(sig.administrationTiming).toEqual({ provenance: "derived", text: "twice daily" });
     expect(sig.hasStructuredData).toBe(true);
-    expect(codes).toContain(SCRIPT_WARNING_CODES.SIG_STRUCTURED_LOSSY);
+    expect(codes).toContain(SCRIPT_WARNING_CODES.NCPDP_SCRIPT_SIG_STRUCTURED_LOSSY);
   });
 });

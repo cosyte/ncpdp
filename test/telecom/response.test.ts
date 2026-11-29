@@ -92,7 +92,7 @@ describe("parseTelecom: response detection", () => {
 
   it("throws NO_HEADER when shorter than the response header minimum", () => {
     expect(() => parseTelecom("D0B1")).toThrowError(
-      expect.objectContaining({ code: TELECOM_FATAL_CODES.NO_HEADER }),
+      expect.objectContaining({ code: TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER }),
     );
     expect("D0B1".length).toBeLessThan(RESPONSE_HEADER_MIN_LENGTH);
   });
@@ -192,7 +192,9 @@ describe("responseStatus: rejected (a reject always wins)", () => {
     const s = responseStatus(t);
     expect(s?.disposition).toBe("rejected");
     expect(s?.statusConflict).toBe(true);
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.STATUS_CONFLICT);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_STATUS_CONFLICT,
+    );
   });
 
   it("an unrecognized status reads unknown, never paid", () => {
@@ -201,7 +203,9 @@ describe("responseStatus: rejected (a reject always wins)", () => {
     ]);
     const t = parseTelecom(raw);
     expect(responseStatus(t)?.disposition).toBe("unknown");
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.UNKNOWN_RESPONSE_STATUS);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS,
+    );
   });
 
   it("preserves an unknown reject code verbatim with known:false and warns", () => {
@@ -217,7 +221,9 @@ describe("responseStatus: rejected (a reject always wins)", () => {
     const t = parseTelecom(raw);
     const s = responseStatus(t);
     expect(s?.rejectCodes[0]).toEqual({ code: "ZZ", known: false });
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.UNKNOWN_REJECT_CODE);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_REJECT_CODE,
+    );
   });
 
   it("a declared reject count with no codes still resolves to rejected", () => {
@@ -249,7 +255,9 @@ describe("responseStatus: rejected (a reject always wins)", () => {
       },
     ]);
     const t = parseTelecom(raw);
-    const w = t.warnings.find((x) => x.code === TELECOM_WARNING_CODES.UNKNOWN_REJECT_CODE);
+    const w = t.warnings.find(
+      (x) => x.code === TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_REJECT_CODE,
+    );
     expect(w).toBeDefined();
     expect(w?.message).not.toContain("75");
     expect(JSON.stringify(w)).not.toContain('"75"');

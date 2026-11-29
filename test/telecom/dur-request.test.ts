@@ -60,7 +60,9 @@ describe("requestDur: request DUR/PPS (08)", () => {
       coAgentId: "1700000000",
     });
     expect(dur[0]?.reasonDescription).toBeUndefined();
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.UNKNOWN_DUR_REASON);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_DUR_REASON,
+    );
   });
 
   // The request path reads the same 439-E4 table as the response path, so a withdrawn
@@ -74,7 +76,9 @@ describe("requestDur: request DUR/PPS (08)", () => {
     expect(dur[0]).toMatchObject({ reasonForServiceCode: "MC", reasonKnown: false });
     expect(dur[0]?.reasonDescription).toBeUndefined();
 
-    const w = t.warnings.find((x) => x.code === TELECOM_WARNING_CODES.UNKNOWN_DUR_REASON);
+    const w = t.warnings.find(
+      (x) => x.code === TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_DUR_REASON,
+    );
     expect(w).toBeDefined();
     expect(w?.message).not.toContain("MC");
     expect(JSON.stringify(w)).not.toContain('"MC"');

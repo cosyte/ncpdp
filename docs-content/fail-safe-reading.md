@@ -32,9 +32,10 @@ So the parser does neither:
   transaction are all kept verbatim. Each decoded transaction keeps its own segments and warnings, so
   a malformed one costs only itself.
 
-The writer is the opposite. A serializer emits only spec-clean output, and a builder refuses input
-that is invalid by construction with a typed error rather than writing something a downstream system
-would reject. This split is often called Postel's Law: be liberal in what you accept and conservative
+The writer is the opposite. A builder writes only spec-clean output and refuses input that is
+invalid by construction with a typed error rather than writing something a downstream system would
+reject. A serializer gives a parsed message back as it was read, so a quirk is never silently
+corrected on the way out, and writes the canonical form only when asked to (`normalize: true`). This split is often called Postel's Law: be liberal in what you accept and conservative
 in what you send.
 
 ## The rules that hold whatever the input

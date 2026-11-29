@@ -102,7 +102,8 @@ codes inside them that carry no name are in
   other-payer amounts sum to a coordinated total).
 - No multi-transaction **emit**. These views take a decoded transaction's index (`compound(t, 1)`,
   `cobOtherPayments(t, 1)`, defaulting to `transactions[0]`);
-  `serializeTelecom` still writes one transaction per transmission and refuses a model carrying more.
+  in canonical form `serializeTelecom` still writes one transaction per transmission and refuses a
+  model carrying more.
 
 ## PHI
 

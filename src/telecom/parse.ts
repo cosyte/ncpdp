@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 
+import { recordSource } from "../common/source.js";
 import { ClaimSegments, readClaim, type TelecomClaim } from "./claim.js";
 import { collectCobWarnings } from "./cob.js";
 import { collectCompoundWarnings } from "./compound.js";
@@ -231,7 +232,7 @@ function collectTransactionCountWarning(
   if (declared === String(decoded.transactions.length)) return;
   warnings.push(
     telecomWarning(
-      TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
       telecomPosition(countOffset, TRANSACTION_COUNT_FIELD_ID),
     ),
   );
@@ -285,7 +286,7 @@ function firstTransactionView(decoded: DecodedBody): readonly TelecomSegment[] {
 
 function parseResponse(text: string, profile: NcpdpProfile | undefined): TelecomTransaction {
   if (text.length < RESPONSE_HEADER_MIN_LENGTH) {
-    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NO_HEADER, {
+    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER, {
       position: telecomPosition(0),
     });
   }
@@ -376,18 +377,19 @@ export function parseTelecom(
       : Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength).toString(
           options.encoding ?? "latin1",
         );
-  const transaction = readTelecom(text, resolveProfile(options.profile));
-  const first = transaction.warnings[0];
+  const read = readTelecom(text, resolveProfile(options.profile));
+  const first = read.warnings[0];
   if (options.strict === true && first !== undefined) {
     throw new NcpdpTelecomParseError(first.code, { position: first.position });
   }
-  return transaction;
+  // The read text rides on the returned model, so serializing it gives back what was read.
+  return Object.freeze(recordSource({ ...read }, text));
 }
 
 /** The lenient read of a decoded transmission's text: every warning collected, none thrown. */
 function readTelecom(text: string, profile: NcpdpProfile | undefined): TelecomTransaction {
   if (text.trim() === "") {
-    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.EMPTY_INPUT, {
+    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT, {
       position: telecomPosition(0),
     });
   }
@@ -397,7 +399,7 @@ function readTelecom(text: string, profile: NcpdpProfile | undefined): TelecomTr
   }
 
   if (text.length < D0_HEADER_LENGTH) {
-    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NO_HEADER, {
+    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER, {
       position: telecomPosition(0),
     });
   }
@@ -405,7 +407,7 @@ function readTelecom(text: string, profile: NcpdpProfile | undefined): TelecomTr
   const version = detectVersion(text);
 
   if (version.kind === "unsupported") {
-    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.UNSUPPORTED_VERSION, {
+    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NCPDP_TELECOM_UNSUPPORTED_VERSION, {
       position: telecomPosition(6, "A2"),
     });
   }
@@ -413,7 +415,9 @@ function readTelecom(text: string, profile: NcpdpProfile | undefined): TelecomTr
   const warnings: NcpdpTelecomWarning[] = [];
 
   if (version.kind === "f6") {
-    warnings.push(telecomWarning(TELECOM_WARNING_CODES.VF6_NOT_DECODED, telecomPosition(0, "A2")));
+    warnings.push(
+      telecomWarning(TELECOM_WARNING_CODES.NCPDP_TELECOM_VF6_NOT_DECODED, telecomPosition(0, "A2")),
+    );
     return Object.freeze({
       kind: "request",
       header: undecodedHeader(version.stamp),
@@ -431,7 +435,7 @@ function readTelecom(text: string, profile: NcpdpProfile | undefined): TelecomTr
   const body = text.slice(D0_HEADER_LENGTH);
 
   if (body.length > 0 && !hasFraming(body)) {
-    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.INVALID_FRAMING, {
+    throw new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NCPDP_TELECOM_INVALID_FRAMING, {
       position: telecomPosition(D0_HEADER_LENGTH),
     });
   }

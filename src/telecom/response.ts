@@ -565,7 +565,7 @@ export function collectResponseWarnings(
   const at = telecomPosition(seg.byteOffset, "AN");
 
   if (statusCode !== "" && !RESPONSE_STATUS_MEANINGS.has(statusCode)) {
-    warnings.push(telecomWarning(TELECOM_WARNING_CODES.UNKNOWN_RESPONSE_STATUS, at));
+    warnings.push(telecomWarning(TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_RESPONSE_STATUS, at));
   }
 
   for (const code of rejectValues) {
@@ -573,7 +573,7 @@ export function collectResponseWarnings(
     if (!isKnownRejectCode(code)) {
       warnings.push(
         telecomWarning(
-          TELECOM_WARNING_CODES.UNKNOWN_REJECT_CODE,
+          TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_REJECT_CODE,
           telecomPosition(seg.byteOffset, "FB"),
         ),
       );
@@ -582,6 +582,6 @@ export function collectResponseWarnings(
 
   const { conflict } = combineDisposition(statusCode, hasRejects);
   if (conflict) {
-    warnings.push(telecomWarning(TELECOM_WARNING_CODES.STATUS_CONFLICT, at));
+    warnings.push(telecomWarning(TELECOM_WARNING_CODES.NCPDP_TELECOM_STATUS_CONFLICT, at));
   }
 }

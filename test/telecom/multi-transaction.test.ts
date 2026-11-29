@@ -150,8 +150,8 @@ describe("a malformed later transaction is isolated", () => {
     expect(t.transactions[0]?.warnings).toHaveLength(0);
     expect(t.transactions[2]?.warnings).toHaveLength(0);
     expect(t.transactions[1]?.warnings.map((w) => w.code)).toEqual([
-      TELECOM_WARNING_CODES.MALFORMED_FIELD,
-      TELECOM_WARNING_CODES.MISSING_SEGMENT_ID,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_FIELD,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MISSING_SEGMENT_ID,
     ]);
     // The same warnings appear on the transmission, and their byte offsets fall
     // inside the second transaction, so attribution holds on the flat list too.
@@ -188,7 +188,7 @@ describe("the declared Transaction Count is reported beside the decoded number",
     // The declared value stays a string: never coerced, never defaulted.
     expect(typeof t.transactionCount).toBe("string");
     expect(t.warnings.map((w) => w.code)).not.toContain(
-      TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
     );
   });
 
@@ -205,18 +205,20 @@ describe("the declared Transaction Count is reported beside the decoded number",
     expect(t.decodedTransactionCount).toBe(2);
     expect(t.transactions).toHaveLength(2);
     expect(t.warnings.map((w) => w.code)).toContain(
-      TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
     );
     expect(claim(t, 1)?.prescriptionReferenceNumber).toBe("RX0000032");
   });
 
   it("points the mismatch warning at the Transaction Count field, carrying no wire bytes", () => {
     const t = parseTelecom(twoTransactions("3"));
-    const w = t.warnings.find((x) => x.code === TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH);
+    const w = t.warnings.find(
+      (x) => x.code === TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
+    );
 
     expect(w?.position).toEqual({ byteOffset: 20, fieldId: "A9" });
     expect(w?.message).toBe(
-      TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH],
+      TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH],
     );
     expect(w?.message).not.toContain("RX0000031");
     expect(w?.message).not.toContain("3");
@@ -243,9 +245,9 @@ describe("no maximum transaction count is enforced", () => {
 
     expect(t.warnings).toHaveLength(0);
     expect(codes.filter((c) => /MAX|LIMIT|TOO_MANY/i.test(c))).toHaveLength(0);
-    expect(TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH]).toContain(
-      "no maximum is enforced",
-    );
+    expect(
+      TELECOM_WARNING_MESSAGES[TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH],
+    ).toContain("no maximum is enforced");
   });
 });
 
@@ -267,7 +269,7 @@ describe("a declared count that is not a count", () => {
     expect(t.decodedTransactionCount).toBe(2);
     expect(t.transactionCount).toBe(raw.slice(20, 21).trim());
     expect(t.warnings.map((w) => w.code)).toContain(
-      TELECOM_WARNING_CODES.TRANSACTION_COUNT_MISMATCH,
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_TRANSACTION_COUNT_MISMATCH,
     );
     expect(claim(t, 1)?.prescriptionReferenceNumber).toBe("RX0000032");
   });
@@ -324,22 +326,34 @@ describe("single-transaction and empty transmissions are unchanged", () => {
 });
 
 describe("the emit boundary refuses rather than dropping a transaction", () => {
-  it("refuses to serialize a model carrying more than one decoded transaction", () => {
+  it("gives back every transaction of a parsed multi-transaction model, as it was read", () => {
+    const raw = syntheticMultiTransactionRequest();
+    expect(serializeTelecom(parseTelecom(raw))).toBe(raw);
+    const response = syntheticMultiTransactionResponse();
+    expect(serializeTelecom(parseTelecom(response))).toBe(response);
+  });
+
+  it("refuses the canonical form of a model carrying more than one decoded transaction", () => {
     const t = parseTelecom(syntheticMultiTransactionRequest());
 
     try {
-      serializeTelecom(t);
+      serializeTelecom(t, { normalize: true });
       expect.unreachable("serializing a multi-transaction model must not succeed");
     } catch (err) {
       expect(err).toBeInstanceOf(NcpdpTelecomBuildError);
-      expect((err as NcpdpTelecomBuildError).code).toBe(TELECOM_BUILD_CODES.MULTI_TRANSACTION_EMIT);
+      expect((err as NcpdpTelecomBuildError).code).toBe(
+        TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT,
+      );
     }
   });
 
   it("refuses a multi-transaction response model the same way", () => {
     const t = parseTelecom(syntheticMultiTransactionResponse());
-    expect(() => serializeTelecom(t)).toThrowError(
-      expect.objectContaining({ code: TELECOM_BUILD_CODES.MULTI_TRANSACTION_EMIT }),
+    // A copy carries no read text, so it is written in canonical form and refused too.
+    expect(() => serializeTelecom({ ...t })).toThrowError(
+      expect.objectContaining({
+        code: TELECOM_BUILD_CODES.NCPDP_TELECOM_BUILD_MULTI_TRANSACTION_EMIT,
+      }),
     );
   });
 

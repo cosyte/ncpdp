@@ -337,7 +337,7 @@ describe("Telecom conformance (archetype invariants)", () => {
   it("fatal-code surface is stable", () => {
     expect(sortedCodeSet(TELECOM_FATAL_CODES)).toMatchInlineSnapshot(`
       [
-        "EMPTY_INPUT",
+        "NCPDP_TELECOM_EMPTY_INPUT",
         "NCPDP_TELECOM_INVALID_FRAMING",
         "NCPDP_TELECOM_NO_HEADER",
         "NCPDP_TELECOM_UNSUPPORTED_VERSION",

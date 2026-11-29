@@ -105,7 +105,9 @@ describe("tokenizeBody", () => {
     const segs = tokenizeBody(`AM99${FS}D7X`, 56, warnings);
     expect(segs[0]?.segmentId).toBe("99");
     expect(segs[0]?.name).toBeUndefined();
-    expect(warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.UNKNOWN_SEGMENT);
+    expect(warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
+    );
   });
 
   it("warns when a segment does not start with AM, leaving id empty", () => {
@@ -113,14 +115,18 @@ describe("tokenizeBody", () => {
     const segs = tokenizeBody(`D7123`, 56, warnings);
     expect(segs[0]?.segmentId).toBe("");
     expect(segs[0]?.fields[0]?.id).toBe("D7");
-    expect(warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.MISSING_SEGMENT_ID);
+    expect(warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MISSING_SEGMENT_ID,
+    );
   });
 
   it("warns on a too-short field token but preserves it verbatim", () => {
     const warnings: NcpdpTelecomWarning[] = [];
     const segs = tokenizeBody(`AM07${FS}X`, 56, warnings);
     expect(segs[0]?.fields[0]).toMatchObject({ id: "", value: "X" });
-    expect(warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.MALFORMED_FIELD);
+    expect(warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_FIELD,
+    );
   });
 });
 
@@ -147,29 +153,29 @@ describe("impliedThreeDecimal / telecomQuantity", () => {
 });
 
 describe("parseTelecom fatals", () => {
-  it("throws EMPTY_INPUT on blank input", () => {
+  it("throws NCPDP_TELECOM_EMPTY_INPUT on blank input", () => {
     expect(() => parseTelecom("   ")).toThrowError(
-      expect.objectContaining({ code: TELECOM_FATAL_CODES.EMPTY_INPUT }),
+      expect.objectContaining({ code: TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT }),
     );
   });
 
   it("throws NO_HEADER when too short to hold the fixed header", () => {
     expect(() => parseTelecom("123456D0B1")).toThrowError(
-      expect.objectContaining({ code: TELECOM_FATAL_CODES.NO_HEADER }),
+      expect.objectContaining({ code: TELECOM_FATAL_CODES.NCPDP_TELECOM_NO_HEADER }),
     );
   });
 
   it("throws UNSUPPORTED_VERSION on an untrusted stamp", () => {
     const raw = buildHeader({ version: "ZZ" });
     expect(() => parseTelecom(raw)).toThrowError(
-      expect.objectContaining({ code: TELECOM_FATAL_CODES.UNSUPPORTED_VERSION }),
+      expect.objectContaining({ code: TELECOM_FATAL_CODES.NCPDP_TELECOM_UNSUPPORTED_VERSION }),
     );
   });
 
   it("throws INVALID_FRAMING when the body has content but no separators", () => {
     const raw = buildHeader() + "PLAINTEXTBODYNOFRAMING";
     expect(() => parseTelecom(raw)).toThrowError(
-      expect.objectContaining({ code: TELECOM_FATAL_CODES.INVALID_FRAMING }),
+      expect.objectContaining({ code: TELECOM_FATAL_CODES.NCPDP_TELECOM_INVALID_FRAMING }),
     );
   });
 
@@ -190,7 +196,9 @@ describe("parseTelecom F6", () => {
     const t = parseTelecom(raw);
     expect(t.header.versionRelease).toBe("F6");
     expect(t.segments).toHaveLength(0);
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.VF6_NOT_DECODED);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_VF6_NOT_DECODED,
+    );
   });
 });
 
@@ -342,9 +350,13 @@ describe("parseTelecom + claim (B1)", () => {
     expect(seg?.segmentId).toBe("");
     expect(seg?.name).toBeUndefined();
     expect(seg?.fields[0]).toMatchObject({ id: "AM", value: "07D2RX0000001D700093123456" });
-    expect(t.warnings.map((w) => w.code)).toContain(TELECOM_WARNING_CODES.MALFORMED_SEGMENT_ID);
+    expect(t.warnings.map((w) => w.code)).toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_MALFORMED_SEGMENT_ID,
+    );
     // No UNKNOWN_SEGMENT: there is no segment code to call unknown.
-    expect(t.warnings.map((w) => w.code)).not.toContain(TELECOM_WARNING_CODES.UNKNOWN_SEGMENT);
+    expect(t.warnings.map((w) => w.code)).not.toContain(
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
+    );
     // Nothing is lost, so the transmission still round-trips byte for byte.
     expect(serializeTelecom(t)).toBe(raw);
   });
@@ -352,7 +364,9 @@ describe("parseTelecom + claim (B1)", () => {
   it("still names a 2-character segment code it does not model", () => {
     const t = parseTelecom(buildHeader() + `AM99${FS}ZZSYNTH`);
     expect(t.segments[0]?.segmentId).toBe("99");
-    expect(t.warnings.map((w) => w.code)).toEqual([TELECOM_WARNING_CODES.UNKNOWN_SEGMENT]);
+    expect(t.warnings.map((w) => w.code)).toEqual([
+      TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT,
+    ]);
   });
 
   it("a parsed transaction is frozen", () => {
@@ -392,11 +406,11 @@ describe("tokenizer helpers on empty input", () => {
 
 describe("NcpdpTelecomParseError: position is optional", () => {
   it("carries no position when constructed without one", () => {
-    const err = new NcpdpTelecomParseError(TELECOM_FATAL_CODES.EMPTY_INPUT);
-    expect(err.code).toBe(TELECOM_FATAL_CODES.EMPTY_INPUT);
+    const err = new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT);
+    expect(err.code).toBe(TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT);
     expect(err.position).toBeUndefined();
     expect(
-      new NcpdpTelecomParseError(TELECOM_FATAL_CODES.EMPTY_INPUT, {}).position,
+      new NcpdpTelecomParseError(TELECOM_FATAL_CODES.NCPDP_TELECOM_EMPTY_INPUT, {}).position,
     ).toBeUndefined();
   });
 });

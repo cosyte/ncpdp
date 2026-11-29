@@ -315,6 +315,14 @@ describe("dateValue follows the common value-wrapper pattern", () => {
     });
   });
 
+  it("declares sub-second digits as fraction, the key @cosyte/dates uses, and no millisecond", () => {
+    const withFraction: DateParts = { year: 2026, month: 6, day: 29, fraction: 0.5 };
+    expect(withFraction.fraction).toBe(0.5);
+    // @ts-expect-error -- millisecond is not a key of DateParts
+    const withMillisecond: DateParts = { year: 2026, millisecond: 5 };
+    expect(Object.keys(withMillisecond)).toContain("millisecond");
+  });
+
   it("returns a frozen plain object, fresh per call", () => {
     const a = dateValue("19880705");
     const b = dateValue("19880705");
@@ -635,9 +643,9 @@ describe("the properties behind the skipped rows", () => {
     }
   });
 
-  it("never carries a millisecond key, so a stated fraction cannot be expressed (R7)", () => {
+  it("never carries a fraction key, so a stated fraction cannot be expressed (R7)", () => {
     for (const raw of ["19880705", "20260629"]) {
-      expect(Object.hasOwn(toObject(dateValue(raw)) ?? {}, "millisecond"), raw).toBe(false);
+      expect(Object.hasOwn(toObject(dateValue(raw)) ?? {}, "fraction"), raw).toBe(false);
       expect(toISO(dateValue(raw)), raw).not.toContain(".");
     }
   });
@@ -780,11 +788,12 @@ describe("README.md documents the surface", () => {
   // gate looks for is regularly split across two lines and a line-by-line match would miss it.
   const section = readme.slice(readme.indexOf("### Dates and times")).replace(/\s+/g, " ");
 
-  it("documents the three functions together", () => {
+  it("names the three deprecated functions and the release that removes them", () => {
     expect(readme).toContain("### Dates and times");
     expect(section).toContain("toObject");
     expect(section).toContain("toISO");
     expect(section).toContain("toDate");
+    expect(section).toContain("deprecated and are removed in the next minor release");
   });
 
   it("lists the wire form decoded and says the parsed fields stay verbatim strings", () => {
@@ -795,13 +804,9 @@ describe("README.md documents the surface", () => {
     expect(section).toContain("opt-in");
   });
 
-  it("states the offset-less toDate rule explicitly", () => {
-    expect(section).toContain("the host machine's timezone is never read and UTC is never assumed");
-  });
-
-  it("shows a worked import-aliasing example for two @cosyte parsers in one file", () => {
-    expect(section).toContain("toISO as ncpdpToISO");
-    expect(section).toContain("@cosyte/hl7");
+  it("sends conversions to @cosyte/dates, which never assumes a zone", () => {
+    expect(section).toContain('from "@cosyte/dates"');
+    expect(section).toContain("it never assumes a zone");
   });
 
   it("shows values the functions actually produce", () => {

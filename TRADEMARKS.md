@@ -13,7 +13,7 @@ whether a library works with it.
 
 ## Where the profiles come from
 
-The built-in profiles are authored through this package's own public `defineProfile()` API, from
+The built-in profiles are authored through this package's own public `defineNcpdpProfile()` API, from
 publicly available specifications. They are descriptive only: selecting a profile never changes a
 correct parse. They embed no privileged, confidential, or reverse-engineered material.
 

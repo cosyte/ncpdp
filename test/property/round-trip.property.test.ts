@@ -27,6 +27,7 @@ import {
 
 import {
   parseScript,
+  serializeScript,
   newRx,
   NcpdpScriptParseError,
   SCRIPT_FATAL_CODES,
@@ -189,7 +190,7 @@ describe("SCRIPT conformance (archetype invariants)", () => {
   it("fatal-code surface is stable", () => {
     expect(sortedCodeSet(SCRIPT_FATAL_CODES)).toMatchInlineSnapshot(`
       [
-        "EMPTY_INPUT",
+        "NCPDP_SCRIPT_EMPTY_INPUT",
         "NCPDP_SCRIPT_NOT_XML",
         "NCPDP_SCRIPT_NO_MESSAGE_ROOT",
         "NCPDP_SCRIPT_UNSUPPORTED_VERSION",
@@ -205,11 +206,14 @@ describe("SCRIPT conformance (archetype invariants)", () => {
         parsableScript().map((raw) => parseScript(raw)),
         responseScript().map(({ raw }) => parseScript(raw)),
       );
+      // In canonical form: the default emit gives back the text read, which would make the
+      // equality below hold for any serializer.
+      const canonical = (m: ScriptMessage): string => serializeScript(m, { normalize: true });
       roundTripProperty<ScriptMessage>({
         arbitrary: messages,
-        serialize: (m) => m.toString(),
+        serialize: canonical,
         parse: (raw) => parseScript(raw),
-        equals: (a, b) => a.toString() === b.toString(),
+        equals: (a, b) => canonical(a) === canonical(b),
       });
     },
   );

@@ -15,7 +15,7 @@ const ILLEGAL_XML_CHAR = /[\x00-\x08\x0b\x0c\x0e-\x1f]/;
 function assertCleanChars(value: unknown): void {
   if (typeof value === "string") {
     if (ILLEGAL_XML_CHAR.test(value)) {
-      throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.INVALID_CHARACTER);
+      throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_INVALID_CHARACTER);
     }
     return;
   }
@@ -76,8 +76,8 @@ interface NewRxBody {
 /**
  * Build a spec-clean SCRIPT **NewRx** message. The conservative (emit) half of
  * Postel's Law: it refuses to construct a NewRx with no prescribed-medication
- * description ({@link SCRIPT_BUILD_CODES.MISSING_MEDICATION}) or carrying an
- * XML-illegal control character ({@link SCRIPT_BUILD_CODES.INVALID_CHARACTER}),
+ * description ({@link SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_MEDICATION}) or carrying an
+ * XML-illegal control character ({@link SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_INVALID_CHARACTER}),
  * throwing {@link NcpdpScriptBuildError} rather than emitting an unusable message.
  *
  * The returned {@link ScriptMessage} serializes (via
@@ -101,7 +101,7 @@ interface NewRxBody {
 export function buildNewRx(input: NewRxInput): ScriptMessage {
   const description = input.medication.description?.trim() ?? "";
   if (description === "") {
-    throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.MISSING_MEDICATION);
+    throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_MEDICATION);
   }
   assertCleanChars(input);
 
@@ -143,9 +143,9 @@ function responseBody(input: ScriptResponseInput): ResponseBody {
 /**
  * Build a spec-clean SCRIPT response (`<Status>`/`<Error>`/`<Verify>`) message.
  * Refuses to construct a response with no `<Code>`
- * ({@link SCRIPT_BUILD_CODES.MISSING_RESPONSE_CODE}): the one field the parser
+ * ({@link SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE}): the one field the parser
  * itself flags as required, or an XML-illegal control character
- * ({@link SCRIPT_BUILD_CODES.INVALID_CHARACTER}).
+ * ({@link SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_INVALID_CHARACTER}).
  *
  * @param input - The response kind, code, optional description, and header.
  * @returns A frozen {@link ScriptMessage} carrying the response body.
@@ -164,7 +164,7 @@ function responseBody(input: ScriptResponseInput): ResponseBody {
  */
 export function buildScriptResponse(input: ScriptResponseInput): ScriptMessage {
   if (input.code.trim() === "") {
-    throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.MISSING_RESPONSE_CODE);
+    throw new NcpdpScriptBuildError(SCRIPT_BUILD_CODES.NCPDP_SCRIPT_BUILD_MISSING_RESPONSE_CODE);
   }
   assertCleanChars(input);
 

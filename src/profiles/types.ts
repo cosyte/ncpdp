@@ -3,7 +3,7 @@
  *
  * A profile captures **trading-partner / companion-guide conventions** as
  * typed, documented, fixture-grounded data: never silent leniency. It mirrors
- * the `@cosyte/x12` / `@cosyte/hl7` `defineProfile` shape, adapted to NCPDP's
+ * the `@cosyte/x12` / `@cosyte/hl7` profile factory shape, adapted to NCPDP's
  * reality: NCPDP is **two structurally unrelated standards** (SCRIPT XML
  * ePrescribing and the Telecommunication byte-framed claim standard), so every
  * quirk carries a {@link NcpdpStandard} discriminator and the registry spans
@@ -150,7 +150,7 @@ export interface NcpdpProfileDescription {
 }
 
 /**
- * A readonly, frozen profile produced by `defineProfile()`. Mirrors the
+ * A readonly, frozen profile produced by `defineNcpdpProfile()`. Mirrors the
  * x12/hl7 shape (name / description / lineage) plus NCPDP's `standard`-tagged
  * `quirks` axis and a structured `describe()`.
  *
@@ -172,13 +172,13 @@ export interface NcpdpProfile {
 }
 
 /**
- * Input accepted by `defineProfile()`. Every field except `name` is optional;
+ * Input accepted by `defineNcpdpProfile()`. Every field except `name` is optional;
  * `extends` composes parent profiles (lineage + quirks merge) the same way the
  * x12/hl7 `extends` does.
  *
  * @example
  * ```ts
- * import { defineProfile, profiles, type NcpdpProfileSpec } from "@cosyte/ncpdp/profiles";
+ * import { defineNcpdpProfile, profiles, type NcpdpProfileSpec } from "@cosyte/ncpdp/profiles";
  * const spec: NcpdpProfileSpec = {
  *   name: "my-regional-pbm",
  *   extends: profiles.pbm,
@@ -193,7 +193,7 @@ export interface NcpdpProfile {
  *     },
  *   ],
  * };
- * const profile = defineProfile(spec);
+ * const profile = defineNcpdpProfile(spec);
  * ```
  */
 export interface NcpdpProfileSpec {

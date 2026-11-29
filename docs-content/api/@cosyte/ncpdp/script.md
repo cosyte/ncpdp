@@ -345,6 +345,12 @@ Re-exports [serializeScript](../ncpdp.md#serializescript)
 
 ***
 
+### SerializeScriptOptions
+
+Re-exports [SerializeScriptOptions](../ncpdp.md#serializescriptoptions)
+
+***
+
 ### SigField
 
 Re-exports [SigField](../ncpdp.md#sigfield)

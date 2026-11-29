@@ -1,6 +1,6 @@
 /**
  * Build a spec-clean Telecom B1 billing claim, serialize it, and read it back. The builder refuses a
- * claim that is invalid by construction, the serializer only ever writes spec-clean output, and
+ * claim that is invalid by construction, the serializer gives a parsed claim back as it was read, and
  * quantities are scaled string-wise with the verbatim source kept, never through a float.
  *
  * Run from the repository root after `pnpm build`:
@@ -73,7 +73,7 @@ assert.equal(c.product.qualifier, "03");
 assert.equal(c.quantityDispensed?.source, "30000");
 assert.equal(c.quantityDispensed.impliedDecimal, "30.000");
 
-// Emit is canonical: serializing the parsed claim reproduces the same bytes.
+// Emit is faithful: serializing the parsed claim gives back the bytes it was read from.
 const again = serializeTelecom(parsed);
 console.log("re-serialized bytes identical:", again === wire);
 assert.equal(again, wire);

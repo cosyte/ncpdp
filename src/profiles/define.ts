@@ -1,5 +1,5 @@
 /**
- * `defineProfile()`: public factory for building {@link
+ * `defineNcpdpProfile()`: public factory for building {@link
  * "./types.js".NcpdpProfile} objects with validation + a structured
  * `describe()` attached. Mirrors the x12/hl7 flow: validate name → validate
  * keys → validate self quirks → merge `extends` → re-validate the merged set →
@@ -28,8 +28,8 @@ import { validateOptionKeys, validateProfileName, validateQuirks } from "./valid
  *
  * @example
  * ```ts
- * import { defineProfile } from "@cosyte/ncpdp/profiles";
- * const pbm = defineProfile({
+ * import { defineNcpdpProfile } from "@cosyte/ncpdp/profiles";
+ * const pbm = defineNcpdpProfile({
  *   name: "pbm",
  *   description: "PBM / clearinghouse Telecom claim conventions",
  *   quirks: [
@@ -48,7 +48,7 @@ import { validateOptionKeys, validateProfileName, validateQuirks } from "./valid
  * pbm.describe().requires;     // [{ id: "person-code-required", ... }]
  * ```
  */
-export function defineProfile(opts: NcpdpProfileSpec): NcpdpProfile {
+export function defineNcpdpProfile(opts: NcpdpProfileSpec): NcpdpProfile {
   // Fail-fast: name first so downstream throws can name the offending profile.
   validateProfileName(opts);
   validateOptionKeys(opts);
@@ -65,7 +65,7 @@ export function defineProfile(opts: NcpdpProfileSpec): NcpdpProfile {
   const description = mergeDescription(parents, opts.description);
 
   // Post-merge re-validation: catches a rogue parent (a hand-crafted
-  // NcpdpProfile bypassing defineProfile whose quirks violate the rules) and
+  // NcpdpProfile bypassing defineNcpdpProfile whose quirks violate the rules) and
   // id collisions introduced by the merge.
   validateQuirks(quirks, opts.name);
 
@@ -85,3 +85,17 @@ export function defineProfile(opts: NcpdpProfileSpec): NcpdpProfile {
 
   return Object.freeze(profile) as NcpdpProfile;
 }
+
+/**
+ * The earlier name of {@link defineNcpdpProfile}, kept for one minor release so a caller can move
+ * at their own pace. It is the same function: a profile built through either name is identical.
+ *
+ * @deprecated Use {@link defineNcpdpProfile}. This name is removed in the next minor release.
+ *
+ * @example
+ * ```ts
+ * import { defineNcpdpProfile } from "@cosyte/ncpdp/profiles";
+ * const partner = defineNcpdpProfile({ name: "partner" });
+ * ```
+ */
+export const defineProfile: (opts: NcpdpProfileSpec) => NcpdpProfile = defineNcpdpProfile;
