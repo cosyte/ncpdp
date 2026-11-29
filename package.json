@@ -151,7 +151,7 @@
     "check:process": "cosyte-process check",
     "check:test-selection": "tsx scripts/check-test-selection.ts",
     "check:changeset-bumps": "tsx scripts/check-changeset-bumps.ts",
-    "api-surface": "tsx scripts/api-surface.ts",
+    "api-surface": "cosyte-api-surface",
     "check:no-emdash": "cosyte-no-emdash",
     "check:no-internal-refs": "cosyte-internal-refs",
     "check:readme": "cosyte-readme",

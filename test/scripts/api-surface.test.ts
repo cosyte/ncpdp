@@ -1,6 +1,7 @@
 /**
  * The export-surface records under `release/` agree with a fresh build of the declarations, one
- * record per entry point, and the check names a drift without rewriting anything.
+ * record per entry point, and the check names a drift without rewriting anything. The check is the
+ * shared `cosyte-api-surface` bin from `@cosyte/script-utils`, which `pnpm api-surface` runs.
  *
  * The declarations are built by the real `tsup` with this repository's config into a throwaway
  * directory, so the test never reads a `dist/` left over from another run and never clobbers one.
@@ -16,12 +17,10 @@ import { dirname, join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ON_DENO, ON_WINDOWS } from "../_helpers/runtime.js";
+import { ON_DENO } from "../_helpers/runtime.js";
 
 const REPO_ROOT = join(import.meta.dirname, "..", "..");
-const TSX_BIN = join(REPO_ROOT, "node_modules", ".bin", "tsx");
-const SCRIPT = join(REPO_ROOT, "scripts", "api-surface.ts");
-/** A build plus a script run are well over the suite's default timeout. */
+/** A build plus a check run are well over the suite's default timeout. */
 const TIMEOUT = 180_000;
 
 /** Each entry point, with the declarations it builds and the record that holds them. */
@@ -53,6 +52,20 @@ function tsupBin(): string {
   return join(dirname(manifestPath), entry);
 }
 
+/**
+ * The entry file of the `cosyte-api-surface` bin, read from the package's `bin` field rather than
+ * from `node_modules/.bin`, whose shim Node cannot start on Windows.
+ */
+function apiSurfaceBin(): string {
+  const root = dirname(createRequire(import.meta.url).resolve("@cosyte/script-utils"));
+  const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+    bin?: Record<string, string>;
+  };
+  const entry = manifest.bin?.["cosyte-api-surface"];
+  if (entry === undefined) throw new Error(`${root} declares no cosyte-api-surface bin`);
+  return join(root, entry);
+}
+
 /** Run the check for one entry point against the fresh build, with a record of its own choice. */
 function check(
   entry: string,
@@ -60,8 +73,16 @@ function check(
   record: string,
 ): { status: number | null; output: string } {
   const r = spawnSync(
-    TSX_BIN,
-    [SCRIPT, "--entry", entry, "--declarations", join(out, declarations), "--inventory", record],
+    process.execPath,
+    [
+      apiSurfaceBin(),
+      "--entry",
+      entry,
+      "--declarations",
+      join(out, declarations),
+      "--inventory",
+      record,
+    ],
     { cwd: REPO_ROOT, encoding: "utf8", timeout: TIMEOUT },
   );
   return { status: r.status, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
@@ -69,11 +90,10 @@ function check(
 
 let out: string;
 
-// Skipped on Windows, where `node_modules/.bin/tsx` is a `.cmd` shim a subprocess call without a
-// shell cannot start, and under Deno, whose `node` runs a `.ts` script itself rather than through
-// the `tsx` loader. The records describe the same declarations on every system, and this runs on
-// Linux and macOS under Node.js.
-describe.skipIf(ON_WINDOWS || ON_DENO)("the export-surface records", () => {
+// Skipped under Deno, where `process.execPath` is Deno rather than the Node the bin is written
+// for. The records describe the same declarations on every system, and this runs on Linux,
+// Windows and macOS under Node.js.
+describe.skipIf(ON_DENO)("the export-surface records", () => {
   beforeAll(() => {
     out = mkdtempSync(join(tmpdir(), "api-surface-"));
     const build = spawnSync(process.execPath, [tsupBin(), "--out-dir", out], {
