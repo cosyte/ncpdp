@@ -40,7 +40,7 @@
 
 import { describe as suite, it, expect, beforeAll, afterAll } from "vitest";
 
-import { ON_WINDOWS } from "../_helpers/runtime.js";
+import { ON_WINDOWS, tsx } from "../_helpers/runtime.js";
 import { spawnSync } from "node:child_process";
 import {
   writeFileSync,
@@ -58,7 +58,6 @@ import { tmpdir } from "node:os";
 
 const REPO_ROOT = process.cwd();
 const SCANNER_PATH = join(REPO_ROOT, "scripts", "phi-scan.ts");
-const TSX_BIN = join(REPO_ROOT, "node_modules", ".bin", "tsx");
 
 // NCPDP Telecom separators (control chars).
 const FS = "\x1c";
@@ -118,7 +117,7 @@ interface RunResult {
 
 /** Run the scanner with its cwd set to `cwd` (the scanner treats cwd as the repo root). */
 function runScannerIn(cwd: string, args: string[]): RunResult {
-  const r = spawnSync(TSX_BIN, [SCANNER_PATH, ...args], { cwd, encoding: "utf8", shell: false });
+  const r = spawnSync(...tsx([SCANNER_PATH, ...args]), { cwd, encoding: "utf8", shell: false });
   return { code: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }
 
@@ -183,10 +182,9 @@ const ID_RULE = "identifier not in synthetic allow-list";
 const PHONE_RULE = "phone number outside the fictional block";
 
 /**
- * Skipped on Windows, every test in this file: each one starts the scanner through
- * `node_modules/.bin/tsx`, a `.cmd` shim there that a subprocess call without a shell cannot start,
- * and many build POSIX fixtures (symbolic links, a FIFO). The scanner is this repository's own
- * tooling, not the library, and it runs on Linux in CI and in the pre-commit hook.
+ * Skipped on Windows, every test in this file: many build POSIX fixtures (symbolic links, a
+ * FIFO). The scanner is this repository's own tooling, not the library, and it runs on Linux in
+ * CI and in the pre-commit hook.
  */
 const describe = suite.skipIf(ON_WINDOWS);
 
