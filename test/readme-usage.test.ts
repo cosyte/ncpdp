@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { ON_DENO, ON_WINDOWS } from "./_helpers/runtime.js";
+import { ON_DENO, ON_WINDOWS, tsx } from "./_helpers/runtime.js";
 
 import { fences, messageLiterals, section } from "./_helpers/first-use.js";
 
@@ -24,7 +24,6 @@ import { fences, messageLiterals, section } from "./_helpers/first-use.js";
  */
 const root = join(import.meta.dirname, "..");
 const readme = readFileSync(join(root, "README.md"), "utf8");
-const tsx = join(root, "node_modules", ".bin", "tsx");
 const CASE_TIMEOUT = 120_000;
 
 const usage = fences(section(readme, "## Usage"));
@@ -55,7 +54,12 @@ function run(source: string, fileName: string): { code: number; stdout: string; 
   expect(rewritten, "the example imports the package").not.toBe(source);
   const path = join(dir, fileName);
   writeFileSync(path, `${rewritten}\n`, "utf8");
-  const r = spawnSync(tsx, [path], { cwd: root, encoding: "utf8", shell: false, timeout: 60_000 });
+  const r = spawnSync(...tsx([path]), {
+    cwd: root,
+    encoding: "utf8",
+    shell: false,
+    timeout: 60_000,
+  });
   return { code: r.status ?? -1, stdout: r.stdout, stderr: r.stderr };
 }
 
@@ -65,10 +69,11 @@ describe("the README ## Usage example", () => {
     expect(shown?.lang).toBe("text");
   });
 
-  // This and AC-NP4 run the example in a subprocess through `node_modules/.bin/tsx`. Skipped on
-  // Windows, where that is a `.cmd` shim a subprocess call without a shell cannot start, and under
-  // Deno, whose `node` runs the example itself and does not resolve the source's `.js` imports to
-  // its `.ts` files as `tsx` does. Both run on Linux and macOS, and under Bun.
+  // This and AC-NP4 run the example in a subprocess under `tsx`. Skipped on Windows, where the
+  // rewritten imports are absolute paths, which Node's ESM loader refuses there as a URL with the
+  // drive letter for its scheme, and under Deno, whose `node` runs the example itself and does not
+  // resolve the source's `.js` imports to its `.ts` files as `tsx` does. Both run on Linux and
+  // macOS, and under Bun.
   it.skipIf(ON_WINDOWS || ON_DENO)(
     "AC-NP2: runs, and prints exactly the output the README shows beside it",
     () => {

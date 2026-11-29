@@ -57,10 +57,9 @@ const SUBPATHS: Record<string, string> = {
 };
 
 /**
- * Skipped on Windows, every test in this file: the build below starts a bare `pnpm`, a `.cmd` shim
- * there that a subprocess call without a shell cannot start, and the shared snippet suite imports
- * each built entry by its absolute path, which Node's loader refuses on Windows as a URL with the
- * drive letter for its scheme. The pages are the same bytes on every system, and the samples run
+ * Skipped on Windows, every test in this file: the shared snippet suite imports each built entry
+ * by its absolute path, which Node's loader refuses on Windows as a URL with the drive letter for
+ * its scheme. The pages are the same bytes on every system, and the samples run
  * against the built package on Linux and macOS, and under Bun and Deno.
  */
 const describe = suite.skipIf(ON_WINDOWS);
@@ -71,7 +70,12 @@ beforeAll(() => {
   // already rewritten to switch mutants on, and every mutant run reuses it: rebuilding it for each
   // one made the run's length, not the mutant, decide whether a mutant timed out.
   if (UNDER_MUTATION && existsSync(SUBPATHS["@cosyte/ncpdp"] ?? "")) return;
-  execFileSync("pnpm", ["build"], { cwd: root, stdio: "inherit" });
+  // On Windows `pnpm` is a `.cmd` shim, which Node starts only through a shell.
+  execFileSync("pnpm", ["build"], {
+    cwd: root,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+  });
 }, 120_000);
 
 /**
