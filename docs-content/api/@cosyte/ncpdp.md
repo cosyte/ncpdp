@@ -783,7 +783,7 @@ The code itself, verbatim.
 
 ***
 
-### DateParts
+### ~~DateParts~~
 
 The calendar components a parsed value actually stated, and nothing else.
 
@@ -793,13 +793,12 @@ absent: the key is not there at all, rather than there holding `undefined`.
 components and the value's precision is recoverable from it. There is no
 `precision` key, no `source` key and no `isValid` key.
 
-This shape is shared verbatim with the sibling `@cosyte/*` parsers, so all
-eight components are declared here even though this package can populate only
-three of them. The one wire form decoded is `CCYYMMDD`, a whole calendar day,
-so `year`, `month` and `day` are always present together and `hour`,
-`minute`, `second`, `millisecond` and `offsetMinutes` are never present at
-all. They are declared so that a consumer moving between two `@cosyte/*`
-parsers reads one declaration rather than two.
+This is the shape of `DateParts` in `@cosyte/dates`, sub-second digits held
+as `fraction`, so all eight components are declared here even though this
+package can populate only three of them. The one wire form decoded is
+`CCYYMMDD`, a whole calendar day, so `year`, `month` and `day` are always
+present together and `hour`, `minute`, `second`, `fraction` and
+`offsetMinutes` are never present at all.
 
 Deleting `offsetMinutes` leaves an object that `Temporal.PlainDate.from` and
 luxon's `DateTime.fromObject` accept with no key rename and no value
@@ -807,51 +806,57 @@ adjustment: `month` is spec-native 1 to 12 and the names are singular. That
 compatibility is the reason for the shape. Neither library is a dependency of
 this package and neither is imported here.
 
+#### Deprecated
+
+Use `DateParts` from `@cosyte/dates`, which has this shape. A
+  "./date".DateValue can be passed to `@cosyte/dates` as it is. This
+  name is removed in the next minor release.
+
 #### Properties
 
-##### day?
+##### ~~day?~~
 
 > `readonly` `optional` **day?**: `number`
 
 Calendar day of month.
 
-##### hour?
+##### ~~fraction?~~
+
+> `readonly` `optional` **fraction?**: `number`
+
+Sub-second precision as a fraction of one second, `0 <= fraction < 1`. Never populated by this package.
+
+##### ~~hour?~~
 
 > `readonly` `optional` **hour?**: `number`
 
 Hour of day, 0 to 23. Never populated by this package.
 
-##### millisecond?
-
-> `readonly` `optional` **millisecond?**: `number`
-
-Millisecond, 0 to 999. Never populated by this package.
-
-##### minute?
+##### ~~minute?~~
 
 > `readonly` `optional` **minute?**: `number`
 
 Minute of hour, 0 to 59. Never populated by this package.
 
-##### month?
+##### ~~month?~~
 
 > `readonly` `optional` **month?**: `number`
 
 Calendar month, 1 to 12: spec-native, never the JS `Date` 0 to 11.
 
-##### offsetMinutes?
+##### ~~offsetMinutes?~~
 
 > `readonly` `optional` **offsetMinutes?**: `number`
 
 Signed minutes east of UTC. Never populated by this package.
 
-##### second?
+##### ~~second?~~
 
 > `readonly` `optional` **second?**: `number`
 
 Second of minute, 0 to 59. Never populated by this package.
 
-##### year?
+##### ~~year?~~
 
 > `readonly` `optional` **year?**: `number`
 
@@ -879,6 +884,13 @@ specification is the quiet wrong answer this whole surface exists to refuse.
 The parsed structures are untouched by any of this. `header.dateOfService`,
 `claim.dateOfBirth`, `patient.dateOfBirth` and every other date field are
 still the verbatim strings they have always been; decoding one is opt-in.
+
+Its `year`, `month` and `day` are a day-precision `DateParts` as `@cosyte/dates`
+defines it, so a `DateValue` is passed to that package's conversions as it is
+(`toISO`, `toTemporal`, `toInstant`); they read the components and ignore
+`source`. That package accepts a year from 1000 to 9999 and throws a coded
+error for any other, so a year this decoder keeps as stated (`0050`) is
+refused there rather than converted.
 
 #### Properties
 
@@ -3635,13 +3647,18 @@ the per-transaction part, when a consumer needs to attribute one.
 
 ***
 
-### ToDateOptions
+### ~~ToDateOptions~~
 
 The one option [toDate](#todate) takes, and the only key it carries.
 
+#### Deprecated
+
+Use `toInstant` from `@cosyte/dates` with its `offsetMinutes` or
+  `timeZone` option. This name is removed in the next minor release.
+
 #### Properties
 
-##### assumeOffsetMinutes?
+##### ~~assumeOffsetMinutes?~~
 
 > `readonly` `optional` **assumeOffsetMinutes?**: `number`
 
@@ -7293,7 +7310,7 @@ telecomWarning(TELECOM_WARNING_CODES.NCPDP_TELECOM_UNKNOWN_SEGMENT, telecomPosit
 
 ***
 
-### toDate()
+### ~~toDate()~~
 
 > **toDate**(`value`, `options?`): `Date` \| `undefined`
 
@@ -7339,6 +7356,12 @@ The zone to assume; see [ToDateOptions](#todateoptions).
 
 The instant, or `undefined` when no determinate zone was supplied.
 
+#### Deprecated
+
+Use `toInstant` from `@cosyte/dates`, which takes the zone as
+  `offsetMinutes` or `timeZone` and throws a coded error where this returns
+  `undefined`. This function is removed in the next minor release.
+
 #### Example
 
 ```ts
@@ -7348,7 +7371,7 @@ toDate(dateValue("19880705"), { assumeOffsetMinutes: 0 }); // 1988-07-05T00:00:0
 
 ***
 
-### toISO()
+### ~~toISO()~~
 
 > **toISO**(`value`): `string` \| `undefined`
 
@@ -7378,6 +7401,12 @@ A parsed date from "./date".dateValue.
 `string` \| `undefined`
 
 The ISO-8601 rendering, or `undefined`.
+
+#### Deprecated
+
+Use `toISO` from `@cosyte/dates`, which throws a coded
+  `DatePartsError` where this returns `undefined`. This function is removed in
+  the next minor release.
 
 #### Example
 
@@ -7543,7 +7572,7 @@ decoded.transactions.length;                // 2
 
 ***
 
-### toObject()
+### ~~toObject()~~
 
 > **toObject**(`value`): [`DateParts`](#dateparts) \| `undefined`
 
@@ -7566,6 +7595,12 @@ A parsed date from "./date".dateValue.
 [`DateParts`](#dateparts) \| `undefined`
 
 The stated components, or `undefined`.
+
+#### Deprecated
+
+A "./date".DateValue already carries its components, and
+  `@cosyte/dates` accepts it as it is. This function is removed in the next
+  minor release.
 
 #### Example
 

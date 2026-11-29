@@ -241,24 +241,29 @@ shows them inline. The caveats that bite, and that no signature can show you, ar
 ### Dates and times
 
 Every date-bearing field on a parsed model is, and stays, the **verbatim string** that arrived on
-the wire. Nothing below rewrites one. The conversions are **opt-in**: you reach for them when you
-want a date as parts, as ISO-8601, or as an instant, and until you do, `header.dateOfService` and
+the wire. Nothing below rewrites one. Decoding is **opt-in**: `dateValue` turns a wire string into
+a `DateValue` (`source`, `year`, `month`, `day`), and until you call it, `header.dateOfService` and
 `claim.dateOfBirth` are exactly the characters the sender sent.
 
-`dateValue` decodes a wire string into a value; `toObject`, `toISO`, and `toDate` read that value.
-The three names are the same in every `@cosyte/*` parser.
+Conversions live in [`@cosyte/dates`](https://github.com/cosyte/dates), the one place every
+`@cosyte` parser sends its dates. A `DateValue` is a day-precision `DateParts` as that package
+defines it, so you pass it as it is:
 
 ```ts
-import { dateValue, toObject, toISO, toDate } from "@cosyte/ncpdp";
+import { dateValue } from "@cosyte/ncpdp";
+import { toISO, toInstant, toTemporal } from "@cosyte/dates";
 
 const dos = dateValue(t.header.dateOfService); // "20260629"
-
-toObject(dos); // { year: 2026, month: 6, day: 29 }: month is 1 to 12, never 0 to 11
-toISO(dos); // "2026-06-29": truncated to the precision stated, nothing appended
-toDate(dos); // undefined: see the timezone rule below
-toDate(dos, { assumeOffsetMinutes: 0 }); // 2026-06-29T00:00:00.000Z
-toDate(dos, { assumeOffsetMinutes: -300 }); // 2026-06-29T05:00:00.000Z
+if (dos !== undefined) {
+  toISO(dos); // "2026-06-29"
+  toTemporal(dos); // Temporal.PlainDate 2026-06-29
+  toInstant({ ...dos, hour: 0, minute: 0 }, { offsetMinutes: -300 }); // 2026-06-29T05:00:00Z
+}
 ```
+
+`@cosyte/dates` throws a coded `DatePartsError` for a value it cannot convert, and it never assumes
+a zone: an instant needs a time of day and a zone that you state. A year below 1000, which
+`dateValue` keeps as stated (`00500101` is year 50), is refused there rather than converted.
 
 **One wire form is decoded: `CCYYMMDD`.** It is the only date form this package declares, on Date
 of Service (401-D1) in the Transaction Header and on Date of Birth (304-C4) in the Patient segment.
@@ -270,37 +275,12 @@ this package does not redistribute or cite, and a date decoded from a guess is a
 nothing throws to announce. The fields themselves are untouched and still readable.
 
 **A day the calendar does not have is refused, never rolled over.** `dateValue("20240230")` is
-`undefined`, and so is a `DateValue` you build or spread yourself carrying those same components:
-the conversions apply the same 4/100/400 leap rule the decoder applies, so both routes answer alike
-for the same eight digits. Nothing here renders `"2024-02-30"`, which every ISO-8601 reader reads
-back as 1 March, and `toDate` never returns a day in the following month.
+`undefined`: the decoder applies the full 4/100/400 leap rule, so it never hands back a value that
+an ISO-8601 reader would move to 1 March.
 
-**`toDate` never guesses a zone.** No form decoded here carries a UTC offset, so the zone is never
-determinate on its own: with no `assumeOffsetMinutes` you get `undefined`, and **the host machine's
-timezone is never read and UTC is never assumed**. Supply the offset (an explicit `0` means "treat
-this naive value as UTC") or get nothing back. That refusal is the point: a date of birth resolved
-to a guessed zone lands on the previous day in every negative-offset zone, and it does it silently.
-
-`toObject` returns only the components the value stated, so `Object.keys()` recovers its precision.
-Deleting `offsetMinutes` leaves an object `Temporal.PlainDate.from` and luxon's
-`DateTime.fromObject` accept as-is. Neither library is a dependency here; this package stays
-zero-runtime-dependency apart from its XML parser.
-
-#### Using two `@cosyte` parsers in one file
-
-The three names are deliberately identical across the suite, so importing two parsers into one
-module means aliasing or namespacing them:
-
-```ts
-import { toISO as ncpdpToISO, dateValue } from "@cosyte/ncpdp";
-import { toISO as hl7ToISO, parseDtm } from "@cosyte/hl7";
-
-ncpdpToISO(dateValue(c.dateOfBirth)); // c: the Telecom claim view
-hl7ToISO(parseDtm(dtm)); // dtm: an HL7 v2 timestamp string
-
-// or namespace them instead
-import * as ncpdp from "@cosyte/ncpdp";
-```
+The earlier conversions in this package, `toObject`, `toISO`, `toDate`, and their types `DateParts`
+and `ToDateOptions`, are deprecated and are removed in the next minor release. They still work as
+before; move to `@cosyte/dates` when you upgrade.
 
 ## Compatibility
 
