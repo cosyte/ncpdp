@@ -17,9 +17,16 @@
  *                   used to decide whether a message was structurally read at all.
  *
  * Most violator fixtures are written to a throwaway temp dir so they never pollute
- * the committed corpus that `pnpm phi-scan` sweeps. The scanner is invoked via
- * spawnSync (array args, no shell) so the full CLI path (argv parse, exit code,
- * stderr) is exercised.
+ * the committed corpus that `pnpm phi-scan` sweeps.
+ *
+ * MOST CASES CALL THE SCANNER'S OWN `scan` IN THIS PROCESS (`runScannerIn`), with the
+ * repository and the arguments the command would take from its working directory and
+ * argv. It is the function the command runs, over the same engine, so it prints the
+ * same report and returns the same code; starting Node and compiling the script once
+ * per scan was most of this file's time. The scanner is still SPAWNED (`spawnScanner`,
+ * array args, no shell) for what only a process shows: the committed corpus, the three
+ * exit codes, `--staged`, a refused argument, a missing allow-list, a missing engine,
+ * and the entry guard. "The command and `scan` agree" holds the two together.
  *
  * The override-gate and scan-root suites are the exception and MUST seed inside the
  * repo: a violator in an OS temp dir is never enumerated by an all-mode scan, so
@@ -38,9 +45,10 @@
  * no shell-form.
  */
 
-import { describe as suite, it, expect, beforeAll, afterAll } from "vitest";
+import { describe as suite, it, expect, beforeAll, afterAll, vi } from "vitest";
 
-import { ON_WINDOWS, tsx } from "../_helpers/runtime.js";
+import { scan as runScan } from "../../scripts/phi-scan.js";
+import { ON_DENO, ON_WINDOWS, tsx } from "../_helpers/runtime.js";
 import { spawnSync } from "node:child_process";
 import {
   writeFileSync,
@@ -115,10 +123,26 @@ interface RunResult {
   stderr: string;
 }
 
-/** Run the scanner with its cwd set to `cwd` (the scanner treats cwd as the repo root). */
-function runScannerIn(cwd: string, args: string[]): RunResult {
-  const r = spawnSync(...tsx([SCANNER_PATH, ...args]), { cwd, encoding: "utf8", shell: false });
+/** Run the scanner's command in `cwd`, which it treats as the repo root. */
+function spawnScanner(cwd: string, args: string[], script = SCANNER_PATH): RunResult {
+  const r = spawnSync(...tsx([script, ...args]), { cwd, encoding: "utf8", shell: false });
   return { code: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
+}
+
+/** Run the same scan over `repoRoot` in this process, and take what it prints to each stream. */
+function runScannerIn(repoRoot: string, argv: string[]): RunResult {
+  const printed = { stdout: "", stderr: "" };
+  const spies = (["stdout", "stderr"] as const).map((name) =>
+    vi.spyOn(process[name], "write").mockImplementation((chunk) => {
+      printed[name] += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+      return true;
+    }),
+  );
+  try {
+    return { code: runScan({ repoRoot, argv }), ...printed };
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
 }
 
 function runScanner(args: string[]): RunResult {
@@ -245,7 +269,7 @@ describe("phi-scan: synthetic / allow-listed content passes (exit 0)", () => {
   });
 
   it("the committed corpus (all-mode) is clean, over a non-trivial number of files", () => {
-    const r = runScanner([]);
+    const r = spawnScanner(REPO_ROOT, []);
     expect(r.code, `stderr: ${r.stderr}`).toBe(0);
     expect(r.stdout).toMatch(/OK: no hits/);
     // The engine refuses a scan that observed nothing, so OK here is over a read corpus;
@@ -816,7 +840,7 @@ describe("phi-scan --staged", () => {
         `<Message><Name><LastName>Kowalczyk</LastName></Name>\n${PADDING}\n</Message>`,
       );
       git("add", "-A");
-      const r = runScannerIn(root, ["--staged"]);
+      const r = spawnScanner(root, ["--staged"]);
       expect(r.code, `stdout: ${r.stdout} stderr: ${r.stderr}`).toBe(1);
       expect(r.stderr).toContain(hitLine("<LastName>", NAME_RULE));
     } finally {
@@ -883,6 +907,109 @@ describe("phi-scan --staged", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The command itself, and that it agrees with the function most cases call
+// ---------------------------------------------------------------------------
+
+describe("phi-scan: the command and `scan` agree", () => {
+  const DIRTY = "test/fixtures/script/dirty.xml";
+
+  /** Run `fn` in a scratch repo with one clean file per root and, if asked, one violator, all staged. */
+  function inRepo(dirty: boolean, fn: (root: string) => void): void {
+    const { root, git } = makeScratchRepo();
+    try {
+      writeFileSync(join(root, "src", "index.ts"), "export const a = 1;\n");
+      writeFileSync(join(root, "test", "fixtures", "script", "clean.xml"), "<Message/>\n");
+      if (dirty) writeFileSync(join(root, DIRTY), VIOLATOR);
+      git("add", "-A");
+      fn(root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  it.each([
+    ["a clean sweep", 0, []],
+    ["a clean stage", 0, ["--staged"]],
+    ["hits on the sweep", 1, []],
+    ["hits in the pre-commit route", 1, ["--staged"]],
+    ["hits in a named path", 1, [DIRTY]],
+    ["a named path that does not exist", 2, ["test/absent.xml"]],
+    ["a bypass the log does not record", 2, ["--allow-fixture", "src/index.ts"]],
+  ])("%s exits %i, byte for byte the same", (_, code, args) => {
+    inRepo(code === 1, (root) => {
+      const spawned = spawnScanner(root, args);
+      expect(spawned.code, `stderr: ${spawned.stderr}`).toBe(code);
+      expect(spawned).toEqual(runScannerIn(root, args));
+    });
+  });
+
+  it("refuses at 2 when the allow-list is missing", () => {
+    inRepo(true, (root) => {
+      rmSync(join(root, "scripts", "phi-allow-list.txt"));
+      const r = spawnScanner(root, []);
+      expect(r.code, `stderr: ${r.stderr}`).toBe(2);
+      expect(r.stderr).toContain("allow-list not found");
+      expect(r).toEqual(runScannerIn(root, []));
+    });
+  });
+
+  it("exits 1 with no report when the engine is not installed", () => {
+    // The engine is a static import, so the runtime ends the process before the scan starts. It
+    // blocks the commit, though 1 also means hits.
+    inRepo(false, (root) => {
+      // Empty, and there so that Bun looks no further: with no such directory it installs the package.
+      mkdirSync(join(root, "node_modules"));
+      writeFileSync(join(root, "package.json"), '{ "type": "module" }\n');
+      const script = join(root, "scripts", "phi-scan.ts");
+      copyFileSync(SCANNER_PATH, script);
+      const r = spawnScanner(root, [], script);
+      expect(r.code, `stderr: ${r.stderr}`).toBe(1);
+      expect(r.stderr).toContain("@cosyte/script-utils");
+      expect(r.stderr).not.toContain("HIT:");
+      expect(r.stdout).not.toContain("OK");
+    });
+  });
+
+  // The script decides whether it is the command by comparing paths. If it decided wrongly it would
+  // scan nothing and exit 0, which is "clean", so each other way to name it runs over a violator.
+  //
+  // Skipped on Deno, where neither way reaches the comparison: Deno looks for the engine beside the
+  // link and does not find it, and will not start a file named without its extension.
+  it.skipIf(ON_DENO)("still scans when it is started through a symbolic link", () => {
+    inRepo(true, (root) => {
+      const link = join(mkdtempSync(join(dir, "link-")), "linked-phi-scan.ts");
+      symlinkSync(SCANNER_PATH, link);
+      const r = spawnScanner(root, [], link);
+      expect(r.code, `stderr: ${r.stderr}`).toBe(1);
+      expect(r.stderr).toContain(`HIT: ${DIRTY}`);
+      expect(r).toEqual(runScannerIn(root, []));
+    });
+  });
+
+  it.skipIf(ON_DENO)("still scans when it is started by its path without the extension", () => {
+    inRepo(true, (root) => {
+      const r = spawnScanner(root, [], SCANNER_PATH.replace(/\.ts$/, ""));
+      expect(r.code, `stderr: ${r.stderr}`).toBe(1);
+      expect(r.stderr).toContain(`HIT: ${DIRTY}`);
+      expect(r).toEqual(runScannerIn(root, []));
+    });
+  });
+
+  it("carries nothing from one scan into the next in the same process", () => {
+    inRepo(true, (dirty) => {
+      const first = runScannerIn(dirty, []);
+      expect(first.code).toBe(1);
+      inRepo(false, (clean) => {
+        const r = runScannerIn(clean, []);
+        expect(r.code, `stderr: ${r.stderr}`).toBe(0);
+        expect(r.stderr).toBe("");
+      });
+      expect(runScannerIn(dirty, [])).toEqual(first);
+    });
   });
 });
 
