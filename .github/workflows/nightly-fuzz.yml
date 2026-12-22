@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   fuzz:
-    uses: cosyte/.github/.github/workflows/nightly-fuzz.yml@bbba45503066df18858864486768487090259342 # workflows-2026-11-28-bbba45503066df18858864486768487090259342
+    uses: cosyte/.github/.github/workflows/nightly-fuzz.yml@bbba45503066df18858864486768487090259342 # workflows-2026-12-21-bbba45503066
     with:
       fuzz-cmd: NCPDP_FUZZ_SEED="$GITHUB_RUN_ID" NCPDP_FUZZ_SECONDS=120 timeout --kill-after=1m 40m pnpm test:property
 
