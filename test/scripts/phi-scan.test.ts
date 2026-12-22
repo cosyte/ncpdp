@@ -1143,8 +1143,8 @@ describe("phi-scan: a finding never carries the text it matched", () => {
       // holding the location and the rule.
       expect(r.stderr).toContain(
         `[phi-scan] HIT: ${script}\n` +
-          hitLine("(ssn)", "dashed SSN pattern") +
-          hitLine("(email)", "email with non-test domain") +
+          hitLine("(ssn) line 4", "dashed SSN pattern") +
+          hitLine("(email) line 4", "email with non-test domain") +
           hitLine("<LastName>", NAME_RULE) +
           hitLine("<DateOfBirth>", DOB_RULE) +
           hitLine("<SocialSecurity>", ID_RULE) +
