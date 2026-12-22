@@ -15,6 +15,9 @@
  * Exit codes: 0 clean, 1 hits, 2 the scan cannot account for something.
  */
 
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import {
   runPhiScan,
   isFictionalPhone,
@@ -22,6 +25,7 @@ import {
   type PhiDetector,
   type PhiFinding,
   type PhiRule,
+  type PhiScanConfig,
 } from "@cosyte/script-utils/phi-scan";
 
 /*
@@ -399,11 +403,42 @@ const NCPDP_DETECTOR: PhiDetector = {
 /** `src/`, `test/` and `scripts/`: every tracked tree that holds code or fixtures. */
 const SCAN_ROOTS: readonly string[] = ["src", "test", "scripts"];
 
-process.exitCode = runPhiScan({
-  exitCodes: { clean: 0, hits: 1, refuse: 2 },
-  scanRoots: SCAN_ROOTS,
-  isStagedReadable: (rel) =>
-    !rel.toLowerCase().endsWith(".md") &&
-    SCAN_ROOTS.some((root) => rel === root || rel.startsWith(`${root}/`)),
-  detectors: [NCPDP_DETECTOR],
-});
+/**
+ * One whole scan with this repository's axes: the engine prints its report and this returns the exit
+ * code. It keeps nothing between calls, so the gate's own test can run many scans in one process.
+ * The command passes no options; a test names the repository to scan and the arguments, which
+ * otherwise come from the process.
+ *
+ * @param options - The repository root and arguments, when not the process's own.
+ * @returns 0 clean, 1 hits found, 2 refusal or invocation error.
+ * @example
+ * scan({ repoRoot: "/tmp/scratch", argv: ["--staged"] });
+ */
+export function scan(options: Pick<PhiScanConfig, "repoRoot" | "argv"> = {}): number {
+  return runPhiScan({
+    ...options,
+    exitCodes: { clean: 0, hits: 1, refuse: 2 },
+    scanRoots: SCAN_ROOTS,
+    isStagedReadable: (rel) =>
+      !rel.toLowerCase().endsWith(".md") &&
+      SCAN_ROOTS.some((root) => rel === root || rel.startsWith(`${root}/`)),
+    detectors: [NCPDP_DETECTOR],
+  });
+}
+
+/**
+ * Whether Node was pointed at this file, rather than a test importing it. When the two paths cannot
+ * be compared the answer is yes: a scan nobody asked for is seen, and one that did not run would
+ * exit 0, which is this gate's "clean".
+ */
+function invokedAsCommand(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return true;
+  }
+}
+
+if (invokedAsCommand()) process.exitCode = scan();
