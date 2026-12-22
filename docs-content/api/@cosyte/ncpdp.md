@@ -625,7 +625,7 @@ The SCRIPT XML string.
 
 ###### Throws
 
-with
+`NcpdpScriptBuildError` with
   "../common/errors".SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION when
   the canonical form is written and `body.kind` is `"unsupported"`. No string is returned.
 
@@ -5230,7 +5230,7 @@ A frozen [ScriptMessage](#scriptmessage) carrying a NewRx body.
 
 #### Throws
 
-when the input cannot form a spec-clean NewRx.
+`NcpdpScriptBuildError` when the input cannot form a spec-clean NewRx.
 
 #### Example
 
@@ -5271,7 +5271,7 @@ A frozen [ScriptMessage](#scriptmessage) carrying the response body.
 
 #### Throws
 
-when the input cannot form a spec-clean response.
+`NcpdpScriptBuildError` when the input cannot form a spec-clean response.
 
 #### Example
 
@@ -5320,7 +5320,7 @@ A frozen, valid-by-construction [TelecomTransaction](#telecomtransaction).
 
 #### Throws
 
-when the input cannot form a spec-clean message.
+`NcpdpTelecomBuildError` when the input cannot form a spec-clean message.
 
 #### Example
 
@@ -6423,7 +6423,7 @@ The parsed [ScriptMessage](#scriptmessage).
 
 #### Throws
 
-On unrecoverable structural problems, and with
+`NcpdpScriptParseError` On unrecoverable structural problems, and with
   `strict: true` at the first warning, carrying that warning's code.
 
 #### Example
@@ -6474,7 +6474,7 @@ The decoded transmission.
 
 #### Throws
 
-on empty input, a missing fixed header,
+`NcpdpTelecomParseError` on empty input, a missing fixed header,
   unframeable body bytes, or an untrusted version layout, and with `strict: true` at the first
   warning, carrying that warning's code.
 
@@ -7020,7 +7020,7 @@ The SCRIPT XML string: the text read, or the canonical form.
 
 #### Throws
 
-with
+`NcpdpScriptBuildError` with
   "../common/errors".SCRIPT\_BUILD\_CODES.NCPDP\_SCRIPT\_BUILD\_UNSUPPORTED\_TRANSACTION when
   the canonical form is written and the body is a transaction this library does
   not model. No string is returned.
@@ -7101,7 +7101,7 @@ The wire string: the text read, or the canonical form.
 
 #### Throws
 
-when the canonical form is written for a model
+`NcpdpTelecomBuildError` when the canonical form is written for a model
   carrying more than one decoded transaction, which it cannot express without
   dropping data.
 
