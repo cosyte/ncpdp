@@ -96,6 +96,21 @@ function levenshtein(a: string, b: string): number {
 }
 
 /**
+ * How a refusal shows a value it was given: as JSON, or as its type alone when it has no JSON form.
+ * `JSON.stringify` throws on a BigInt, on an object that contains itself, and on one whose own
+ * conversion throws, and that error would replace the refusal being written.
+ *
+ * @internal
+ */
+function shown(value: unknown): string {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return `[unprintable ${typeof value}]`;
+  }
+}
+
+/**
  * Validate the profile NAME (fail-fast). Throws on null/undefined opts,
  * non-string name, or empty/whitespace-only name.
  *
@@ -110,13 +125,13 @@ export function validateProfileName(opts: NcpdpProfileSpec): void {
   if (typeof opts.name !== "string") {
     throw new NcpdpProfileError(
       "defineNcpdpProfile: 'name' is required and must be a non-empty string. " +
-        `Received: ${JSON.stringify((opts as { name?: unknown }).name)}.`,
+        `Received: ${shown((opts as { name?: unknown }).name)}.`,
     );
   }
   if (opts.name.trim().length === 0) {
     throw new NcpdpProfileError(
       "defineNcpdpProfile: 'name' is required and must be a non-empty string. " +
-        `Received: ${JSON.stringify(opts.name)}.`,
+        `Received: ${shown(opts.name)}.`,
       opts.name,
     );
   }
@@ -168,7 +183,7 @@ export function validateQuirks(quirks: readonly NcpdpProfileQuirk[], profileName
     if (typeof q.id !== "string" || !QUIRK_ID_RE.test(q.id)) {
       throw new NcpdpProfileError(
         `Profile '${profileName}' ${at}.id must be a kebab-case string (e.g. "person-code-required"). ` +
-          `Received: ${JSON.stringify(q.id)}.`,
+          `Received: ${shown(q.id)}.`,
         profileName,
       );
     }
@@ -181,14 +196,14 @@ export function validateQuirks(quirks: readonly NcpdpProfileQuirk[], profileName
     seenIds.add(q.id);
     if (typeof q.standard !== "string" || !KNOWN_STANDARDS.includes(q.standard)) {
       throw new NcpdpProfileError(
-        `Profile '${profileName}' quirk '${q.id}' has invalid standard ${JSON.stringify(q.standard)}: ` +
+        `Profile '${profileName}' quirk '${q.id}' has invalid standard ${shown(q.standard)}: ` +
           `must be one of ${KNOWN_STANDARDS.join(" / ")}.`,
         profileName,
       );
     }
     if (typeof q.effect !== "string" || !KNOWN_EFFECTS.includes(q.effect)) {
       throw new NcpdpProfileError(
-        `Profile '${profileName}' quirk '${q.id}' has invalid effect ${JSON.stringify(q.effect)}: ` +
+        `Profile '${profileName}' quirk '${q.id}' has invalid effect ${shown(q.effect)}: ` +
           `must be one of ${KNOWN_EFFECTS.join(" / ")}.`,
         profileName,
       );
@@ -204,7 +219,7 @@ export function validateQuirks(quirks: readonly NcpdpProfileQuirk[], profileName
       throw new NcpdpProfileError(
         `Profile '${profileName}' quirk '${q.id}' must cite a 'fixture': a relative path under test/fixtures/ ` +
           `(e.g. "telecom/pbm-person-code.ncpdp") demonstrating the convention. No invented quirks. ` +
-          `Received: ${JSON.stringify(q.fixture)}.`,
+          `Received: ${shown(q.fixture)}.`,
         profileName,
       );
     }
@@ -219,7 +234,7 @@ export function validateQuirks(quirks: readonly NcpdpProfileQuirk[], profileName
       for (const code of q.expectedWarnings) {
         if (!WARNING_CODE_SET.has(code)) {
           throw new NcpdpProfileError(
-            `Profile '${profileName}' quirk '${q.id}' lists unknown expected warning ${JSON.stringify(code)}: ` +
+            `Profile '${profileName}' quirk '${q.id}' lists unknown expected warning ${shown(code)}: ` +
               `must be a SCRIPT_WARNING_CODES or TELECOM_WARNING_CODES value.`,
             profileName,
           );
