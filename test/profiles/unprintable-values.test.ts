@@ -70,6 +70,16 @@ describe("a profile name that cannot be printed", () => {
   });
 });
 
+describe("a profile name made only of spaces", () => {
+  it("is refused with a message that shows the name", () => {
+    const error = refusal({ name: "  " });
+    expect(error.message).toBe(
+      "defineNcpdpProfile: 'name' is required and must be a non-empty string. Received: \"  \".",
+    );
+    expect(error.profileName).toBe("  ");
+  });
+});
+
 describe("any other option that cannot be printed", () => {
   it.each(UNPRINTABLE)("refuses a quirk id that is %s", (_label, value, shown) => {
     const error = refusal({ name: "site", quirks: [{ ...quirk, id: value }] });
